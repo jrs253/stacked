@@ -6487,14 +6487,18 @@ function coachChooseRecommended(){
        readiness check-in softening the call, a settings change),
        the previous coach-loaded workout is swapped for the
        current pick — no Load tap needed.
-     · It replaces ONLY what the Coach loaded (autoCoachIds —
-       this sync's own loads, plus a pick stacked via the Coach
-       tab's Load button or the first-run setup, which are the
-       same coach plan by another route). Workouts Jeremy stacked
-       himself from the Library or Yoga tabs, a loaded link coach
-       plan, Planner loads and on-demand built blocks are never
-       touched; a pick he had already stacked himself stays his
-       and is not claimed.
+     · It replaces ONLY the coach portion of the stack
+       (autoCoachIds — this sync's own loads, plus a pick stacked
+       via the Coach tab's Load button or the first-run setup,
+       which are the same coach plan by another route). If today's
+       pick is already sitting in the stack when the sync runs —
+       stacked by hand from the Library or loaded from the
+       Planner — that one copy IS today's coach recommendation
+       however it got there, so the sync claims it: one copy,
+       managed as the coach slot, swapped when the pick changes
+       and removed when it's done. Workouts that are not today's
+       pick — a loaded link coach plan, on-demand built blocks,
+       anything else Jeremy stacked himself — are never touched.
      · Idempotent: the pick's signature (date + routine + key)
        is remembered, and a signature already synced this visit
        is a no-op — reopening the app never duplicates the plan,
@@ -6511,11 +6515,24 @@ function coachChooseRecommended(){
        actually sitting in the stack; otherwise the sync falls
        through and loads today's pick, as an open should.
      · A rest day loads nothing (its train-anyway session stays a
-       manual choice on the Coach tab), a link coach plan owns the
-       coach portion while one is loaded, and once any workout is
-       banked in today's history the day is done: the sync takes
-       its own coach plan back out of the stack, loads nothing,
-       and never resurrects a finished workout. */
+       manual choice on the Coach tab), and a link coach plan owns
+       the coach portion while one is loaded.
+     · Once any workout is banked in today's history the day is
+       done — and this check runs FIRST, before the signature
+       early-return below. (It used to run after it: once a pick
+       was synced, autoCoachVerified short-circuited every later
+       sync in the visit, so on any day the recomputed pick kept
+       the same signature — Friday recovery, a readiness-softened
+       recovery call, a deload — a finished coach workout was
+       never taken back out and kept sitting in Your Stack.)
+       Done means out, however the workout reached the stack:
+       the sync removes everything it loaded, today's pick itself
+       if it's still sitting there, and any stack entry whose
+       name matches a workout banked today (the same pick under
+       a boosted or composed id, a Planner- or Library-loaded
+       copy). It loads nothing, and no later sync today — this
+       visit or a reopen — resurrects a finished workout. The
+       stack is then empty unless Jeremy adds his own. */
 var autoCoachIds=[];
 var autoCoachSig=null;
 var autoCoachRestored=false;
@@ -6542,40 +6559,79 @@ function syncStackToCoach(){
   try{
     restoreAutoCoach();
     if(typeof S!=="undefined" && S) return;                        /* a workout is running — never touch its stack */
-    if(coachPlan && coachPlan.ids && coachPlan.ids.length) return; /* a link coach plan owns the coach portion */
+    expireStaleCoachPlan();                                        /* a link coach plan owns the coach portion for its day only — once stale it is dropped here, and the rest-day / done-today / auto-load rules below run again */
+    if(coachPlan && coachPlan.ids && coachPlan.ids.length){
+      /* Rest days load NOTHING from the coach — the link plan
+         included. On a rest day its workouts come back out of
+         the stack (the plan itself stays saved and shows as
+         held in its panel, so un-resting the day puts it right
+         back); on a training day a plan held for rest is
+         restacked once, and otherwise the plan owns the coach
+         portion exactly as the user left it. */
+      if(coachTodayIsRest()){ coachPlanHeld=true; unstackCoachPlan(); }
+      else if(coachPlanHeld){
+        coachPlanHeld=false;
+        var heldIds=coachPlan.ids.filter(function(id){ return !!findRoutine(id); });
+        selectedIds=heldIds.concat(selectedIds.filter(function(id){ return heldIds.indexOf(id)<0; }));
+      }
+      return; /* a link coach plan owns the coach portion */
+    }
     var tp=coachTodayPick();
     var pick=tp && tp.pick; if(!pick) return;
     var today=memDateKey(new Date());
     var r=null;
     if(!pick.isRest){ r=findRoutine(pick.routineId); if(!r) return; }
     var sig=today+"|"+(r ? r.id : "rest")+"|"+(pick.key||"");
+    /* DONE TODAY — checked FIRST, before any signature shortcut.
+       Once a workout is banked in today's history, today's coach
+       recommendation is finished business: take it back out of
+       the stack however it got there, load nothing in its place,
+       and keep it out for the rest of the day. Removal covers
+       every route in: what this sync loaded (autoCoachIds),
+       today's pick itself if it is still sitting in the stack
+       (Coach-tab Load, Planner load, stacked by hand), and any
+       stack entry whose name matches a workout banked today —
+       the same session under a boosted or composed id shares
+       the base routine's name, so name-matching catches those
+       copies too. Workouts Jeremy stacked himself that were NOT
+       done today and are not today's pick are left alone. */
+    var hist=[]; try{ hist=memLoad().history||[]; }catch(e){}
+    var doneNames={};
+    hist.forEach(function(h){ if(h && h.date===today){ (h.names||[]).forEach(function(n){ doneNames[n]=true; }); } });
+    if(Object.keys(doneNames).length){
+      var doneIds={};
+      autoCoachIds.forEach(function(id){ doneIds[id]=true; });
+      if(r) doneIds[r.id]=true;
+      selectedIds=selectedIds.filter(function(id){
+        if(doneIds[id]) return false;
+        var sr=findRoutine(id);
+        return !(sr && doneNames[sr.name]);
+      });
+      autoCoachIds=[];
+      autoCoachSig=sig;
+      autoCoachVerified=true;
+      saveAutoCoach();
+      return;
+    }
     if(sig===autoCoachSig && autoCoachVerified) return;
     if(sig===autoCoachSig){
-      var present=autoCoachIds.every(function(id){ return selectedIds.indexOf(id)>=0; });
+      var present=autoCoachIds.length>0 && autoCoachIds.every(function(id){ return selectedIds.indexOf(id)>=0; });
       if(present){ autoCoachVerified=true; return; }
       /* Restored signature, but the stack starts empty on a fresh
          open — fall through and actually load the pick. */
     }
     autoCoachSig=sig;
-    var hist=[]; try{ hist=memLoad().history||[]; }catch(e){}
-    var trainedToday=hist.some(function(h){ return h && h.date===today; });
-    if(trainedToday){
-      if(autoCoachIds.length){
-        var doneOld=autoCoachIds;
-        selectedIds=selectedIds.filter(function(id){ return doneOld.indexOf(id)<0; });
-        autoCoachIds=[];
-      }
-      autoCoachVerified=true;
-      saveAutoCoach();
-      return;
-    }
     if(autoCoachIds.length){
       var old=autoCoachIds;
       selectedIds=selectedIds.filter(function(id){ return old.indexOf(id)<0; });
       autoCoachIds=[];
     }
-    if(r && selectedIds.indexOf(r.id)<0){
-      selectedIds.unshift(r.id);
+    if(r){
+      if(selectedIds.indexOf(r.id)<0) selectedIds.unshift(r.id);
+      /* Claim the pick as the coach slot even when it was already
+         in the stack (stacked by hand or loaded from the Planner):
+         it is today's one coach recommendation, so a pick change
+         swaps it and finishing it removes it. */
       autoCoachIds=[r.id];
     }
     autoCoachVerified=true;
@@ -6914,6 +6970,58 @@ var coachPlan=null;        // {sig,title,note,date,ids,routines,wu,cd,received}
 var coachBootToast=null, coachBootMsg=null;
 function coachStore(){ try{ localStorage.setItem(COACH_KEY, JSON.stringify(coachPlan)); }catch(e){} }
 function coachUnstore(){ try{ localStorage.removeItem(COACH_KEY); }catch(e){} }
+var coachPlanHeld=false;   /* true while today's rest day is holding the plan out of the stack */
+/* Today is a rest day when the ONE shared pick says so — the
+   same test the built-in Coach's auto-load already obeys
+   (pinned rest days, the days-per-week spread, or a rest day
+   picked as today's alternative). */
+function coachTodayIsRest(){
+  try{ var tp=coachTodayPick(); return !!(tp && tp.pick && tp.pick.isRest); }catch(e){ return false; }
+}
+/* Take the link plan's own workouts back out of the stack —
+   anything Jeremy stacked himself stays exactly where it is. */
+function unstackCoachPlan(){
+  if(!coachPlan) return;
+  var ids=coachPlan.ids||[];
+  if(ids.length) selectedIds=selectedIds.filter(function(id){ return ids.indexOf(id)<0; });
+}
+/* A coach plan is for the day it arrives — the panel calls it
+   "Today", and the check-in link is that day's workout. Once its
+   day is over it must stop owning the stack. Before this check a
+   plan received Saturday was restacked by coachBoot on every
+   open and froze syncStackToCoach (its coachPlan early-return)
+   indefinitely, so a pinned rest day never cleared it — and even
+   a workout banked that day never cleared it. Expiry removes
+   exactly the plan's own entries via removeCoachPlan's silent
+   path; anything Jeremy stacked himself is untouched. A plan
+   with no readable received stamp (older build, restored
+   backup) is stamped today instead of deleted: it gets its day,
+   then expires like any other. Returns true when a stale plan
+   was dropped. */
+function expireStaleCoachPlan(){
+  if(!coachPlan) return false;
+  var today=memDateKey(new Date());
+  var rec=coachPlan.received;
+  if(typeof rec==="string" && /^\d{4}-\d{2}-\d{2}$/.test(rec)){
+    if(rec===today) return false;
+    removeCoachPlan(true);
+    return true;
+  }
+  /* No readable received stamp: if the plan's own date is a
+     machine date key, it decides — a plan dated for another
+     day is stale, not fresh. Only a plan with no usable date
+     at all gets stamped today and its one day. */
+  var pd=coachPlan.date;
+  if(typeof pd==="string" && /^\d{4}-\d{2}-\d{2}$/.test(pd)){
+    if(pd!==today){ removeCoachPlan(true); return true; }
+    coachPlan.received=today;
+    coachStore();
+    return false;
+  }
+  coachPlan.received=today;
+  coachStore();
+  return false;
+}
 function coachSig(str){ var h=5381; for(var i=0;i<str.length;i++){ h=((h<<5)+h+str.charCodeAt(i))|0; } return (h>>>0).toString(36)+"-"+str.length; }
 function coachDecode(text){
   if(!text) return null;
@@ -6994,7 +7102,11 @@ function applyCoachPayload(p){
   if(!ids.length) return {error:"None of the workouts in that code could be matched — ask your coach to send it again."};
   removeCoachPlan(true);
   routines.forEach(function(rt){ customRoutines.push(rt); });
-  selectedIds = ids.concat(selectedIds.filter(function(id){ return ids.indexOf(id)<0; }));
+  /* Rest days load nothing from the coach: a plan that arrives
+     on a rest day is saved and shown as held, never stacked. */
+  var held=coachTodayIsRest();
+  coachPlanHeld=held;
+  if(!held) selectedIds = ids.concat(selectedIds.filter(function(id){ return ids.indexOf(id)<0; }));
   var wu=p.wu, cd=p.cd;
   coachPlan={ sig:sig,
     title:String(p.title || p.t || "Today's Workout").slice(0,120),
@@ -7003,17 +7115,19 @@ function applyCoachPayload(p){
     ids:ids.slice(), routines:routines, received:memDateKey(new Date()) };
   if(wu && warmupRoutineById(String(wu))) coachPlan.wu=String(wu);
   if(cd && cooldownRoutineById(String(cd))) coachPlan.cd=String(cd);
-  if(coachPlan.wu) warmupRoutineId=coachPlan.wu;
-  if(coachPlan.cd) cooldownRoutineId=coachPlan.cd;
+  if(!held){
+    if(coachPlan.wu) warmupRoutineId=coachPlan.wu;
+    if(coachPlan.cd) cooldownRoutineId=coachPlan.cd;
+  }
   coachStore();
-  return {ok:true, skipped:skipped, names:ids.map(function(id){ var r=findRoutine(id); return r ? r.name : id; })};
+  return {ok:true, held:held, skipped:skipped, names:ids.map(function(id){ var r=findRoutine(id); return r ? r.name : id; })};
 }
 function removeCoachPlan(silent){
   if(!coachPlan) return;
   var ids=coachPlan.ids || [];
   selectedIds=selectedIds.filter(function(id){ return ids.indexOf(id)<0; });
   customRoutines=customRoutines.filter(function(r){ return ids.indexOf(r.id)<0; });
-  coachPlan=null; coachUnstore();
+  coachPlan=null; coachPlanHeld=false; coachUnstore();
   if(!silent){ renderStack(); renderPins(); renderLibrary(); renderCoach(); toast("Coach's plan removed from your stack"); }
 }
 function renderCoach(){
@@ -7037,7 +7151,12 @@ function renderCoach(){
     box.appendChild(d);
   });
   var when = coachPlan.date || (coachPlan.received ? fmtHistDate(coachPlan.received) : "");
-  $("coachMeta").textContent="Set by your coach"+(when ? " · "+when : "")+" — it's stacked for you below, in this order, with your warm-up in front and cool-down at the end.";
+  var held=coachTodayIsRest();
+  var startBtn=$("coachStart");
+  if(startBtn) startBtn.classList.toggle("hidden", held);
+  $("coachMeta").textContent = held
+    ? "Set by your coach"+(when ? " · "+when : "")+" — today is a planned rest day, so this plan is NOT in your stack. Rest days stay empty: nothing from your coach loads today."
+    : "Set by your coach"+(when ? " · "+when : "")+" — it's stacked for you below, in this order, with your warm-up in front and cool-down at the end.";
 }
 function coachBoot(){
   try{
@@ -7046,14 +7165,26 @@ function coachBoot(){
       var p=JSON.parse(raw);
       if(p && Array.isArray(p.ids) && p.ids.length && Array.isArray(p.routines)){
         coachPlan=p;
-        p.routines.forEach(function(rt){ if(rt && rt.id && !findRoutine(rt.id)) customRoutines.push(rt); });
-        var ids=p.ids.filter(function(id){ return !!findRoutine(id); });
-        if(ids.length){
-          coachPlan.ids=ids;
-          selectedIds=ids.concat(selectedIds.filter(function(id){ return ids.indexOf(id)<0; }));
-          if(p.wu && warmupRoutineById(p.wu)) warmupRoutineId=p.wu;
-          if(p.cd && cooldownRoutineById(p.cd)) cooldownRoutineId=p.cd;
-        } else { coachPlan=null; coachUnstore(); }
+        if(expireStaleCoachPlan()){
+          /* Yesterday's plan: dropped by the expiry check above —
+             it is never restacked, and the panel stays empty. */
+        } else {
+          p.routines.forEach(function(rt){ if(rt && rt.id && !findRoutine(rt.id)) customRoutines.push(rt); });
+          var ids=p.ids.filter(function(id){ return !!findRoutine(id); });
+          if(ids.length){
+            coachPlan.ids=ids;
+            if(coachTodayIsRest()){
+              /* Rest day: the plan stays saved and shows as held
+                 in its panel, but nothing is restacked. */
+              coachPlanHeld=true;
+            } else {
+              coachPlanHeld=false;
+              selectedIds=ids.concat(selectedIds.filter(function(id){ return ids.indexOf(id)<0; }));
+              if(p.wu && warmupRoutineById(p.wu)) warmupRoutineId=p.wu;
+              if(p.cd && cooldownRoutineById(p.cd)) cooldownRoutineId=p.cd;
+            }
+          } else { coachPlan=null; coachUnstore(); }
+        }
       }
     }
   }catch(e){}
@@ -7061,8 +7192,8 @@ function coachBoot(){
   if(m){
     var res=applyCoachPayload(coachDecode(m[1]));
     try{ history.replaceState(null, document.title, location.pathname); }catch(e){}
-    if(res && res.ok) coachBootToast="Your coach's workout is in your stack — "+res.names.join(" + ");
-    else if(res && res.already) coachBootToast="Your coach's plan is already in your stack — you're set.";
+    if(res && res.ok) coachBootToast = res.held ? "Your coach's workout arrived, but today is a rest day — it isn't in your stack. It's saved under From Your Coach on the Coach tab." : "Your coach's workout is in your stack — "+res.names.join(" + ");
+    else if(res && res.already) coachBootToast = coachTodayIsRest() ? "Your coach's plan is saved, but today is a rest day — it isn't in your stack." : "Your coach's plan is already in your stack — you're set.";
     else coachBootMsg="That coach link didn't load — the code looks incomplete. Ask your coach to send it again, or paste it in the From Your Coach box on the Coach tab.";
   }
   renderCoach();
@@ -7073,13 +7204,19 @@ $("coachAdd").addEventListener("click", function(){
   msg.classList.remove("hidden");
   if(res && res.ok){
     $("coachInput").value="";
-    msg.textContent="Added to your stack: "+res.names.join(" + ")+(res.skipped ? " ("+res.skipped+" workout"+(res.skipped>1?"s":"")+" in the code couldn't be matched and got skipped)" : "");
-    renderStack(); renderPins(); renderLibrary(); renderWarmCoolSelectors(); renderCoach();
-    toast("Coach's workout added to your stack");
-    showView("today");
-    $("stackPanel").scrollIntoView({behavior:"smooth", block:"start"});
+    if(res.held){
+      msg.textContent="Saved — but today is a planned rest day, so it hasn't been added to your stack. Rest days stay empty; the plan is held above.";
+      renderStack(); renderPins(); renderLibrary(); renderWarmCoolSelectors(); renderCoach();
+      toast("Saved — held out of your stack for today's rest day");
+    } else {
+      msg.textContent="Added to your stack: "+res.names.join(" + ")+(res.skipped ? " ("+res.skipped+" workout"+(res.skipped>1?"s":"")+" in the code couldn't be matched and got skipped)" : "");
+      renderStack(); renderPins(); renderLibrary(); renderWarmCoolSelectors(); renderCoach();
+      toast("Coach's workout added to your stack");
+      showView("today");
+      $("stackPanel").scrollIntoView({behavior:"smooth", block:"start"});
+    }
   } else if(res && res.already){
-    msg.textContent="That plan is already in your stack — you're set.";
+    msg.textContent = coachTodayIsRest() ? "That plan is already saved — today is a rest day, so it's held out of your stack." : "That plan is already in your stack — you're set.";
   } else {
     msg.textContent=(res && res.error) ? res.error : "That doesn't look like a coach link or code — check you copied the whole thing and try again.";
   }
