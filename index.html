@@ -174,6 +174,8 @@
   .coach-rules-item{padding:9px 0;border-top:1px solid var(--line);}
   .coach-rules-item b{color:var(--volt);font-size:14px;letter-spacing:.04em;text-transform:uppercase;}
   .coach-rules-item p{margin:2px 0 0;color:var(--muted);font-size:14px;line-height:1.5;}
+  /* Ask the Coach — "Your ask plan" rows (accepted Target something directives) */
+  .askplan-item{display:flex;align-items:center;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;}
   /* monthly planner — Coach tab */
   .plan-month{font-family:"Barlow Condensed",sans-serif;font-size:24px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;}
   .plan-nav{min-width:52px;padding:8px 10px;font-size:26px;line-height:1;}
@@ -874,6 +876,11 @@
         <p id="coachLimitText" style="margin:0;font-size:15.5px;line-height:1.55;"></p>
       </div>
 
+      <div class="coach-call hidden" id="coachSoreBox" style="border-color:var(--amber);">
+        <p class="call-label" style="color:var(--amber);">Today&rsquo;s sore flag</p>
+        <p id="coachSoreText" style="margin:0;font-size:15.5px;line-height:1.55;"></p>
+      </div>
+
       <div class="coach-call hidden" id="coachAddonBox" style="border-color:var(--volt);">
         <p class="call-label" id="coachAddonLabel">Add-on — today</p>
         <p id="coachAddonText" style="margin:0;font-size:15.5px;line-height:1.55;"></p>
@@ -893,7 +900,7 @@
         <button class="chip" type="button" data-lowtab="ai" aria-pressed="false">Coach</button>
         <button class="chip on" type="button" data-lowtab="ask" aria-pressed="true">Ask the Coach</button>
       </div>
-      <p class="muted" style="margin:0 0 12px;">Two quick asks for right now — both answers are rebuilt live from today, your history and what you did last, so they change as your training changes.</p>
+      <p class="muted" style="margin:0 0 12px;">Two quick asks for right now — both answers are rebuilt live from today, your history and what you did last, so they change as your training changes. Or target something specific below.</p>
       <div class="chips" id="coachGoalChips" role="group" aria-label="Ask the coach">
         <button class="chip on" type="button" data-goal="call">Just tell me what to do</button>
         <button class="chip" type="button" data-goal="recovery">Recovery day</button>
@@ -902,6 +909,20 @@
         <p class="call-label" style="font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--volt);margin:0 0 6px;">Coach answer — today</p>
         <p id="coachAnswer" style="margin:0;font-size:16px;line-height:1.55;"></p>
         <p class="muted small" id="coachAnswerMeta" style="margin:8px 0 0;"></p>
+      </div>
+      <div style="margin-top:18px;border-top:1px solid var(--line);padding-top:16px;">
+        <h3 style="margin:0 0 4px;">Target something</h3>
+        <p class="muted" style="margin:0 0 10px;">Type a goal in your own words — &ldquo;build triceps&rdquo;, &ldquo;burn belly fat&rdquo;, &ldquo;stronger grip&rdquo;. The Coach answers with exactly what he&rsquo;ll add, how often, and where it lands. Accept it and it&rsquo;s a standing order in your routine until you remove it. Or tell the Coach what&rsquo;s sore — &ldquo;my legs are sore today&rdquo;, &ldquo;I&rsquo;m wiped out&rdquo; — and he works around it for today only.</p>
+        <div class="row" style="gap:8px;">
+          <input type="text" id="askTargetInput" class="grow" placeholder="e.g. build triceps" autocomplete="off" maxlength="80" aria-label="Type what you want to target" />
+          <button class="btn primary" type="button" id="askTargetBtn" style="flex:0 0 auto;">Ask</button>
+        </div>
+        <div id="askTargetResult" class="hidden" style="margin-top:12px;"></div>
+        <div id="askSoreFlag" class="hidden" style="margin-top:12px;"></div>
+      </div>
+      <div style="margin-top:18px;border-top:1px solid var(--line);padding-top:16px;">
+        <h3 style="margin:0 0 4px;">Your ask plan</h3>
+        <div id="askPlanList"></div>
       </div>
     </div>
 
@@ -1063,10 +1084,15 @@
       <p class="small" id="coachMinsStatus" style="font-weight:600;margin:8px 0 0;"></p>
 
       <label class="flabel" for="coachLimitsInput" style="margin-top:16px;">Injuries / limitations — the coach works around these</label>
-      <div class="row">
-        <input type="text" id="coachLimitsInput" class="grow" placeholder="e.g. bad left knee, sore shoulder…" autocomplete="off" maxlength="140" />
-        <button class="btn primary" id="coachLimitsSave" type="button">Save</button>
+      <div class="small" role="note" style="margin:2px 0 10px;padding:10px 12px;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;color:var(--ink);">
+        <p style="margin:0;"><b>Be specific.</b> Name the body part, which side, and what movements bother it — the more detail you give, the better the coach can work around it.</p>
+        <p style="margin:6px 0 0;color:var(--muted);"><b style="color:var(--ink);">Example:</b> &ldquo;Left shoulder — overhead pressing hurts, no dips. Lower back — no heavy deadlifts.&rdquo;</p>
       </div>
+      <div class="row">
+        <input type="text" id="coachLimitsInput" class="grow" placeholder="Add one — e.g. bad left knee, sore shoulder…" autocomplete="off" maxlength="140" />
+        <button class="btn primary" id="coachLimitsSave" type="button">Add</button>
+      </div>
+      <div id="coachLimitsList" style="margin:10px 0 0;"></div>
       <p class="small hidden" id="coachLimitsMsg" style="margin:8px 0 0;font-weight:600;color:var(--volt);"></p>
       <p class="small" role="note" style="margin:10px 0 0;padding:10px 12px;background:var(--panel2);border:1px solid var(--amber);border-radius:6px;color:var(--ink);"><b>Disclaimer:</b> This coach is not a medical professional. Always check with your physician first before starting or changing a workout program — especially if you have an injury or a medical condition.</p>
 
@@ -1141,6 +1167,43 @@
           <p id="odNote" style="margin:0;font-size:15.5px;line-height:1.55;"></p>
           <div id="odList" style="margin-top:8px;"></div>
           <button class="btn primary" id="odGoStack" type="button" style="width:100%;margin-top:10px;">Go to my stack</button>
+        </div>
+      </div>
+<div id="wcBuilder" style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px;">
+        <h3 style="font-family:'Barlow Condensed',sans-serif;font-size:22px;text-transform:uppercase;letter-spacing:.04em;margin:0 0 4px;">Coach&rsquo;s Warm-up &amp; Cool-down</h3>
+        <p class="muted" style="margin:0;">Your coach can build these too. Pick a warm-up or a cool-down and the body part it should serve — he composes one on the spot from every move in that category's pool — and for a cool-down he can also weave in yoga poses for your body part, or serve a whole fitting cool-down routine or yoga flow as-is — using only the equipment you have checked in Coach Settings. Your injuries note and anything you flagged sore today still apply.</p>
+        <label class="flabel" style="margin-top:14px;">Warm-up or cool-down?</label>
+        <div class="chips" id="wcCatChips" role="group" aria-label="Pick warm-up or cool-down">
+          <button class="chip on" type="button" data-wccat="wu" aria-pressed="true">Warm-up</button>
+          <button class="chip" type="button" data-wccat="cd" aria-pressed="false">Cool-down</button>
+        </div>
+        <label class="flabel" style="margin-top:14px;">Body part — tap all that apply, the build leans into them</label>
+        <div class="chips" id="wcPartChips" role="group" aria-label="Pick the body part">
+          <button class="chip" type="button" data-wcpart="chest">Chest</button>
+          <button class="chip" type="button" data-wcpart="back">Back</button>
+          <button class="chip" type="button" data-wcpart="shoulders">Shoulders</button>
+          <button class="chip" type="button" data-wcpart="arms">Arms</button>
+          <button class="chip" type="button" data-wcpart="core">Core</button>
+          <button class="chip" type="button" data-wcpart="legs">Legs</button>
+          <button class="chip on" type="button" data-wcpart="fullbody" aria-pressed="true">Full Body</button>
+        </div>
+        <label class="flabel" style="margin-top:14px;">Length</label>
+        <div class="chips" id="wcLenChips" role="group" aria-label="Pick the length">
+          <button class="chip" type="button" data-wclen="short">Short — about 2 min</button>
+          <button class="chip on" type="button" data-wclen="standard" aria-pressed="true">Standard — about 4 min</button>
+        </div>
+        <button class="btn primary" id="wcBuildBtn" type="button" style="width:100%;margin-top:12px;">Ask your coach — build it</button>
+        <p class="small hidden" id="wcMsg" style="margin:8px 0 0;font-weight:600;"></p>
+        <div class="coach-call hidden" id="wcResult" style="border-color:var(--volt);margin-top:12px;">
+          <p class="call-label">Coach built this for you</p>
+          <p id="wcNote" style="margin:0;font-size:15.5px;line-height:1.55;"></p>
+          <div id="wcList" style="margin-top:8px;"></div>
+          <div class="row wrap" style="margin-top:10px;gap:8px;">
+            <button class="btn primary grow" id="wcRunBtn" type="button">Run it today</button>
+            <button class="btn grow" id="wcSaveBtn" type="button">Save as a routine</button>
+            <button class="btn ghost" id="wcRebuildBtn" type="button" style="min-height:44px;padding:8px 14px;font-size:14px;">Rebuild</button>
+          </div>
+          <p class="small hidden" id="wcSaveMsg" style="margin:8px 0 0;font-weight:600;"></p>
         </div>
       </div>
     </div>
@@ -1625,7 +1688,6 @@
 <nav id="mainNav">
   <button data-view="today" class="active"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 22 8 12 13 2 8Z"/><path d="M2 12.5 12 17.5 22 12.5"/><path d="M2 17 12 22 22 17"/></svg></span>Stack</button>
   <button data-view="coach" id="navCoachBtn"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><rect x="9" y="2.5" width="6" height="4" rx="1.2"/><path d="m9.2 14.4 2 2 3.8-4.4"/></svg></span>Coach</button>
-  <button data-view="coach" data-navask="1" id="navAskBtn"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg></span>Ask</button>
   <button data-view="library"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12h8"/><rect x="2" y="9" width="2.5" height="6" rx="1"/><rect x="5.5" y="6" width="2.5" height="12" rx="1"/><rect x="16" y="6" width="2.5" height="12" rx="1"/><rect x="19.5" y="9" width="2.5" height="6" rx="1"/></svg></span>Library</button>
   <button data-view="build"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg></span>Create</button>
   <button data-view="yoga"><span class="ni"><img src="data:image/jpeg;base64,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" alt="" /></span>Yoga</button>
@@ -1681,7 +1743,13 @@ var WARMUP_BASE=[
  {id:"wu-anklecircles", on:false, part:"Ankles", name:"Ankle circles", how:"One foot up, draw slow circles with your toes, moving from the ankle. A few circles each way, then switch feet.", type:"t", amount:30, label:"15 sec each side"},
  {id:"wu-heeltoe", on:false, part:"Ankles", name:"Heel-toe rocks", how:"Rock slowly from your heels up onto your toes and back down. Small, steady rhythm — hold a wall if you need the balance.", type:"t", amount:20, label:"20 sec"},
  {id:"wu-inchworm", on:false, part:"Full Body", name:"Inchworm walk-outs", how:"Hinge down, walk your hands out to a plank, pause, then walk them back and stand up. Bend your knees as much as you need.", type:"r", amount:6, label:"6 reps"},
- {id:"wu-lungereach", on:false, part:"Full Body", name:"Step-back lunge with reach", how:"Step one leg back into a gentle lunge and reach both arms overhead. Stand back up and switch sides each rep. Easy depth.", type:"r", amount:6, label:"6 each side"}
+ {id:"wu-lungereach", on:false, part:"Full Body", name:"Step-back lunge with reach", how:"Step one leg back into a gentle lunge and reach both arms overhead. Stand back up and switch sides each rep. Easy depth.", type:"r", amount:6, label:"6 each side"},
+ {id:"wu-bandpull", on:false, part:"Shoulders", name:"Band pull-aparts", how:"Hold a light resistance band out front at shoulder height, arms straight. Pull the band apart toward your chest by squeezing your shoulder blades together, then ease back. No band? Do slow reverse snow angels instead — same squeeze.", type:"r", amount:10, label:"10 reps"},
+ {id:"wu-halo", on:false, part:"Shoulders", name:"Kettlebell halo", how:"Hold a light bell by the horns upside-down at your chest. Circle it slowly around your head — close past one ear, behind your neck, past the other ear — keeping your ribs down and core braced. Half the reps one way, then reverse.", type:"r", amount:10, label:"5 each way"},
+ {id:"wu-gobletlight", on:false, part:"Legs", name:"Light goblet squats", how:"Hold your lightest bell at your chest by the horns. Sit your hips down between your heels, chest up, then stand tall. Light and easy — you're just grooving the squat pattern.", type:"r", amount:8, label:"8 reps"},
+ {id:"wu-deadstop", on:false, part:"Hips", name:"Dead-stop swings", how:"Bell on the floor a foot in front of you, hinged back like a hike pass. Hike it back and snap your hips to swing it to chest height, then let it swing back down and park it on the floor. Reset tall between every rep — light bell, crisp form.", type:"r", amount:8, label:"8 reps"},
+ {id:"wu-askip", on:false, part:"Legs", name:"A-skips", how:"Skip in place with tall posture: drive one knee up to hip height as you bounce off the other foot, arms swinging opposite. Light, springy rhythm — a high march with a bounce is fine.", type:"t", amount:20, label:"20 sec"},
+ {id:"wu-lungetwist", on:false, part:"Full Body", name:"Lunge with a twist", how:"Step forward into an easy lunge, then twist your torso gently over your front leg. Stand back up and switch sides each rep. Shallow depth — this is a warm-up, not a set.", type:"r", amount:6, label:"6 each side"}
 ];
 
 /* Cool-down exercises — every step timed in seconds. "on:true" ones start in
@@ -1714,7 +1782,8 @@ var COOLDOWN_BASE=[
  {id:"cd-anklestretch", on:false, part:"Ankles", name:"Ankle stretch", how:"Kneel or sit and gently press the top of one foot into the floor until the front of your ankle stretches. Switch sides halfway.", type:"t", amount:30, label:"15 sec each side"},
  {id:"cd-seatedankle", on:false, part:"Ankles", name:"Seated ankle circles", how:"Sitting, lift one foot and draw slow circles with your toes, moving from the ankle. A few each way, then switch feet.", type:"t", amount:30, label:"15 sec each side"},
  {id:"cd-fullstretch", on:false, part:"Full Body", name:"Full-body stretch", how:"Lie on your back, arms reaching overhead and legs long. Stretch long from fingertips to toes, then let everything go soft.", type:"t", amount:30, label:"30 sec"},
- {id:"cd-legsup", on:false, part:"Full Body", name:"Legs up the wall", how:"Sit side-on to a wall, swing your legs up it, and lie back with your legs resting up the wall. Arms easy, breathe slow — let your legs settle.", type:"t", amount:90, label:"90 sec"}
+ {id:"cd-legsup", on:false, part:"Full Body", name:"Legs up the wall", how:"Sit side-on to a wall, swing your legs up it, and lie back with your legs resting up the wall. Arms easy, breathe slow — let your legs settle.", type:"t", amount:90, label:"90 sec"},
+ {id:"cd-doorway", on:false, part:"Chest", name:"Doorway chest stretch", how:"Stand in a doorway, forearm flat on the frame with your elbow at shoulder height. Step the near foot through and lean gently forward until your chest and front shoulder stretch. Switch sides halfway.", type:"t", amount:60, label:"30 sec each side"}
 ];
 
 /* Warm-up ROUTINES — different warm-ups Jeremy can pick between on the Today
@@ -1728,7 +1797,11 @@ var WARMUP_ROUTINES=[
  {id:"wu-quick", name:"Quick Wake-Up", desc:"About 2 minutes — marching, jumping jacks, shoulder rolls. For short-on-time days.", ids:["wu-march","wu-jacks","wu-shoulder","wu-armfwd"]},
  {id:"wu-legs", name:"Legs & Hips", desc:"For leg and kettlebell days — marching, leg swings, hinge practice, quad and hip-flexor stretches.", ids:["wu-march","wu-legswing","wu-hinge","wu-quadl","wu-quadr","wu-hipl","wu-hipr"]},
  {id:"wu-upper", name:"Upper Body", desc:"For chest & arms days — shoulder rolls, arm circles, torso twists, easy wall push-ups.", ids:["wu-shoulder","wu-armfwd","wu-armback","wu-twist","wu-wallpush"]},
- {id:"wu-heart", name:"Heart Starter", desc:"Gets your heart going — movement first, stretches last.", ids:["wu-march",{id:"wu-jacks",amount:45,label:"45 sec"},{id:"wu-armfwd",type:"t",amount:20,label:"20 sec"},{id:"wu-armback",type:"t",amount:20,label:"20 sec"},"wu-highknees","wu-jacks","wu-quadl","wu-quadr","wu-hipl","wu-hipr"]}
+ {id:"wu-heart", name:"Heart Starter", desc:"Gets your heart going — movement first, stretches last.", ids:["wu-march",{id:"wu-jacks",amount:45,label:"45 sec"},{id:"wu-armfwd",type:"t",amount:20,label:"20 sec"},{id:"wu-armback",type:"t",amount:20,label:"20 sec"},"wu-highknees","wu-jacks","wu-quadl","wu-quadr","wu-hipl","wu-hipr"]},
+ {id:"wu-opener", name:"Upper Body Opener", desc:"About 2 minutes — arm circles, band pull-aparts, inchworms. For chest & shoulder days.", ids:["wu-armfwd","wu-armback","wu-bandpull","wu-inchworm"]},
+ {id:"wu-kbprimer", name:"Kettlebell Primer", desc:"About 3 minutes — halos, light goblet squats, hinge practice, easy dead-stop swings. For kettlebell and hinge days.", ids:["wu-halo","wu-gobletlight","wu-hinge","wu-deadstop"]},
+ {id:"wu-runready", name:"Run Ready", desc:"About 2 minutes — marching, leg swings, A-skips, calf raises. For run and leg days.", ids:["wu-march","wu-legswing","wu-askip","wu-easycalf"]},
+ {id:"wu-fullwake", name:"Full Body Wake", desc:"About 2 minutes — jumping jacks, bodyweight squats, lunges with a twist. The general full-body starter.", ids:["wu-jacks","wu-easysquats","wu-lungetwist"]}
 ];
 
 /* Cool-down ROUTINES — same idea, picked on the Today screen or in the Library. */
@@ -1736,7 +1809,11 @@ var COOLDOWN_ROUTINES=[
  {id:"cd-full", name:"Full Cool Down", desc:"The whole set — breathing, folds, twists, floor stretches, savasana. About 10 minutes.", ids:["cd-breath","cd-fold","cd-chest","cd-neck","cd-flow","cd-twist","cd-fig4","cd-butterfly","cd-child","cd-savasana"]},
  {id:"cd-quickcd", name:"Quick Stretch", desc:"About 3 minutes — deep breathing, forward fold, chest opener, child's pose.", ids:["cd-breath","cd-fold","cd-chest","cd-child"]},
  {id:"cd-floorcd", name:"Floor & Hips", desc:"All on the mat — figure-four, butterfly, twist, child's pose, savasana. Great after leg day.", ids:["cd-fig4","cd-butterfly","cd-twist","cd-child","cd-savasana"]},
- {id:"cd-uppercd", name:"Upper Body", desc:"Chest, shoulders and neck after push days — breathing, chest opener, neck release, fold, twist.", ids:["cd-breath","cd-chest","cd-neck","cd-fold","cd-twist"]}
+ {id:"cd-uppercd", name:"Upper Body", desc:"Chest, shoulders and neck after push days — breathing, chest opener, neck release, fold, twist.", ids:["cd-breath","cd-chest","cd-neck","cd-fold","cd-twist"]},
+ {id:"cd-chestrel", name:"Chest & Shoulder Release", desc:"About 2–3 minutes — doorway stretch, thread-the-needle, cross-body pulls. After chest & shoulder days.", ids:["cd-doorway","cd-threadneedle","cd-crossbody"]},
+ {id:"cd-hipham", name:"Hip & Hammie Melt", desc:"About 3–4 minutes — pigeon, figure-four, long hamstring folds. After leg days.", ids:["cd-pigeon",{id:"cd-fig4",amount:60,label:"30 sec each side"},"cd-seatedfold"]},
+ {id:"cd-spinebreath", name:"Spine & Breath", desc:"About 3 minutes — deep breathing, cat-cow flowing into child's pose. The gentle come-down.", ids:["cd-breath","cd-flow","cd-child"]},
+ {id:"cd-totalbody", name:"Total Body Stretch", desc:"About 4–5 minutes — the top-to-bottom finisher: forward fold, chest opener, figure-four, butterfly, full-body stretch, savasana.", ids:["cd-fold","cd-chest",{id:"cd-fig4",amount:60,label:"30 sec each side"},"cd-butterfly","cd-fullstretch","cd-savasana"]}
 ];
 
 var ROUTINES=[
@@ -3344,19 +3421,23 @@ function pruneCoachSupplied(){ coachSuppliedIds=coachSuppliedIds.filter(function
 /* The match, per focus the workout actually trains (read off the
    routine itself — name first, moves as fallback — via the same
    classifier the Coach reasons with). Presets first: legs get
-   the legs/hips warm-up and the floor cool-down that's built for
-   after leg day; chest/arms and back/shoulders get the upper-body
-   pair; conditioning gets the heart-raising warm-up and the full
-   cool-down; core, full body, yoga and recovery land on the
+   the legs/hips warm-up and the hip & hamstring cool-down;
+   chest/arms get the upper-body opener and the chest & shoulder
+   release; back/shoulders keep the upper-body pair; conditioning
+   gets the heart-raising warm-up and the full cool-down, unless
+   it's a run day (Run Ready) or a kettlebell day (Kettlebell
+   Primer — that override applies at any focus); full body gets
+   the full-body wake-up and the total-body stretch; recovery
+   cools down with spine & breath; core and yoga land on the
    closest gentle/full presets. */
 var COACH_WC_MATCH={
-  "legs":       {wu:"wu-legs",    cd:"cd-floorcd"},
-  "chest-arms": {wu:"wu-upper",   cd:"cd-uppercd"},
+  "legs":       {wu:"wu-legs",    cd:"cd-hipham"},
+  "chest-arms": {wu:"wu-opener",  cd:"cd-chestrel"},
   "back":       {wu:"wu-upper",   cd:"cd-uppercd"},
   "core":       {wu:"wu-classic", cd:"cd-floorcd"},
-  "fullbody":   {wu:"wu-classic", cd:"cd-full"},
+  "fullbody":   {wu:"wu-fullwake", cd:"cd-totalbody"},
   "conditioning":{wu:"wu-heart",  cd:"cd-full"},
-  "recovery":   {wu:"wu-quick",   cd:"cd-floorcd"},
+  "recovery":   {wu:"wu-quick",   cd:"cd-spinebreath"},
   "yoga":       {wu:"wu-quick",   cd:"cd-floorcd"}
 };
 function coachWarmCoolMatch(r){
@@ -3366,7 +3447,22 @@ function coachWarmCoolMatch(r){
   var key="fullbody";
   try{ key=coachPrimaryFocus({names:[r.name], moves:r.items.map(function(it){ return it[0]; })}); }catch(e){}
   if(r.cat==="Yoga" && key!=="recovery") key="yoga";
-  return COACH_WC_MATCH[key] || COACH_WC_MATCH.fullbody;
+  var m=COACH_WC_MATCH[key] || COACH_WC_MATCH.fullbody;
+  var wu=m.wu, cd=m.cd;
+  /* Two warm-up overrides the focus table can't express: a
+     kettlebell / swing day gets the Kettlebell Primer whatever its
+     focus, and a run day (as opposed to HIIT conditioning) gets
+     Run Ready. The cool-down still follows the focus. */
+  try{
+    var names=(r.name+" "+r.items.map(function(it){ return it[0]; }).join(" ")).toLowerCase();
+    var rname=(r.name||"").toLowerCase();
+    /* A kettlebell day = the workout is named for the bell, or it
+       actually swings one. A stray kettlebell move inside another
+       day (a floor press on chest day) doesn't trigger it. */
+    if(/kettlebell|\bkb\b/.test(rname) || /swing/.test(names)) wu="wu-kbprimer";
+    else if(key==="conditioning" && /\brun|jog|tempo/.test(names)) wu="wu-runready";
+  }catch(e){}
+  return {wu:wu, cd:cd};
 }
 /* Pre-select the Coach's matched warm-up / cool-down in the Stack
    choosers. With both a daily pick and a Coach's Stack block in
@@ -6076,7 +6172,7 @@ if(runDoneSkipBtn) runDoneSkipBtn.addEventListener("click", function(){
    this. Every storage access is wrapped, so a browser that blocks it
    just falls back to remembering for this visit only. */
 var MEM_KEY="stacked.memory.v1";
-var memFallback={history:[],weights:{},goals:null,voice:"",quiet:false,lastPerf:{},onboardDismissed:false,perfLog:[],readiness:null,planner:{rest:{},swaps:{},choice:null},autoStack:{ids:[],sig:null,doneDate:null,doneCount:0}};
+var memFallback={history:[],weights:{},goals:null,voice:"",quiet:false,lastPerf:{},onboardDismissed:false,perfLog:[],readiness:null,planner:{rest:{},swaps:{},choice:null},autoStack:{ids:[],sig:null,doneDate:null,doneCount:0},askDirectives:[],askSore:null};
 var memCache=null;
 function memNormalize(p){
   return {history:Array.isArray(p.history) ? p.history : [],
@@ -6090,6 +6186,8 @@ function memNormalize(p){
           readiness:(p.readiness && typeof p.readiness==="object") ? p.readiness : null,
           planner:(p.planner && typeof p.planner==="object") ? {rest:(p.planner.rest && typeof p.planner.rest==="object") ? p.planner.rest : {}, swaps:(p.planner.swaps && typeof p.planner.swaps==="object") ? p.planner.swaps : {}, choice:(p.planner.choice && typeof p.planner.choice==="object" && p.planner.choice.date && p.planner.choice.routineId) ? p.planner.choice : null} : {rest:{}, swaps:{}, choice:null},
           autoStack:(p.autoStack && typeof p.autoStack==="object") ? {ids:(Array.isArray(p.autoStack.ids) ? p.autoStack.ids.filter(function(x){ return typeof x==="string"; }).slice(0,12) : []), sig:(typeof p.autoStack.sig==="string" ? p.autoStack.sig : null), doneDate:(typeof p.autoStack.doneDate==="string" ? p.autoStack.doneDate : null), doneCount:((typeof p.autoStack.doneCount==="number" && isFinite(p.autoStack.doneCount) && p.autoStack.doneCount>0) ? Math.floor(p.autoStack.doneCount) : 0)} : {ids:[], sig:null, doneDate:null, doneCount:0},
+          askDirectives:askDirectivesNorm(p.askDirectives),
+          askSore:askSoreNorm(p.askSore),
           coachBuilt:(Array.isArray(p.coachBuilt) ? p.coachBuilt.filter(function(r){ return r && typeof r.id==="string" && typeof r.name==="string" && Array.isArray(r.items); }).slice(0,60) : []),
           profile:(p.profile && typeof p.profile==="object") ? {height:(typeof p.profile.height==="string" ? p.profile.height.slice(0,16) : ""), age:(typeof p.profile.age==="string" ? p.profile.age.slice(0,3) : ""), weight:(typeof p.profile.weight==="string" ? p.profile.weight.slice(0,16) : ""), gender:(["female","male"].indexOf(p.profile.gender)>=0 ? p.profile.gender : ""), exp:((typeof p.profile.exp==="number" && isFinite(p.profile.exp) && Math.round(p.profile.exp)>=0 && Math.round(p.profile.exp)<=4) ? Math.round(p.profile.exp) : null), expV:(p.profile.expV===2 ? 2 : null)} : null,
           flow:(p.flow && typeof p.flow==="object") ? p.flow : null};
@@ -6214,6 +6312,11 @@ function equipNorm(v){
   v.forEach(function(x){ if(typeof x==="string" && equipKnown(x) && out.indexOf(x)<0) out.push(x); });
   return out;
 }
+/* Limitations are stored as ONE string of per-entry notes joined
+   with "; " (see limitsEntries/limitsJoin). Each entry is capped at
+   140 chars (the input's maxlength); the whole note gets a roomier
+   total cap so a handful of entries always fit. */
+var LIMITS_TOTAL_MAX=1400;
 function coachGoals(){
   var g=null; try{ g=memLoad().goals; }catch(e){}
   if(!g || typeof g!=="object") return {types:["muscle","fat"], focus:[], limits:"", tone:"fierce", days:null, mins:20, restDays:null, equipment:EQUIP_DEFAULT.slice()};
@@ -6231,14 +6334,14 @@ function coachGoals(){
   if(Array.isArray(g.equipment) && g.equipment.indexOf("running")>=0 && migratedTypes.indexOf("running")<0) migratedTypes.push("running");
   return {types:migratedTypes,
           focus:Array.isArray(g.focus) ? g.focus.slice(0,8) : [],
-          limits:typeof g.limits==="string" ? g.limits.slice(0,140) : "",
+          limits:typeof g.limits==="string" ? g.limits.slice(0,LIMITS_TOTAL_MAX) : "",
           tone:coachToneNorm(g.tone),
           days:d,
           mins:coachMinsNorm(g.mins),
           restDays:rd,
           equipment:equipNorm(g.equipment)};
 }
-function saveCoachGoals(g){ var m=memLoad(); m.goals={types:goalTypesNorm(g), focus:g.focus.slice(0,8), limits:String(g.limits||"").slice(0,140), tone:coachToneNorm(g.tone), days:(Number(g.days)>=1 && Number(g.days)<=7) ? Math.round(Number(g.days)) : null, mins:coachMinsNorm(g.mins), restDays:coachRestDaysNorm(g.restDays), equipment:equipNorm(g.equipment)}; memSave(); }
+function saveCoachGoals(g){ var m=memLoad(); m.goals={types:goalTypesNorm(g), focus:g.focus.slice(0,8), limits:String(g.limits||"").slice(0,LIMITS_TOTAL_MAX), tone:coachToneNorm(g.tone), days:(Number(g.days)>=1 && Number(g.days)<=7) ? Math.round(Number(g.days)) : null, mins:coachMinsNorm(g.mins), restDays:coachRestDaysNorm(g.restDays), equipment:equipNorm(g.equipment)}; memSave(); }
 /* About you (Additions C + D) — optional profile fields, stored in
    the same on-device memory and backup. Calibration ONLY: the
    Coach reads these solely where it cannot otherwise calibrate —
@@ -6559,7 +6662,7 @@ if(memClearBtn) memClearBtn.addEventListener("click", function(){
   if(memClearBtn.dataset.armed){
     try{ localStorage.removeItem(MEM_KEY); }catch(e){}
     var keepVoice=""; try{ keepVoice=(memCache&&memCache.voice)||(memFallback&&memFallback.voice)||""; }catch(e){}
-    memCache={history:[],weights:{},goals:null,voice:keepVoice,lastPerf:{},onboardDismissed:false,perfLog:[],readiness:null,autoStack:{ids:[],sig:null}}; memFallback={history:[],weights:{},goals:null,voice:keepVoice,lastPerf:{},onboardDismissed:false,perfLog:[],readiness:null,autoStack:{ids:[],sig:null}};
+    memCache={history:[],weights:{},goals:null,voice:keepVoice,lastPerf:{},onboardDismissed:false,perfLog:[],readiness:null,autoStack:{ids:[],sig:null},askSore:null}; memFallback={history:[],weights:{},goals:null,voice:keepVoice,lastPerf:{},onboardDismissed:false,perfLog:[],readiness:null,autoStack:{ids:[],sig:null},askSore:null};
     delete memClearBtn.dataset.armed; memClearBtn.textContent="Clear saved memory";
     renderMemory(); if(typeof renderAiCoach==="function") renderAiCoach(); toast("Saved memory cleared");
   } else {
@@ -6591,7 +6694,7 @@ function buildBackupObject(){
   var m=memLoad();
   var plan=null; try{ plan=coachPlan || JSON.parse(localStorage.getItem(COACH_KEY)||"null"); }catch(e){}
   return {app:"Stacked", kind:"stacked-backup", v:1, exportedAt:new Date().toISOString(),
-          memory:{history:m.history, weights:m.weights, goals:m.goals, voice:m.voice||"", quiet:!!m.quiet, lastPerf:m.lastPerf||{}, onboardDismissed:!!m.onboardDismissed, perfLog:m.perfLog||[], readiness:m.readiness||null, planner:m.planner||{rest:{},swaps:{}}, autoStack:(m.autoStack && typeof m.autoStack==="object") ? m.autoStack : {ids:[],sig:null}, coachBuilt:m.coachBuilt||[], profile:m.profile||null},
+          memory:{history:m.history, weights:m.weights, goals:m.goals, voice:m.voice||"", quiet:!!m.quiet, lastPerf:m.lastPerf||{}, onboardDismissed:!!m.onboardDismissed, perfLog:m.perfLog||[], readiness:m.readiness||null, planner:m.planner||{rest:{},swaps:{}}, autoStack:(m.autoStack && typeof m.autoStack==="object") ? m.autoStack : {ids:[],sig:null}, askDirectives:m.askDirectives||[], askSore:m.askSore||null, coachBuilt:m.coachBuilt||[], profile:m.profile||null},
           coachPlan:plan};
 }
 function backupCode(obj){
@@ -6820,19 +6923,19 @@ if(coachTabLinkBtn) coachTabLinkBtn.addEventListener("click", function(){ setCoa
 if(coachTabPlannerBtn) coachTabPlannerBtn.addEventListener("click", function(){ setCoachTab("planner"); });
 if(coachTabSettingsBtn) coachTabSettingsBtn.addEventListener("click", function(){ setCoachTab("settings"); });
 
-/* Bottom-bar Coach / Ask tabs + the Coach | Ask the Coach switchers
-   that live under the Coach heading: Coach is its own tab, Ask the
-   Coach is its own tab right next to it — down in the bottom bar and
-   down in the Coach panel below the check-in, never in the switcher
-   at the very top of the Coach view. */
+/* Bottom-bar Coach tab + the Coach | Ask the Coach switchers that
+   live under the Coach heading: Coach is its own bottom-bar tab, and
+   Ask the Coach lives only in the Coach panel below the check-in
+   (Jeremy had the duplicate bottom-bar Ask tab removed 2026-12-02) —
+   never in the switcher at the very top of the Coach view. The
+   bottom Coach tab stays lit the whole time you're in the Coach
+   view, whichever low tab you're on. */
 function syncCoachNav(){
   try{
-    var coachBtn=$("navCoachBtn"), askBtn=$("navAskBtn");
-    if(!coachBtn || !askBtn) return;
+    var coachBtn=$("navCoachBtn");
+    if(!coachBtn) return;
     var coachVisible = !$("view-coach").classList.contains("hidden");
-    var onAsk = (typeof aiCoachTab!=="undefined" && aiCoachTab==="ask");
-    coachBtn.classList.toggle("active", coachVisible && !onAsk);
-    askBtn.classList.toggle("active", coachVisible && onAsk);
+    coachBtn.classList.toggle("active", coachVisible);
   }catch(e){}
 }
 document.querySelectorAll("[data-lowtab]").forEach(function(b){
@@ -6841,11 +6944,6 @@ document.querySelectorAll("[data-lowtab]").forEach(function(b){
     setCoachTab(toAsk ? "ask" : "ai");
     if(toAsk){ var p=$("askCoachPanel"); if(p) setTimeout(function(){ p.scrollIntoView({behavior:"smooth", block:"start"}); },60); }
   });
-});
-var navAskBtnEl=$("navAskBtn");
-if(navAskBtnEl) navAskBtnEl.addEventListener("click", function(){
-  showView("coach"); setCoachTab("ask");
-  var p=$("askCoachPanel"); if(p) setTimeout(function(){ p.scrollIntoView({behavior:"smooth", block:"start"}); },60);
 });
 var navCoachBtnEl=$("navCoachBtn");
 if(navCoachBtnEl) navCoachBtnEl.addEventListener("click", function(){ if(aiCoachTab==="ask") setCoachTab("ai"); });
@@ -8897,6 +8995,13 @@ function coachDecide(a, goals){
   if(a.daysSince!==null && a.daysSince>=2){
     reason=toneText(goals,{mean:"It's been "+a.daysSince+" days since your last workout. "+a.daysSince+". Days don't care about your reasons. ", medium:"It's been "+a.daysSince+" days since your last workout — time to get back on track. ", normal:"It's been "+a.daysSince+" days since your last workout — welcome back. "})+reason;
   }
+  /* --- Ask the Coach directives ("Target something"): standing
+     orders the user accepted in Ask the Coach. Applied HERE, on
+     the normal rotation path only — picked rest days and template
+     rest days returned at the schedule gate above, recovery and
+     deload picks returned earlier — so a directive never adds
+     work to a rest, recovery or deload day. --- */
+  try{ var dirNote=applyAskDirectives(pick, a, goals, hits); if(dirNote){ reason+=dirNote; pickFlagged=coachRoutineLimitHits(findRoutine(pick.routineId), hits); } }catch(e){}
   return {routineId:pick.routineId, key:pick.key, label:pick.label, isRecovery:false, flaggedMoves:pickFlagged, playbook:(pick.key==="conditioning" && goalHas(goals,"cardio")) ? coachPlaybookFor("cardio", goals) : coachPlaybookFor(pick.key, goals), reason:reason, boostK:pick.boostK||0, baseEstMin:pick.baseEstMin||null, boostEstMin:pick.boostEstMin||null};
 }
 var aiCoachCurrentPick=null;
@@ -8967,6 +9072,13 @@ function coachRecommendedPick(a, goals){
       pick.reason+=toneText(goals,{mean:" And your check-in says the tank is FULL — sleep, soreness, energy all green. No excuses left. Full effort.", medium:" And your check-in says you're rested and ready — full tank. Full effort today.", normal:" And your check-in says you're rested and feeling good — a great day for a full-effort session."});
     }
   }
+  /* --- Ask the Coach soreness layer (today only): a typed
+     soreness / fatigue statement in Ask the Coach, folded in
+     after the readiness layer — fatigue swaps to recovery like
+     a red check-in; an area flag steers the call off the area
+     or flags its moves. Rest days and recovery calls pass
+     through untouched (see applyAskSoreLayer). --- */
+  try{ pick=applyAskSoreLayer(pick, a, goals); }catch(e){}
   return pick;
 }
 /* How many sessions in a row (most recent first) were mainly this
@@ -9069,8 +9181,8 @@ function coachAltOptions(rec, a, goals){
     if(rj && rec.routineId!==rj.id && coachRoutineEligible(rj, goals)) opts.push({routineId:rj.id, key:"recovery", label:rj.name, isRecovery:true, kind:"recovery", sub:"Another recovery option — a recovery jog outside: very easy, talk-test pace, walk breaks welcome"});
     return opts;
   }
-  if(rec.readinessCall && rec.preSwap && !rec.preSwap.isRest){
-    opts.push({routineId:rec.preSwap.routineId, key:rec.preSwap.key, label:rec.preSwap.label, isRecovery:false, kind:"orig", sub:"The Coach's original call, before your check-in softened it — pick it if you're feeling better than you tapped"});
+  if((rec.readinessCall || (rec.soreCall && !rec.soreFatigue)) && rec.preSwap && !rec.preSwap.isRest){
+    opts.push({routineId:rec.preSwap.routineId, key:rec.preSwap.key, label:rec.preSwap.label, isRecovery:false, kind:"orig", sub: rec.soreCall ? "The Coach's original call, before your sore flag moved it — pick it if the area feels better than you said" : "The Coach's original call, before your check-in softened it — pick it if you're feeling better than you tapped"});
     /* Plus one different-focus option, so a softened day still
        offers a real choice of work if the body picks up. */
     var rdRanked=COACH_POOL.map(function(c, order){
@@ -9725,8 +9837,10 @@ function renderAiCoach(){
     var fTxt=goals.focus.length ? goals.focus.map(function(f){ return COACH_FOCUS_AREAS[f] ? COACH_FOCUS_AREAS[f].label : f; }).join(", ") : "no focus areas picked — balanced everywhere";
     gs.textContent="Saved goal: "+typeTxt+" · Focus: "+fTxt+(goals.limits ? " · Working around: "+goals.limits : "")+" · Personality: "+coachToneLabel(goals.tone)+" · Workouts: about "+goals.mins+" min. The coach below is already working toward it.";
   }
-  var limInput=$("coachLimitsInput");
-  if(limInput && document.activeElement!==limInput && limInput.value!==goals.limits) limInput.value=goals.limits||"";
+  /* The limitations input is an ADD box now — it is never filled
+     with the saved note. Saved limitations render as their own
+     per-entry list under the field instead. */
+  renderLimitsList(goals);
   /* --- About you: sync the optional profile fields --- */
   var prof=coachProfile();
   var pH=$("profileHeight"); if(pH && document.activeElement!==pH && pH.value!==prof.height) pH.value=prof.height;
@@ -9836,6 +9950,47 @@ function renderAiCoach(){
       limBox.classList.remove("hidden");
     } else limBox.classList.add("hidden");
   }
+  /* --- today's sore flag (Ask the Coach, today only) ---
+     The one-day sibling of the limitations box above: what was
+     flagged, what it did to THIS pick (the one on screen — the
+     effective pick, alternative included), and the train-around
+     guidance for the area. Rest days show nothing: there is no
+     pick to work around. */
+  var soreBox=$("coachSoreBox"), soreText=$("coachSoreText");
+  if(soreBox && soreText){
+    var soreShow=false;
+    var sfNow=(typeof askSoreToday==="function") ? askSoreToday() : null;
+    if(sfNow && pick && !pick.isRest){
+      if(sfNow.severe){
+        soreText.textContent="You flagged "+(sfNow.kind==="area" && sfNow.label ? "your "+sfNow.label+" " : "")+"in Ask the Coach today with severe-sounding words — today only; it clears tomorrow."+(pick.soreSevere ? " Today's call is the recovery swap above: nothing gets loaded on it." : " Today's call above is the one in effect, and nothing in it should be pushed through that pain.")+" Pain that is sharp, stabbing, shooting, numb, swollen, or stops you moving should be evaluated by a medical professional — this coach doesn't diagnose or treat pain.";
+        soreShow=true;
+      } else if(sfNow.kind==="fatigue"){
+        if(pick.soreFatigue){
+          soreText.textContent="You told the Coach in Ask the Coach that you're wiped out today — so today's call is the recovery swap above. The flag is today only and clears itself tomorrow; clear it in Ask the Coach any time if you pick up.";
+          soreShow=true;
+        } else {
+          soreText.textContent="You told the Coach in Ask the Coach that you're wiped out today — the flag is today only and clears itself tomorrow; clear it in Ask the Coach any time. Today's call above is the one in effect.";
+          soreShow=true;
+        }
+      } else {
+        var sArea2=(typeof askSoreAreaByKey==="function") ? askSoreAreaByKey(sfNow.areaKey) : null;
+        if(sArea2){
+          var sRt2=findRoutine(pick.routineId);
+          var sFl2=sRt2 ? coachRoutineLimitHits(sRt2, [askSoreHit(sArea2)]) : [];
+          var sBase="You flagged your "+sArea2.label+" as sore today in Ask the Coach — today only; it clears tomorrow.";
+          if(pick.soreSteered) sBase+=" Today's call was moved off that area — this is the swap, and the original call is in the alternatives above.";
+          else if(sFl2.length) sBase+=" Heads-up on today's pick: "+sFl2.join(", ")+" load that area — swap or skip those moves; the rest of the session stands.";
+          else if(pick.isRecovery) sBase+=" Today's call is recovery, so there's nothing to move off it.";
+          else sBase+=" Today's pick doesn't load that area, so the call stands as it was.";
+          var sSwap=askSoreSwap(sArea2);
+          if(sSwap) sBase+=" "+sSwap;
+          soreText.textContent=sBase;
+          soreShow=true;
+        }
+      }
+    }
+    soreBox.classList.toggle("hidden", !soreShow);
+  }
   /* --- fat-loss add-on (only when the goal includes fat loss) --- */
   var adBox=$("coachAddonBox"), adLabel=$("coachAddonLabel"), adText=$("coachAddonText");
   if(adBox && adText){
@@ -9913,6 +10068,8 @@ function renderAiCoach(){
   if(typeof renderReadiness==="function") renderReadiness();
   if(typeof renderWeekly==="function") renderWeekly();
   if(typeof renderPlanner==="function") renderPlanner();
+  if(typeof renderAskPlanList==="function") renderAskPlanList();   /* "Your ask plan" in Ask the Coach stays in step with the directives on file */
+  if(typeof renderAskSoreFlag==="function") renderAskSoreFlag();   /* today's sore flag in Ask the Coach stays in step too */
   persistCoachBuilt();   /* any session the Coach composed while making this call saves to the library */
 }
 /* Coach settings dropdown state. If picks are already saved, the
@@ -10031,17 +10188,74 @@ function saveProfileFromInputs(fromSlider){
 var profileExpEl=$("profileExp");
 if(profileExpEl) profileExpEl.addEventListener("change", function(){ saveProfileFromInputs(true); });
 var coachLimitsSaveBtn=$("coachLimitsSave");
+/* --- limitations as per-entry notes --------------------------------
+   goals.limits stays ONE string — every existing consumer (the
+   Coach's limitation matching, the Coach-panel note box, the goals
+   status line, backup export/import) reads it exactly as before.
+   Entries split on ";" and on sentence boundaries (". "), and
+   re-join with "; ". Adding from the input APPENDS new entries
+   instead of replacing the note; each list row's × removes just
+   that entry and re-saves. */
+function limitsEntries(text){
+  var out=[];
+  String(text||"").split(";").forEach(function(seg){
+    seg.split(/\. +/).forEach(function(part){
+      var e=part.trim().replace(/\.+$/,"").trim().slice(0,140);
+      if(!e) return;
+      var dup=false; out.forEach(function(x){ if(x.toLowerCase()===e.toLowerCase()) dup=true; });
+      if(!dup) out.push(e);
+    });
+  });
+  return out;
+}
+function limitsJoin(entries){ return entries.join("; "); }
+function renderLimitsList(goals){
+  var box=$("coachLimitsList"); if(!box) return;
+  var entries=limitsEntries(goals ? goals.limits : "");
+  if(!entries.length){
+    box.innerHTML="<p class=\"small\" style=\"margin:0;color:var(--muted);\">None set — no limitations on file.</p>";
+    return;
+  }
+  box.innerHTML=entries.map(function(e,i){
+    return "<div class=\"row\" style=\"align-items:center;gap:8px;margin:0 0 6px;padding:6px 6px 6px 12px;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;\"><span class=\"grow\" style=\"font-size:14.5px;line-height:1.4;\">"+esc(e)+"</span><button type=\"button\" class=\"iconbtn\" data-limrm=\""+i+"\" aria-label=\"Remove limitation: "+esc(e)+"\" style=\"width:32px;height:32px;min-height:32px;font-size:15px;\">×</button></div>";
+  }).join("");
+}
 function saveLimitsFromInput(showMsg){
   var inp=$("coachLimitsInput"); if(!inp) return;
-  var g=coachGoals(); g.limits=inp.value.trim().slice(0,140); saveCoachGoals(g);
+  var typed=limitsEntries(inp.value);
+  if(!typed.length){ if(showMsg) toast("Type a limitation first, then tap Add"); return; }
+  var g=coachGoals();
+  var entries=limitsEntries(g.limits), added=0;
+  typed.forEach(function(e){
+    var dup=false; entries.forEach(function(x){ if(x.toLowerCase()===e.toLowerCase()) dup=true; });
+    if(!dup){ entries.push(e); added++; }
+  });
+  g.limits=limitsJoin(entries); saveCoachGoals(g);
+  inp.value="";
   var m=$("coachLimitsMsg");
-  if(m){ m.textContent = g.limits ? ("Saved. The coach will work around: "+g.limits) : "Cleared — no limitations on file."; m.classList.remove("hidden"); }
+  if(m){ m.textContent = added ? ("Added. The coach will work around: "+g.limits) : ("Already on file: "+g.limits); m.classList.remove("hidden"); }
   aiCoachGoal="call"; renderAiCoach();
-  if(showMsg) toast(g.limits ? "Limitation saved — coach will work around it" : "Limitation cleared");
+  if(showMsg) toast(added ? "Limitation added — coach will work around it" : "That limitation is already on file");
+}
+function removeLimitEntry(idx){
+  var g=coachGoals();
+  var entries=limitsEntries(g.limits);
+  if(idx<0 || idx>=entries.length) return;
+  var removed=entries.splice(idx,1)[0];
+  g.limits=limitsJoin(entries); saveCoachGoals(g);
+  var m=$("coachLimitsMsg");
+  if(m){ m.textContent = entries.length ? ("Removed \u201C"+removed+"\u201D. Still working around: "+g.limits) : ("Removed \u201C"+removed+"\u201D — no limitations on file."); m.classList.remove("hidden"); }
+  aiCoachGoal="call"; renderAiCoach();
+  toast("Limitation removed");
 }
 if(coachLimitsSaveBtn) coachLimitsSaveBtn.addEventListener("click", function(){ saveLimitsFromInput(true); });
 var coachLimitsInputEl=$("coachLimitsInput");
 if(coachLimitsInputEl) coachLimitsInputEl.addEventListener("change", function(){ saveLimitsFromInput(false); });
+var coachLimitsListEl=$("coachLimitsList");
+if(coachLimitsListEl) coachLimitsListEl.addEventListener("click", function(ev){
+  var b=(ev.target && ev.target.closest) ? ev.target.closest("[data-limrm]") : null;
+  if(b) removeLimitEntry(Number(b.getAttribute("data-limrm")));
+});
 /* The dropdown row itself: tapping it is the only way the settings
    open or close. A copy with picks already saved starts minimized —
    the plain row, no picks printed on it, selections live underneath.
@@ -10068,6 +10282,723 @@ document.querySelectorAll("#coachGoalChips [data-goal]").forEach(function(b){
     if(aiCoachGoal!=="call" && box) box.scrollIntoView({behavior:"smooth", block:"nearest"});
   });
 });
+
+/* ============ ASK THE COACH — "TARGET SOMETHING" ============
+   A third ask alongside "Just tell me what to do" and "Recovery
+   day": the user types a goal in their own words, the Coach reads
+   it against the knowledge base below (ASK_TARGETS — keyword /
+   synonym matching over muscle groups and goal types), and
+   answers with a PLAN CARD: the exact exercises he will add —
+   drawn only from the exercise library (EXLIB) and only in
+   versions that run on the equipment checked in Coach Settings —
+   how many times a week, and whether the work is woven into
+   Coach-built workouts or lands as a finisher, plus a short
+   honest note in the picked personality's voice. Fat-loss asks
+   get the honesty rule up front: no spot reduction, ever — the
+   note says the deficit and the steps do that job, and the
+   addable part is core work at a stated frequency.
+   No match (or a tie between two targets) is never silently
+   guessed: the Coach says he can't place it and offers his
+   closest reads as tappable options.
+   Accept saves a STANDING DIRECTIVE in the app's own memory
+   (stacked.memory.v1, field "askDirectives" — added additively
+   by memNormalize with an empty default, so every existing save
+   loads untouched). The Coach's composition honors directives
+   deterministically (applyAskDirectives, called from coachDecide's
+   rotation path): each directive fires on its own spread of
+   weekdays, freq times a week, and its moves are stacked onto
+   that day's session. Picked rest days return at coachDecide's
+   schedule gate long before that point, so a directive never
+   adds work to a rest day; recovery and deload picks return
+   earlier too. Removing a directive in "Your ask plan" below
+   re-renders the Coach at once, so the very next pick is built
+   without it. */
+function askDirectivesNorm(v){
+  if(!Array.isArray(v)) return [];
+  var out=[];
+  v.forEach(function(d){
+    if(!d || typeof d!=="object") return;
+    if(typeof d.id!=="string" || !d.id) return;
+    if(typeof d.targetKey!=="string" || !d.targetKey) return;
+    var moves=Array.isArray(d.moves) ? d.moves.filter(function(x){ return typeof x==="string" && !!x; }).slice(0,6) : [];
+    if(!moves.length) return;
+    var freq=(typeof d.freq==="number" && isFinite(d.freq)) ? Math.max(1, Math.min(7, Math.round(d.freq))) : 2;
+    out.push({id:d.id.slice(0,60),
+      text:(typeof d.text==="string" ? d.text.slice(0,80) : ""),
+      targetKey:d.targetKey.slice(0,40),
+      label:(typeof d.label==="string" && d.label ? d.label.slice(0,60) : d.targetKey),
+      moves:moves,
+      freq:freq,
+      mode:(d.mode==="finisher" ? "finisher" : "woven"),
+      note:(typeof d.note==="string" ? d.note.slice(0,300) : ""),
+      dateKey:(typeof d.dateKey==="string" ? d.dateKey : "")});
+  });
+  return out.slice(0,12);
+}
+function askDirectives(){ try{ return askDirectivesNorm(memLoad().askDirectives); }catch(e){ return []; } }
+function saveAskDirectives(list){ var m=memLoad(); m.askDirectives=askDirectivesNorm(list); memSave(); }
+/* The knowledge base. keys: [phrase, weight] matched on word
+   boundaries against the normalized input. test(e): which EXLIB
+   moves belong to the target. prefer: name fragments that sort
+   first when the Coach picks the plan's moves (the knowledge's
+   own priorities — overhead work first for triceps, hinges first
+   for hamstrings, carries and hangs for grip). focusKey: the
+   rotation focus this target belongs to — woven work for the
+   focus already being trained today is already in the session,
+   so it is never doubled up. */
+var ASK_TARGETS=[
+  {key:"fatloss", label:"Fat loss", freq:3, mode:"finisher", focusKey:"core",
+   keys:[["belly fat",10],["lose fat",10],["burn fat",10],["fat loss",10],["lose weight",8],["weight loss",8],["love handles",8],["belly",6],["tummy",6],["stomach",5],["leaner",5],["lean out",5],["six pack",5],["cutting",4]],
+   test:function(e){ return e.bodyPart==="Core/Abs" || e.bodyPart==="Obliques"; },
+   prefer:["Dead Bug","Crunch","Leg Raise","Russian Twist"],
+   note:{mean:"Straight talk, because you asked straight: NO move burns fat off one spot. Nobody's does. Fat comes off overall — the deficit and 8,000–10,000 steps a day do that job. What I CAN add is core work, 3× a week, so there's muscle showing when it comes off.",
+         medium:"Straight talk: no exercise burns fat off one spot — fat comes off overall, from the deficit and your daily steps (8,000–10,000). What I can add is core work 3× a week, so there's muscle to show as it comes off.",
+         normal:"An honest note: no exercise can burn fat from one spot — fat comes off overall, through the deficit and daily steps (aim for 8,000–10,000). What I can add is core work 3× a week, so there's muscle to show as it comes off."}},
+  {key:"triceps", label:"Triceps", freq:2, mode:"woven", focusKey:"chest-arms",
+   keys:[["triceps",10],["tricep",10],["back of the arm",6],["backs of my arms",6],["arms",3]],
+   test:function(e){ return e.bodyPart==="Triceps"; },
+   prefer:["Overhead","Close-Grip","Diamond","Kickback","Dip"],
+   note:{mean:"Triceps are two-thirds of your arm. Overhead work leads — it grows the long head best — close-grip pressing behind it. Every set 1–3 reps in reserve.",
+         medium:"Overhead extensions lead — they grow the long head best — with close-grip pressing behind them. Working sets stop 1–3 reps before failure.",
+         normal:"Overhead extensions come first (they build the long head best), then close-grip pressing. Each set stops with 1–3 good reps still in reserve."}},
+  {key:"biceps", label:"Biceps", freq:2, mode:"woven", focusKey:"chest-arms",
+   keys:[["biceps",10],["bicep",10],["curls",4],["guns",4],["arms",3]],
+   test:function(e){ return e.bodyPart==="Biceps"; },
+   prefer:["Hammer Curl","Curl"],
+   note:{mean:"Curls, 10–20 reps, full stretch at the bottom. Rows already pay half your biceps — this is the direct work on top. No swinging it up.",
+         medium:"Curls at 10–20 reps with a full stretch at the bottom. Your rows already pay half the biceps' bill — this is the direct work on top.",
+         normal:"Curls at 10–20 reps, with a full stretch at the bottom. Rows already work the biceps indirectly — this adds the direct work on top."}},
+  {key:"chest", label:"Chest", freq:2, mode:"woven", focusKey:"chest-arms",
+   keys:[["chest",10],["pecs",8],["pec",6]],
+   test:function(e){ return e.bodyPart==="Chest"; },
+   prefer:["Bench Press","Floor Press","Fly","Push-Up"],
+   note:{mean:"Press first while you're fresh, fly work after for the loaded stretch. Every set 1–3 reps in reserve — half reps build half a chest.",
+         medium:"Pressing first while you're fresh, then fly work for the loaded stretch. Every working set stops 1–3 reps before failure.",
+         normal:"Pressing comes first while you're fresh, then fly work for the stretch. Each set stops with 1–3 reps still in reserve."}},
+  {key:"back", label:"Back", freq:2, mode:"woven", focusKey:"back",
+   keys:[["back",10],["lats",8],["lat",5],["pull up",5],["pull ups",5],["rows",4],["rowing",4]],
+   test:function(e){ return e.bodyPart==="Back" && e.family!=="Yoga"; },
+   prefer:["Row","Deadlift","Pullover","Pull"],
+   note:{mean:"A row AND a vertical-pull pattern across the week — that's the rule, no negotiation. Strict reps, squeezed at the top. The back grows from tension, not momentum.",
+         medium:"Back work pairs a horizontal row with a vertical-pull pattern across the week. Strict, squeezed reps — the back grows from tension, not momentum.",
+         normal:"Across the week this pairs a horizontal row with a vertical-pull pattern. Smooth, controlled reps with a squeeze at the top."}},
+  {key:"shoulders", label:"Shoulders", freq:2, mode:"woven", focusKey:"back",
+   keys:[["shoulders",10],["shoulder",10],["delts",8],["deltoids",8]],
+   test:function(e){ return e.bodyPart==="Shoulders"; },
+   prefer:["Overhead Press","Lateral Raise","Pike","Face Pull"],
+   note:{mean:"Pressing builds the front delt. Raises build the WIDTH. Both are in — presses don't replace raises, and anybody who tells you otherwise is selling narrow shoulders.",
+         medium:"Pressing builds the front delts; lateral raises build the width. Both are in — presses don't replace raises for side delts.",
+         normal:"Pressing builds the front of the shoulder, and lateral raises build the width — both are included, since presses alone don't cover the side delts."}},
+  {key:"core", label:"Core / abs", freq:3, mode:"finisher", focusKey:"core",
+   keys:[["core",10],["abs",10],["midsection",7],["ab",5],["six pack",5]],
+   test:function(e){ return e.bodyPart==="Core/Abs" || e.bodyPart==="Obliques"; },
+   prefer:["Dead Bug","Crunch","Leg Raise","Carry","Hollow"],
+   note:{mean:"Core trains like a MUSCLE: loaded flexion plus anti-extension, hard sets — not endless circuits, and not plank-only. 10–20 reps or braced holds, 1–3 in reserve.",
+         medium:"Core trains like a muscle: loaded flexion plus anti-extension work in hard sets — not endless circuits. Plank alone is a low stimulus; this is the real work.",
+         normal:"Core is trained like any other muscle: loaded flexion plus anti-extension work, in sets of 10–20 reps or braced holds, a few times a week."}},
+  {key:"glutes", label:"Glutes", freq:2, mode:"woven", focusKey:"legs",
+   keys:[["glutes",10],["glute",10],["butt",8],["booty",8],["gluteus",8]],
+   test:function(e){ return e.bodyPart==="Glutes"; },
+   prefer:["Hip Thrust","Glute Bridge","Swing","Bridge"],
+   note:{mean:"Hip thrusts and bridges match squats for glute growth — and the hinges pay in too. Squeeze at the top like you mean it.",
+         medium:"Hip thrusts and bridges match squats for glute growth, and hinge work pays in too. A hard squeeze at the top of every rep.",
+         normal:"Hip thrusts and bridges build glutes as well as squats do, and hinges help too. Squeeze at the top of each rep."}},
+  {key:"quads", label:"Quads", freq:2, mode:"woven", focusKey:"legs",
+   keys:[["quads",10],["quad",10],["thighs",8],["thigh",8],["legs",5],["leg",4]],
+   test:function(e){ return e.bodyPart==="Quads"; },
+   prefer:["Goblet Squat","Bulgarian","Squat","Lunge"],
+   note:{mean:"Deep squats and split squats, honest depth on every rep. Legs get 48–72 hours before they go hard again — that's the rule, not a suggestion.",
+         medium:"Deep squats and split squats with honest depth. Legs then get 48–72 hours before the next hard leg day.",
+         normal:"Deep squats and split squats, at an honest depth. Legs get 48–72 hours to recover before the next hard session."}},
+  {key:"hamstrings", label:"Hamstrings", freq:2, mode:"woven", focusKey:"legs",
+   keys:[["hamstrings",10],["hamstring",10],["hammies",8],["posterior chain",6]],
+   test:function(e){ return e.bodyPart==="Hamstrings" && e.family!=="Yoga"; },
+   prefer:["Romanian","Nordic","Leg Curl","Good Morning"],
+   note:{mean:"Hinges at long muscle lengths — Romanian deadlifts first, Nordics as the bodyweight partner. Squats do NOT cover hamstrings. This does.",
+         medium:"Hip-hinge work at long muscle lengths: Romanian deadlifts first, Nordic-curl eccentrics as the bodyweight partner. Squats alone don't grow hamstrings — this does.",
+         normal:"Hamstrings get their own hinge work — Romanian deadlifts first, with Nordic eccentrics as the bodyweight option — because squats alone don't cover them."}},
+  {key:"calves", label:"Calves", freq:3, mode:"woven", focusKey:"legs",
+   keys:[["calves",10],["calf",10]],
+   test:function(e){ return e.bodyPart==="Calves"; },
+   prefer:["Calf Raise"],
+   note:{mean:"Calves grow on a full stretch and a PAUSE in it — bounced reps build nothing. Straight-knee and bent-knee both, so both calf muscles get paid.",
+         medium:"Calf work runs 10–20 reps with a pause in the stretch — no bouncing. Straight-knee and bent-knee versions both appear, so both calf muscles get worked.",
+         normal:"Calves respond to a full stretch with a brief pause — no bouncing. Straight-knee and bent-knee versions are both in, so both calf muscles get their turn."}},
+  {key:"grip", label:"Forearms / grip", freq:3, mode:"woven", focusKey:null,
+   keys:[["grip",10],["forearms",9],["forearm",9],["hand strength",8],["stronger hands",6]],
+   test:function(e){ return /grip|forearm/i.test(e.muscle||""); },
+   prefer:["Farmer","Dead Hang","Suitcase","Shrug"],
+   note:{mean:"Grip is built by HOLDING heavy things: carries and hangs, a few times a week, always fresh. Grease the groove — many solid holds, never one to failure.",
+         medium:"Grip strength comes from holding heavy things: carries and hangs, a few times a week, done fresh — lots of solid holds, never taken to failure.",
+         normal:"Grip is built by holding heavy things — carries and hangs, a few times a week while you're fresh, never taken to failure."}},
+  {key:"cardio", label:"Cardio / endurance", freq:2, mode:"finisher", focusKey:"conditioning",
+   keys:[["cardio",10],["endurance",9],["stamina",8],["conditioning",8],["engine",6],["wind",5]],
+   test:function(e){ return e.family==="Full Body/Cardio" || e.name==="Mountain Climbers"; },
+   prefer:["Burpee","Jumping Jacks","High Knees","Mountain Climbers","Bear Crawl"],
+   note:{mean:"Engines are built in layers: a STEADY base most days, hard intervals as the capped top end. This finisher is the top end — the base is your steady days and your steps. Don't coast it.",
+         medium:"Cardio improves in layers: a steady base most days, with hard intervals as a capped dose on top. This finisher is the top-end work — your steady days and steps stay the base.",
+         normal:"Cardio builds in layers: mostly steady work, with hard intervals as a smaller dose on top. This finisher is the harder work; your steady days and daily steps stay the base."}},
+  {key:"flexibility", label:"Flexibility", freq:3, mode:"finisher", focusKey:null,
+   keys:[["flexibility",10],["flexible",9],["mobility",9],["range of motion",8],["stretching",7],["stretch",6],["loosen",5],["looser",5],["tight",4]],
+   test:function(e){ return e.family==="Yoga"; },
+   prefer:["Cat-Cow","Pigeon","Downward Dog","Figure-Four","Child"],
+   note:{mean:"Range is earned the instructor's way: hold time first, depth second, NEVER forced. Breathe through every hold — if you can't breathe in it, it's too deep today and you back OUT.",
+         medium:"Flexibility progresses hold time first, depth second, and range is never forced. Breathe steadily through every hold — if the breath goes, ease out a little; that's today's right depth.",
+         normal:"Range builds gently: a few more seconds of hold time first, depth second, never forced. Breathe steadily in every hold, and ease out of any shape you can't breathe in."}},
+  {key:"posture", label:"Posture", freq:2, mode:"woven", focusKey:"back",
+   keys:[["posture",10],["rounded shoulders",8],["slouching",7],["slouch",7],["hunch",7],["stand taller",6]],
+   test:function(e){ return e.bodyPart==="Back" && e.family!=="Yoga"; },
+   prefer:["Snow Angel","Face Pull","Prone","Row"],
+   note:{mean:"Posture is a back-and-rear-delt job: rows, face pulls and prone work, squeezed and strict. You build the muscles that hold you tall — you don't stretch your way there.",
+         medium:"Posture is built from the back and rear delts: rows, face pulls and prone raises, done strict with a squeeze. That's the work that holds you tall.",
+         normal:"Posture work means rows, face pulls and prone raises for the back and rear shoulders — the muscles that hold you upright — done smoothly with a squeeze at the top."}}
+];
+function askTargetByKey(key){ for(var i=0;i<ASK_TARGETS.length;i++) if(ASK_TARGETS[i].key===key) return ASK_TARGETS[i]; return null; }
+/* Score every target against the typed words. Phrases match on
+   word boundaries (the text is normalized and space-padded), so
+   "abs" never fires inside "absolutely" and "tricep" never
+   double-counts inside "triceps". */
+function askTargetScores(text){
+  var t=" "+String(text||"").toLowerCase().replace(/[^a-z0-9]+/g," ").replace(/\s+/g," ")+" ";
+  return ASK_TARGETS.map(function(tg){
+    var s=0;
+    tg.keys.forEach(function(k){ if(t.indexOf(" "+k[0]+" ")>=0) s+=k[1]; });
+    return {tg:tg, score:s};
+  });
+}
+/* Closest reads for an input nothing matched: targets sharing a
+   whole word with the input first; if there is no shared word at
+   all, the three asks people make most — fat loss, core, cardio. */
+function askClosest(text){
+  var words=String(text||"").toLowerCase().replace(/[^a-z0-9]+/g," ").split(" ").filter(function(w){ return w.length>=3; });
+  var scored=ASK_TARGETS.map(function(tg, ix){
+    var s=0;
+    tg.keys.forEach(function(k){ k[0].split(" ").forEach(function(kw){ if(kw.length>=3 && words.indexOf(kw)>=0) s++; }); });
+    return {tg:tg, score:s, ix:ix};
+  }).sort(function(x, y){ return (y.score-x.score) || (x.ix-y.ix); });
+  var out=scored.filter(function(r){ return r.score>0; }).slice(0,3).map(function(r){ return r.tg; });
+  if(!out.length){ ["fatloss","core","cardio"].forEach(function(k){ var tg=askTargetByKey(k); if(tg) out.push(tg); }); }
+  return out;
+}
+function askPreferRank(tg, name){
+  if(!tg.prefer) return 99;
+  for(var i=0;i<tg.prefer.length;i++){ if(name.indexOf(tg.prefer[i])>=0) return i; }
+  return 99;
+}
+/* The target's library moves that the user can actually run:
+   EXLIB only, the target's own moves only, equipment checked in
+   Coach Settings only, and anything the limitations note flags
+   is steered away from — the same gates the Coach's own picks
+   obey. Sorted by the knowledge's priorities, then level, then
+   name, so the plan is the same whenever the inputs are. */
+function askTargetMoves(tg, goals, hits){
+  var cands=EXLIB.filter(function(e){
+    if(!tg.test(e)) return false;
+    if(!coachMoveEligible(e, goals)) return false;
+    for(var i=0;i<(hits||[]).length;i++){ if(hits[i].avoid && hits[i].avoid.test(e.name)) return false; }
+    return true;
+  });
+  cands.sort(function(x, y){
+    var pr=askPreferRank(tg, x.name)-askPreferRank(tg, y.name);
+    if(pr) return pr;
+    var lv=coachExLevelRank(x)-coachExLevelRank(y);
+    if(lv) return lv;
+    return x.name<y.name ? -1 : (x.name>y.name ? 1 : 0);
+  });
+  return cands;
+}
+function askBuildPlan(tg, rawText, goals){
+  var hits=coachLimitHits(goals.limits);
+  var cands=askTargetMoves(tg, goals, hits);
+  return {targetKey:tg.key, label:tg.label,
+    moves:cands.slice(0,3).map(function(e){ return e.name; }),
+    available:cands.length,
+    freq:tg.freq, mode:tg.mode,
+    note:toneText(goals, tg.note),
+    text:String(rawText||"").trim().slice(0,80)};
+}
+var askPendingPlan=null;
+function askFreqTxt(p){ return p.freq+"× a week"; }
+function askModeTxt(p){ return p.mode==="finisher" ? "added as a finisher at the end of your Coach workouts" : "woven into your Coach-built workouts"; }
+function renderAskPlanCard(p){
+  var box=$("askTargetResult"); if(!box) return;
+  if(!p){ box.classList.add("hidden"); box.innerHTML=""; return; }
+  var html='<div style="background:var(--panel2);border:1px solid var(--volt);border-radius:12px;padding:16px 18px;">'
+    +'<p style="font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--volt);margin:0 0 6px;">Coach plan — '+esc(p.label)+'</p>';
+  if(p.moves.length){
+    html+='<p style="margin:0;font-size:16px;line-height:1.55;">I&rsquo;ll add: <b>'+esc(p.moves.join(", "))+'</b> — '+askFreqTxt(p)+', '+askModeTxt(p)+'.</p>'
+      +'<p class="muted" style="margin:8px 0 0;font-size:14.5px;line-height:1.5;">'+esc(p.note)+'</p>'
+      +'<div class="row" style="gap:8px;margin-top:12px;"><button class="btn primary" type="button" id="askAcceptBtn" style="flex:1;">Accept — add it to my routine</button><button class="btn" type="button" id="askPassBtn" style="flex:1;">Pass</button></div>';
+  } else {
+    html+='<p style="margin:0;font-size:16px;line-height:1.55;">On the gear you have checked in Coach Settings right now, I have no '+esc(p.label.toLowerCase())+' moves in the library to add. Check more equipment there and ask me again.</p>'
+      +'<p class="muted" style="margin:8px 0 0;font-size:14.5px;line-height:1.5;">'+esc(p.note)+'</p>';
+  }
+  html+='</div>';
+  box.innerHTML=html;
+  box.classList.remove("hidden");
+  var ab=$("askAcceptBtn"); if(ab) ab.addEventListener("click", askAcceptPlan);
+  var pb=$("askPassBtn"); if(pb) pb.addEventListener("click", function(){
+    askPendingPlan=null;
+    renderAskPlanCard(null);
+    toast("Passed — nothing added");
+  });
+  box.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+/* No match, or a tie the Coach won't break by guessing: say so
+   plainly and offer the closest reads as tappable options. */
+function renderAskOptions(text, options, ambiguous){
+  var box=$("askTargetResult"); if(!box) return;
+  askPendingPlan=null;
+  var goals=coachGoals();
+  var lead=ambiguous
+    ? toneText(goals,{mean:"\u201C"+esc(text)+"\u201D could be a couple of things — and I don't guess. Pick the one you mean:", medium:"\u201C"+esc(text)+"\u201D could be a couple of things, so I won't guess — which one do you mean?", normal:"\u201C"+esc(text)+"\u201D could mean a couple of things — which one did you mean?"})
+    : toneText(goals,{mean:"I can't place \u201C"+esc(text)+"\u201D — and I won't guess and build the wrong thing. Closest I've got:", medium:"I can't place \u201C"+esc(text)+"\u201D — rather than guess, here are my closest reads:", normal:"I can't quite place \u201C"+esc(text)+"\u201D — here are my closest matches:"});
+  var chips=options.map(function(tg){ return '<button class="chip" type="button" data-askopt="'+tg.key+'">'+esc(tg.label)+'</button>'; }).join("");
+  box.innerHTML='<div style="background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:16px 18px;">'
+    +'<p style="margin:0;font-size:16px;line-height:1.55;">'+lead+'</p>'
+    +'<div class="chips" style="margin-top:12px;">'+chips+'</div></div>';
+  box.classList.remove("hidden");
+  box.querySelectorAll("[data-askopt]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var tg=askTargetByKey(b.dataset.askopt); if(!tg) return;
+      askPendingPlan=askBuildPlan(tg, text, coachGoals());
+      renderAskPlanCard(askPendingPlan);
+    });
+  });
+  box.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+function askTargetSubmit(){
+  var inp=$("askTargetInput"); if(!inp) return;
+  var text=inp.value.trim();
+  if(!text){ toast("Type what you want to target first"); inp.focus(); return; }
+  /* Soreness, pain and fatigue statements route to the soreness
+     flow, never the target flow: a complaint word (or a whole-body
+     fatigue phrase) is the signal. A target request has neither —
+     "build triceps" falls through to the scoring below, unchanged,
+     and unmatched input keeps the can't-place-it card. */
+  var soreParsed=askSoreParse(text);
+  if(soreParsed){ inp.value=""; askSoreApply(soreParsed, text); return; }
+  var scored=askTargetScores(text).filter(function(r){ return r.score>0; }).sort(function(x, y){ return y.score-x.score; });
+  if(!scored.length){ renderAskOptions(text, askClosest(text), false); return; }
+  var top=scored[0].score;
+  var tied=scored.filter(function(r){ return r.score===top; });
+  if(tied.length>1){ renderAskOptions(text, tied.map(function(r){ return r.tg; }), true); return; }
+  askPendingPlan=askBuildPlan(tied[0].tg, text, coachGoals());
+  renderAskPlanCard(askPendingPlan);
+}
+function askAcceptPlan(){
+  if(!askPendingPlan || !askPendingPlan.moves.length) return;
+  var p=askPendingPlan;
+  /* One standing order per target: accepting a fresh plan for a
+     target already on the list replaces the old one. */
+  var list=askDirectives().filter(function(d){ return d.targetKey!==p.targetKey; });
+  list.push({id:"ask-"+Date.now().toString(36), text:p.text||p.label, targetKey:p.targetKey, label:p.label, moves:p.moves.slice(), freq:p.freq, mode:p.mode, note:p.note, dateKey:memDateKey(new Date())});
+  saveAskDirectives(list);
+  askPendingPlan=null;
+  var inp=$("askTargetInput"); if(inp) inp.value="";
+  var box=$("askTargetResult");
+  if(box){
+    box.innerHTML='<div style="background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:16px 18px;"><p style="margin:0;font-size:16px;line-height:1.55;">Done — <b>'+esc(p.label)+'</b> is on your ask plan below: '+esc(p.moves.join(", "))+', '+askFreqTxt(p)+'. It stays in your routine until you remove it.</p></div>';
+    box.classList.remove("hidden");
+  }
+  renderAiCoach();   /* re-calls today with the new directive live — the Coach builds around it from this pick on */
+  toast("Added to your ask plan — "+p.label);
+}
+function askRemoveDirective(id){
+  saveAskDirectives(askDirectives().filter(function(d){ return d.id!==id; }));
+  renderAiCoach();   /* re-calls today without it — removing stops the Coach building around it immediately */
+  toast("Removed from your ask plan");
+}
+/* "Your ask plan" — every accepted directive: the user's own
+   words, what the Coach added for them (moves + frequency), when
+   they accepted it, and a Remove button each. */
+function renderAskPlanList(){
+  var wrap=$("askPlanList"); if(!wrap) return;
+  var list=askDirectives();
+  if(!list.length){
+    wrap.innerHTML='<p class="muted" style="margin:0;">Nothing on your ask plan yet. Type a target above, accept the Coach&rsquo;s plan, and it stays in your routine until you remove it here.</p>';
+    return;
+  }
+  wrap.innerHTML=list.map(function(d){
+    return '<div class="askplan-item"><div class="grow" style="min-width:0;">'
+      +'<b>&ldquo;'+esc(d.text||d.label)+'&rdquo;</b>'
+      +'<span class="muted small" style="display:block;margin-top:2px;">Coach added: '+esc(d.moves.join(", "))+' — '+d.freq+'&times; a week, '+(d.mode==="finisher" ? "as a finisher" : "woven into your workouts")+'</span>'
+      +(d.dateKey ? '<span class="muted small" style="display:block;">Accepted '+esc(fmtHistDate(d.dateKey))+'</span>' : '')
+      +'</div><button class="btn" type="button" data-askremove="'+esc(d.id)+'" style="flex:0 0 auto;min-height:44px;padding:8px 14px;font-size:14px;">Remove</button></div>';
+  }).join("");
+  wrap.querySelectorAll("[data-askremove]").forEach(function(b){
+    b.addEventListener("click", function(){ askRemoveDirective(b.dataset.askremove); });
+  });
+}
+var askTargetBtnEl=$("askTargetBtn");
+if(askTargetBtnEl) askTargetBtnEl.addEventListener("click", askTargetSubmit);
+var askTargetInputEl=$("askTargetInput");
+if(askTargetInputEl) askTargetInputEl.addEventListener("keydown", function(ev){ if(ev.key==="Enter"){ ev.preventDefault(); askTargetSubmit(); } });
+renderAskPlanList();
+/* --- honoring the directives in Coach-built workouts ---
+   A directive fires on a fixed spread of weekdays — freq days a
+   week, spread across Mon–Sun and rotated by the directive's
+   place in the list so two directives don't all land on the same
+   days. Deterministic from the date alone (coachNowOverride
+   included), so the live Coach and the Planner projection —
+   which re-runs this same code day by day — always agree. */
+function askDirectiveDueToday(dir, idx){
+  var wd=coachWeekdayIdx(coachNowOverride||new Date());
+  var rot=((idx%7)+7)%7;
+  for(var j=0;j<dir.freq;j++){
+    if(((Math.floor(j*7/dir.freq)+rot)%7)===wd) return true;
+  }
+  return false;
+}
+/* A directive's moves as session items, re-checked live: a move
+   whose gear has since been unchecked in Coach Settings retires
+   until the gear is checked again, and a move the limitations
+   note flags drops out — the directive never serves kit or work
+   the user's current settings rule out. */
+function askDirectiveItems(dir, goals, hits){
+  var byName={};
+  EXLIB.forEach(function(e){ byName[e.name]=e; });
+  var items=[];
+  dir.moves.forEach(function(nm){
+    var e=byName[nm]; if(!e) return;
+    if(!coachMoveEligible(e, goals)) return;
+    for(var i=0;i<(hits||[]).length;i++){ if(hits[i].avoid && hits[i].avoid.test(e.name)) return; }
+    var d=exDefaults(e);
+    var type=(e.type==="timed") ? "t" : "r";
+    items.push([e.name, e.howTo||"", d.sets, type, d.amount, exAmtLabel(type, d.amount)]);
+  });
+  return items;
+}
+/* Stack today's due directives onto the rotation pick: woven
+   moves join the session, finisher moves land at its end (the
+   same stacking mechanism — order in the item list is what makes
+   them a finisher). The served routine KEEPS its base name, so
+   history, the ladders and the 48-hour rule classify the day
+   exactly as they did before; the addition shows in the pick's
+   label and in the note returned here. At most 4 added moves a
+   day, so directives season a session — they never swallow it.
+   Returns the coach-voiced note, or "" when nothing fired. */
+function applyAskDirectives(pick, a, goals, hits){
+  var dirs=askDirectives(); if(!dirs.length) return "";
+  var baseR=findRoutine(pick.routineId);
+  if(!baseR || isModeLocked(baseR) || baseR.runSession) return "";
+  if(["chest-arms","back","legs","core","fullbody"].indexOf(pick.key)<0) return "";
+  var cur=baseR, notes=[], suffix="", addedTotal=0;
+  dirs.forEach(function(dir, idx){
+    if(addedTotal>=4) return;
+    if(!askDirectiveDueToday(dir, idx)) return;
+    var tg=askTargetByKey(dir.targetKey);
+    /* Woven work for the focus already being trained today is
+       already in the session — never doubled up. A core finisher
+       on a core day is the session itself. */
+    if(dir.mode==="woven" && tg && tg.focusKey && tg.focusKey===pick.key) return;
+    if(dir.mode==="finisher" && dir.targetKey==="core" && pick.key==="core") return;
+    if(dir.mode==="finisher" && dir.targetKey==="fatloss" && pick.key==="core") return;
+    var items=askDirectiveItems(dir, goals, hits);
+    if(!items.length) return;
+    items=items.slice(0, Math.min(3, 4-addedTotal));
+    var have={};
+    cur.items.forEach(function(it){ have[it[0]]=true; });
+    items=items.filter(function(it){ return !have[it[0]]; });
+    if(!items.length) return;
+    var id="ask-dir-"+dir.id+"-"+cur.id;
+    var ex=findRoutine(id);
+    if(ex){ cur=ex; }
+    else{
+      var r={id:id, name:cur.name, cat:"CoachBoost", level:cur.level, desc:cur.desc+" Your ask plan adds "+dir.label.toLowerCase()+" work today ("+dir.freq+"× a week, until you remove it in Ask the Coach).", items:cur.items.concat(items), focus:cur.focus||null, focusKey:cur.focusKey||pick.key, coachBuilt:true};
+      if(cur.circuitOnly) r.circuitOnly=true;
+      customRoutines.push(r);
+      cur=r;
+    }
+    addedTotal+=items.length;
+    suffix+=" + "+dir.label;
+    notes.push(dir.label+" ("+items.map(function(it){ return it[0]; }).join(", ")+")");
+  });
+  if(cur===baseR) return "";
+  pick.routineId=cur.id;
+  pick.label=pick.label+suffix;
+  return toneText(goals,{mean:" And your ask plan rides today: "+notes.join("; ")+" — in the session, not on a sticky note. That's the deal you made.", medium:" Your ask plan is in today's session: "+notes.join("; ")+".", normal:" Your ask plan is included today: "+notes.join("; ")+"."});
+}
+/* ================================================================
+   ASK THE COACH — SORENESS / PAIN / FATIGUE STATEMENTS.
+   The same free-text box that takes targets also takes statements
+   about how the body feels today: "my legs are sore today", "my
+   shoulder hurts", "I'm wiped out". A complaint is a TODAY-ONLY
+   order, the standing limitations note's one-day sibling:
+     · stored as "askSore" in the same on-device memory
+       (stacked.memory.v1, added additively by memNormalize with a
+       null default, so every existing save loads untouched),
+       date-keyed like the readiness check-in — it applies to
+       today only and is simply never read again tomorrow;
+     · a body-part flag steers today's Coach call off that area
+       when the call loads it hard (applyAskSoreLayer, folded into
+       coachRecommendedPick after the readiness layer, reusing the
+       limitations steering: the same avoid patterns flag moves,
+       the same overdue-focus alternatives serve the swap), and
+       otherwise just flags the moves in today's session that
+       touch the area, with swap-or-skip guidance;
+     · whole-body fatigue behaves like a red readiness check-in:
+       the recovery swap, original call kept as an alternative;
+     · a picked rest day or an existing recovery call is left
+       exactly as it is — acknowledged, nothing adjusted;
+     · routing is complaint-first: a statement WITH a complaint
+       word (or a fatigue phrase) comes here; a target request
+       with no complaint ("build triceps") never does, and the
+       Target something flow below it is untouched. Unmatched
+       input keeps the can't-place-it behavior with closest
+       options — this parser returns null and the submit falls
+       through.
+   Pain language stays conservative: sharp, shooting, numb,
+   swollen or won't-move pain earns the physician line, in the
+   same tone as the limitations disclaimer. All copy is generic —
+   written for any user of the app. */
+function askSoreNorm(v){
+  if(!v || typeof v!=="object") return null;
+  if(typeof v.date!=="string" || !v.date) return null;
+  if(v.kind==="fatigue") return {date:v.date, kind:"fatigue", areaKey:"", label:"", text:(typeof v.text==="string" ? v.text.slice(0,80) : ""), severe:!!v.severe};
+  if(v.kind==="area" && typeof v.areaKey==="string" && v.areaKey)
+    return {date:v.date, kind:"area", areaKey:v.areaKey, label:(typeof v.label==="string" && v.label ? v.label.slice(0,30) : v.areaKey), text:(typeof v.text==="string" ? v.text.slice(0,80) : ""), severe:!!v.severe};
+  return null;
+}
+/* The area vocabulary. keys: [phrase, weight] matched on word
+   boundaries against the normalized statement, the same matching
+   style as ASK_TARGETS and the limitations rules. avoid: the
+   move-name pattern that counts as loading the area — for areas
+   the standing limitations note already covers (rule:), the
+   rule's own pattern and swap text are reused verbatim, so a
+   sore flag and a limitations note can never disagree about
+   what loads an area. focusKeys: the rotation focuses that ARE
+   this area's day — a call in one of those focuses that loads
+   the area hard gets steered away; any other call just gets
+   its touching moves flagged. */
+var ASK_SORE_AREAS=[
+  {key:"legs", label:"legs", focusKeys:["legs"],
+   keys:[["legs",10],["quads",9],["quad",9],["hamstrings",9],["hamstring",9],["calves",9],["calf",9],["thighs",8],["thigh",8],["glutes",8],["glute",8],["lower body",8],["leg",5]],
+   avoid:/squat|lunge|deadlift|romanian|leg press|leg curl|leg extension|calf raise|hip thrust|step.?up|bulgarian|wall sit|pistol|kettlebell swing|good morning|nordic|glute bridge|split squat/,
+   swap:"Train around it: upper-body work and easy walking carry the day — no squats, hinges, lunges or calf loading through soreness. Legs earn their next hard day by recovering from this one."},
+  {key:"knee", label:"knee", rule:"knee", focusKeys:["legs"],
+   keys:[["knees",10],["knee",10]]},
+  {key:"ankle", label:"ankle", rule:"ankle", focusKeys:["legs"],
+   keys:[["ankles",10],["ankle",10],["achilles",9],["feet",6],["foot",6],["heels",6],["heel",6]]},
+  {key:"hip", label:"hip", rule:"hip", focusKeys:["legs"],
+   keys:[["hips",9],["hip",9],["groin",9]]},
+  {key:"shoulder", label:"shoulder", rule:"shoulder", focusKeys:["back"],
+   keys:[["shoulders",10],["shoulder",10],["rotator cuff",9],["delts",7],["delt",7]]},
+  {key:"back", label:"back", rule:"back", focusKeys:["back"],
+   keys:[["lower back",10],["upper back",9],["back",8],["spine",8],["lats",6],["lat",5]]},
+  {key:"neck", label:"neck", rule:"neck", focusKeys:[],
+   keys:[["neck",10]]},
+  {key:"chest", label:"chest", focusKeys:["chest-arms"],
+   keys:[["chest",10],["pecs",9],["pec",7]],
+   avoid:/bench press|floor press|push.?up|fly|flies|chest press|dips?\b/,
+   swap:"Train around it: pulling, back and arm work carry the session. Pressing and fly work sit out until the chest feels like itself again."},
+  {key:"arms", label:"arms", focusKeys:["chest-arms"],
+   keys:[["triceps",10],["tricep",10],["biceps",10],["bicep",10],["back of the arm",9],["backs of my arms",9],["arms",6],["arm",4]],
+   avoid:/curl|kickback|skull|triceps extension|overhead extension|dips?\b/,
+   swap:"Train around it: pressing and rowing at comfortable loads still work the arms indirectly. Direct curls, extensions and dips sit out today."},
+  {key:"elbow", label:"elbow", rule:"elbow", focusKeys:[],
+   keys:[["tennis elbow",10],["elbows",10],["elbow",10]]},
+  {key:"wrist", label:"wrists", rule:"wrist", focusKeys:[],
+   keys:[["wrists",10],["wrist",10],["forearms",8],["forearm",8],["hands",5],["hand",4]]},
+  {key:"core", label:"core", focusKeys:["core"],
+   keys:[["core",9],["abs",9],["obliques",8],["midsection",7],["stomach",6],["ab",5]],
+   avoid:/crunch|sit.?up|plank|dead bug|leg raise|russian twist|hollow hold|mountain climber|woodchop|toe touch/,
+   swap:"Train around it: the session is rebuilt around the other work, and core moves in it get swapped or skipped. Bracing under your lifts stays — that's a seatbelt, not ab training."}
+];
+function askSoreAreaByKey(key){
+  if(typeof ASK_SORE_AREAS==="undefined") return null;
+  for(var i=0;i<ASK_SORE_AREAS.length;i++) if(ASK_SORE_AREAS[i].key===key) return ASK_SORE_AREAS[i];
+  return null;
+}
+/* The area as a limitations-style hit, so coachRoutineLimitHits
+   flags its moves exactly the way the standing note's do. */
+function askSoreHit(area){
+  if(area.rule && COACH_KNOWLEDGE.limitRules[area.rule]) return {label:area.label, avoid:COACH_KNOWLEDGE.limitRules[area.rule].avoid};
+  return {label:area.label, avoid:area.avoid};
+}
+function askSoreSwap(area){
+  if(area.rule && COACH_KNOWLEDGE.limitRules[area.rule]) return COACH_KNOWLEDGE.limitRules[area.rule].swap;
+  return area.swap||"";
+}
+function askSoreToday(){
+  var f=null; try{ f=askSoreNorm(memLoad().askSore); }catch(e){}
+  return (f && f.date===memDateKey(new Date())) ? f : null;
+}
+function saveAskSore(flag){
+  var m=memLoad();
+  m.askSore=flag ? askSoreNorm(flag) : null;
+  memSave();
+}
+/* Statement vocabulary — phrases in normalized form (lowercase,
+   punctuation already stripped by askSoreNormText). A complaint
+   word is the routing signal: with a body part it flags that
+   area; with no body part it reads as the whole body talking.
+   Fatigue phrases are whole-body on their own. Severity words
+   earn the physician line on the answer card. */
+var ASK_SORE_COMPLAINTS=["sore","soreness","hurts","hurt","hurting","aches","ache","aching","achy","tight","stiff","cranky","tweaked","bugging me","killing me","painful","pain","tender","strained","pulled","inflamed","throbbing","exhausted","drained","fried","wiped out","beat up","shattered","spent","gassed"];
+var ASK_SORE_FATIGUE=["wiped out","exhausted","no energy","low energy","zero energy","beat up","fried","drained","running on empty","everything hurts","whole body","all over","dead tired","so tired","really tired","very tired","no sleep","didn t sleep","couldn t sleep","can t sleep","shattered","i m beat","feel rough","feeling rough","wiped","gassed","spent"];
+var ASK_SORE_SEVERE=["sharp","stabbing","shooting","numb","swollen","swelling","in pain","can t move","cannot move","severe","popped"];
+function askSoreNormText(text){
+  return " "+String(text||"").toLowerCase().replace(/[^a-z0-9]+/g," ").replace(/\s+/g," ")+" ";
+}
+function askSoreHas(t, phrases){
+  for(var i=0;i<phrases.length;i++){ if(t.indexOf(" "+phrases[i]+" ")>=0) return true; }
+  return false;
+}
+/* Parse a typed statement. Returns {kind:"area", area, severe},
+   {kind:"fatigue"}, or null — null means "not a soreness
+   statement", and the submit falls through to the target flow,
+   whose own no-match path is the can't-place-it card. */
+function askSoreParse(text){
+  var t=askSoreNormText(text);
+  var complaint=askSoreHas(t, ASK_SORE_COMPLAINTS) || askSoreHas(t, ASK_SORE_SEVERE);
+  var bestArea=null, bestScore=0;
+  ASK_SORE_AREAS.forEach(function(ar){
+    var s=0;
+    ar.keys.forEach(function(k){ if(t.indexOf(" "+k[0]+" ")>=0) s+=k[1]; });
+    if(s>bestScore){ bestScore=s; bestArea=ar; }
+  });
+  var severeHit=askSoreHas(t, ASK_SORE_SEVERE);
+  if(bestArea && complaint) return {kind:"area", area:bestArea, severe:severeHit};
+  if(askSoreHas(t, ASK_SORE_FATIGUE)) return {kind:"fatigue", severe:severeHit};
+  if(complaint) return {kind:"fatigue", severe:severeHit};
+  return null;
+}
+/* The layer itself — folded into coachRecommendedPick after the
+   readiness layer, so it reads the same pick the Coach tab,
+   the Stack sync and the Planner all share. Today only: the
+   flag is date-keyed, and this function is only ever called for
+   today. Rest days and recovery calls pass through untouched. */
+function applyAskSoreLayer(pick, a, goals){
+  var sf=askSoreToday(); if(!sf) return pick;
+  if(!pick || pick.isRest || pick.isRecovery) return pick;
+  if(sf.severe){
+    /* Severe-sounding pain is not a steering note: it gets the
+       full recovery treatment, same as fatigue — nothing loaded,
+       original call kept as preSwap — and the urgent line rides
+       the Ask answer and the Coach tab flag (the Coach never
+       diagnoses or treats pain). */
+    var sevArea=sf.areaKey ? askSoreAreaByKey(sf.areaKey) : null;
+    var sevWhat=sevArea ? ("your "+sevArea.label) : "what you described";
+    return {routineId:COACH_KNOWLEDGE.recovery.routineId, key:"recovery", label:"Yoga — Gentle Recovery Stretch", isRecovery:true, flavor:"pure", soreCall:true, soreSevere:true, soreFatigue:(sf.kind==="fatigue"), soreAreaKey:sf.areaKey||"", preSwap:pick, flaggedMoves:[],
+      playbook:coachPlaybookFor("recovery", goals),
+      reason:toneText(goals,{mean:"You flagged "+sevWhat+" in Ask the Coach with words that sound severe — sharp, stabbing, shooting, numb, swollen or won't-move pain is not a training note. Today is the Gentle Recovery Stretch, nothing loaded. That kind of pain gets evaluated by a medical professional, not trained around. The flag is today only.", medium:"You flagged "+sevWhat+" in Ask the Coach with severe-sounding words, so today is the Gentle Recovery Stretch — nothing loaded on it. Pain that is sharp, stabbing, shooting, numb, swollen or stops you moving should be evaluated by a medical professional. The flag is today only.", normal:"You mentioned "+sevWhat+" in Ask the Coach with words that sound severe, so today's call is the Gentle Recovery Stretch, with nothing loaded on it. Pain that feels sharp, stabbing, shooting, numb or swollen, or that stops you moving, is worth having a medical professional evaluate. The flag is today only."})};
+  }
+  if(sf.kind==="fatigue"){
+    return {routineId:COACH_KNOWLEDGE.recovery.routineId, key:"recovery", label:"Yoga — Gentle Recovery Stretch", isRecovery:true, flavor:"pure", soreCall:true, soreFatigue:true, preSwap:pick, flaggedMoves:[],
+      playbook:coachPlaybookFor("recovery", goals),
+      reason:toneText(goals,{mean:"You told the Coach in Ask the Coach that you're wiped out — and he listens the first time. Pushing hard on an empty tank is how people get hurt or quit, so today is the Gentle Recovery Stretch. All of it. Your original call is in the alternatives if you pick up — but mean it if you take it.", medium:"You flagged in Ask the Coach that you're wiped out today, so today's call is the Gentle Recovery Stretch instead — the full session, at an easy pace. Your original call is in the alternatives if you pick up.", normal:"You said in Ask the Coach that you're wiped out today, so today's call is the Gentle Recovery Stretch at an easy pace. Your original call is in the alternatives below if you end up feeling better."})};
+  }
+  var area=askSoreAreaByKey(sf.areaKey); if(!area) return pick;
+  var hit=askSoreHit(area);
+  var routine=findRoutine(pick.routineId);
+  var flagged=routine ? coachRoutineLimitHits(routine, [hit]) : [];
+  var total=routine ? routine.items.length : 0;
+  var loadsArea=(area.focusKeys.indexOf(pick.key)>=0);
+  if(flagged.length && loadsArea && (flagged.length>=2 || flagged.length*2>=Math.max(1, total))){
+    /* The call IS this area's day and loads it hard — steer to
+       the most overdue other focus whose own call doesn't load
+       the area hard either (the readiness layer's alternative
+       machinery, same ranking). The original call rides along
+       as preSwap, so the alternatives offer it back. */
+    var ranked=COACH_POOL.map(function(c, order){
+      var lastIdx=-1;
+      a.hist.forEach(function(h, i){ if(coachEntryHasFocus(h, c.key)) lastIdx=i; });
+      return {c:c, order:order, overdue:(lastIdx<0 ? 100 : (a.hist.length-lastIdx))};
+    }).sort(function(x, y){ return (y.overdue-x.overdue) || (x.order-y.order); });
+    for(var ri=0; ri<ranked.length; ri++){
+      var c=ranked[ri].c;
+      if(area.focusKeys.indexOf(c.key)>=0) continue;
+      if(coachAltBlocked(c.key, a)) continue;
+      var rr=coachAltRoutineFor(c.key, a, goals); if(!rr) continue;
+      rr=coachFitAltRoutine(rr, goals);
+      var rFlag=coachRoutineLimitHits(rr, [hit]);
+      if(rr.items.length && rFlag.length*2>=rr.items.length) continue;
+      var merged=coachRoutineLimitHits(rr, coachLimitHits(goals.limits));
+      rFlag.forEach(function(n){ if(merged.indexOf(n)<0) merged.push(n); });
+      return {routineId:rr.id, key:c.key, label:rr.name, isRecovery:false, soreCall:true, soreSteered:true, soreAreaKey:area.key, preSwap:pick, flaggedMoves:merged, soreFlagged:rFlag,
+        playbook:coachPlaybookFor(c.key, goals),
+        reason:toneText(goals,{mean:"You flagged your "+area.label+" sore in Ask the Coach — so the call changed. "+pick.label+" loads your "+area.label+", and loading a sore area hard is how a sore day becomes a month off. Today is "+rr.name+" instead. The original call is in the alternatives if your "+area.label+" feels better than you said — but if it talks, you listen.", medium:"You flagged your "+area.label+" as sore in Ask the Coach, so today's call moved off that area: "+rr.name+" instead of "+pick.label+". The original call is in the alternatives if you're feeling better than you said.", normal:"You flagged your "+area.label+" as sore in Ask the Coach, so today's call is "+rr.name+" instead of "+pick.label+" — we'll let the "+area.label+" recover today. The original call is in the alternatives if you're feeling better."})};
+    }
+    /* No clean alternative exists — fall through and flag the
+       moves on the original call instead of forcing a bad swap. */
+  }
+  if(flagged.length){
+    var merged2=(pick.flaggedMoves||[]).slice();
+    flagged.forEach(function(n){ if(merged2.indexOf(n)<0) merged2.push(n); });
+    pick.flaggedMoves=merged2;
+    pick.soreFlagged=flagged;
+    pick.soreAreaKey=area.key;
+    pick.reason=(pick.reason ? pick.reason+" " : "")+toneText(goals,{mean:"And your "+area.label+" flag stands: "+flagged.join(", ")+" load that area today — swap or skip every one of them. The rest of the session is yours. Sore is information, not a challenge.", medium:"Your "+area.label+" flag stands too: "+flagged.join(", ")+" load that area — swap or skip those moves; the rest of the session stands.", normal:"Your "+area.label+" flag stands too: "+flagged.join(", ")+" load that area today — swap or skip those moves, and keep the rest of the session."});
+  } else {
+    pick.soreAreaKey=area.key;   /* today's call doesn't touch the area — the Ask answer says so */
+  }
+  return pick;
+}
+/* The Ask-side submit for a soreness statement: save the flag,
+   re-call today (the layer above does the steering), then answer
+   with what actually changed — read off the new recommended pick,
+   not assumed. */
+function askSoreApply(parsed, text){
+  var goals=coachGoals();
+  var flag=(parsed.kind==="fatigue")
+    ? {date:memDateKey(new Date()), kind:"fatigue", areaKey:"", label:"", text:String(text||"").trim().slice(0,80), severe:!!parsed.severe}
+    : {date:memDateKey(new Date()), kind:"area", areaKey:parsed.area.key, label:parsed.area.label, text:String(text||"").trim().slice(0,80), severe:!!parsed.severe};
+  saveAskSore(flag);
+  renderAiCoach();
+  renderAskSoreFlag();
+  var rec=aiCoachRecommendedPick, body="";
+  if(flag.kind==="fatigue"){
+    if(rec && rec.soreSevere) body=toneText(goals,{mean:"Flagged — and that sounded severe, so the call changed: today is the Gentle Recovery Stretch, nothing loaded. The flag clears tomorrow.", medium:"Flagged — that sounded severe, so today's call changed to the Gentle Recovery Stretch, with nothing loaded. The flag clears itself tomorrow.", normal:"Flagged — because that sounded severe, today's call is the Gentle Recovery Stretch, with nothing loaded. The flag clears itself tomorrow."});
+    else if(rec && rec.isRest) body=toneText(goals,{mean:"Flagged — you're wiped out. Today's a rest day anyway, so there's nothing to soften: rest was already the job. The flag's on for today; if you train anyway, keep it gentle.", medium:"Flagged: you're wiped out today. Today is a rest day anyway, so nothing needed changing — rest was already the call. The flag stays on for today.", normal:"Flagged — you're wiped out today. Today is a rest day anyway, so nothing needed to change. The flag stays on for today, just in case."});
+    else if(rec && rec.soreFatigue) body=toneText(goals,{mean:"Flagged — and the call changed. You're wiped out, so today is the Gentle Recovery Stretch, not "+(rec.preSwap ? rec.preSwap.label : "the planned work")+". Your original call is in the alternatives if you pick up — but mean it if you take it. The flag clears itself tomorrow.", medium:"Flagged, and the call changed: you're wiped out, so today is the Gentle Recovery Stretch instead of "+(rec.preSwap ? rec.preSwap.label : "the planned session")+". Your original call is in the alternatives if you pick up. The flag clears itself tomorrow.", normal:"Flagged, and the call changed: since you're wiped out, today is the Gentle Recovery Stretch instead of "+(rec.preSwap ? rec.preSwap.label : "the planned session")+". Your original call is in the alternatives if you feel better. The flag clears itself tomorrow."});
+    else body=toneText(goals,{mean:"Flagged — you're wiped out. Today's already a recovery call, so there's nothing left to soften. The flag clears tomorrow.", medium:"Flagged: you're wiped out today. Today's call is already recovery, so nothing needed changing. The flag clears itself tomorrow.", normal:"Flagged — you're wiped out today. Today's call is already a recovery session, so nothing needed changing. The flag clears itself tomorrow."});
+    if(flag.severe) body+=" Pain that is sharp, stabbing, shooting, numb, swollen, or stops you moving should be evaluated by a medical professional — the Coach doesn't diagnose or treat pain.";
+  } else {
+    var L=flag.label;
+    if(rec && rec.isRest) body=toneText(goals,{mean:"Flagged: your "+L+" — on file for today. Today's a rest day, so there's nothing to move: rest was already the job. The flag clears tomorrow.", medium:"Flagged: your "+L+" is on file for today. Today is a rest day, so nothing needed changing — the flag clears itself tomorrow.", normal:"Flagged: your "+L+" is noted for today. Today is a rest day anyway, so nothing needed changing. The flag clears itself tomorrow."});
+    else if(rec && rec.soreSevere) body=toneText(goals,{mean:"Flagged: your "+L+" — and those words sound severe, so the call changed: today is the Gentle Recovery Stretch, nothing loaded on it. The flag clears tomorrow.", medium:"Flagged: your "+L+". That sounded severe, so today's call changed to the Gentle Recovery Stretch — nothing loaded on that area. The flag clears itself tomorrow.", normal:"Flagged: your "+L+". Because that sounded severe, today's call is the Gentle Recovery Stretch, with nothing loaded on it. The flag clears itself tomorrow."});
+    else if(rec && rec.soreSteered) body=toneText(goals,{mean:"Flagged — and the call moved. Your "+L+" is sore, and "+(rec.preSwap ? rec.preSwap.label : "today's call")+" loads it, so today is "+rec.label+" instead. The original call is in the alternatives if your "+L+" feels better than you said. The flag clears tomorrow.", medium:"Flagged, and today's call moved: your "+L+" is sore and "+(rec.preSwap ? rec.preSwap.label : "the planned session")+" loads it, so today is "+rec.label+" instead. The original call is in the alternatives if you feel better. The flag clears itself tomorrow.", normal:"Flagged, and today's call changed: your "+L+" is sore, so today is "+rec.label+" instead of "+(rec.preSwap ? rec.preSwap.label : "the planned session")+". The original call is in the alternatives if you feel better. The flag clears itself tomorrow."});
+    else if(rec && rec.soreFlagged && rec.soreFlagged.length) body=toneText(goals,{mean:"Flagged: your "+L+". Today's call stands — but "+rec.soreFlagged.join(", ")+" load that area. Swap or skip every one. The rest of the session is yours, full effort. The flag clears tomorrow.", medium:"Flagged: your "+L+". Today's call stands, but these moves load that area: "+rec.soreFlagged.join(", ")+" — swap or skip them; the rest of the session stands. The flag clears itself tomorrow.", normal:"Flagged: your "+L+". Today's call stands, but "+rec.soreFlagged.join(", ")+" load that area — swap or skip those moves and keep the rest. The flag clears itself tomorrow."});
+    else if(rec && rec.isRecovery) body=toneText(goals,{mean:"Flagged: your "+L+". Today's already the recovery call — nothing left to soften. The flag clears tomorrow; we train around it until then.", medium:"Flagged: your "+L+". Today's call is already recovery, so nothing needed changing. The flag clears itself tomorrow.", normal:"Flagged: your "+L+". Today's call is already a recovery session, so nothing needed changing. The flag clears itself tomorrow."});
+    else body=toneText(goals,{mean:"Flagged: your "+L+" — on file for today. Today's call doesn't load it, so nothing needed changing. The flag clears tomorrow.", medium:"Flagged: your "+L+" is on file for today. Today's call doesn't load that area, so nothing needed changing. The flag clears itself tomorrow.", normal:"Flagged: your "+L+" is noted for today. Today's call doesn't load that area, so nothing needed changing. The flag clears itself tomorrow."});
+    if(flag.severe) body+=" Pain that is sharp, stabbing, shooting, numb, swollen, or stops you moving should be evaluated by a medical professional — the Coach doesn't diagnose or treat pain.";
+  }
+  renderAskSoreCard(body);
+  toast(flag.kind==="fatigue" ? "Flagged for today — wiped out" : "Flagged for today — "+flag.label+" sore");
+}
+function renderAskSoreCard(body){
+  var box=$("askTargetResult"); if(!box) return;
+  askPendingPlan=null;
+  box.innerHTML='<div style="background:var(--panel2);border:1px solid var(--amber);border-radius:12px;padding:16px 18px;">'
+    +'<p style="font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--amber);margin:0 0 6px;">Coach — today&rsquo;s flag</p>'
+    +'<p style="margin:0;font-size:16px;line-height:1.55;">'+esc(body)+'</p></div>';
+  box.classList.remove("hidden");
+  box.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+/* The active flag, shown in the Ask panel for the rest of today:
+   what is flagged, that the Coach is working around it, and a
+   Clear button that takes it off immediately. Renders on load
+   and on every Coach re-render, so it can never go stale. */
+function renderAskSoreFlag(){
+  var wrap=$("askSoreFlag"); if(!wrap) return;
+  var f=askSoreToday();
+  if(!f){ wrap.classList.add("hidden"); wrap.innerHTML=""; return; }
+  var line=(f.kind==="fatigue")
+    ? "Today: flagged wiped out — the Coach has softened today to recovery."
+    : "Today: "+f.label+" flagged sore — the Coach is working around it.";
+  if(f.severe) line+=" Severe-sounding pain — get it evaluated by a medical professional.";
+  wrap.innerHTML='<div class="row" style="gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--amber);border-radius:12px;padding:10px 14px;"><span class="grow" style="font-size:14.5px;line-height:1.45;">'+esc(line)+' <span class="muted">Today only — it clears itself tomorrow.</span></span><button class="btn" type="button" id="askSoreClearBtn" style="flex:0 0 auto;min-height:44px;padding:8px 14px;font-size:14px;">Clear</button></div>';
+  wrap.classList.remove("hidden");
+  var cb=$("askSoreClearBtn");
+  if(cb) cb.addEventListener("click", function(){
+    saveAskSore(null);
+    renderAiCoach();
+    renderAskSoreFlag();
+    toast("Cleared — today's flag is off");
+  });
+}
+renderAskSoreFlag();
 /* (No goal chips on the Coach tab: goal / focus selection lives
    only in Coach Settings, on the chips bound above.) */
 var coachLoadBtnEl=$("coachLoadBtn");
@@ -10806,6 +11737,384 @@ var odGoBtn=$("odGoStack");
 if(odGoBtn) odGoBtn.addEventListener("click", function(){
   showView("today");
   var sp=$("stackPanel"); if(sp) sp.scrollIntoView({behavior:"smooth", block:"start"});
+});
+
+/* ============ COACH-BUILT WARM-UP / COOL-DOWN (From Your Coach) ============
+   The Coach composes a warm-up or cool-down the way he builds a
+   workout: pick the category and the body part(s) — parts are
+   multi-select — and he pulls from ALL the moves in that
+   category's pool — the same pool the preset routines and
+   Create's Warm-ups & Cool-downs tabs draw from. A WARM-UP is
+   built from the warm-up pool alone. A COOL-DOWN draws from
+   three sources — the cool-down moves / routines pool, the yoga
+   flows (routines), and individual yoga poses — and a whole
+   fitting routine from either routine source can be served
+   as-is. Body-part moves are favoured; a thin body-part pool
+   fills with the category's general / full-body moves rather
+   than failing. Only equipment
+   checked in Coach Settings is used (bodyweight is the floor and
+   is always available), and moves flagged by the limitations note
+   or today's soreness flag are excluded, using the same
+   avoid-patterns the rest of the Coach uses. Warm-ups ramp
+   (gentle mobility first, heart-raisers last); cool-downs wind
+   down (breathing first, the deepest floor stretches late,
+   savasana-style finishes last). A built result can run today
+   (it takes the warm-up / cool-down slot exactly like a chooser
+   pick — user-owned for the day, toggles untouched) and can be
+   saved as a reusable routine in the same custom-routine storage
+   the Create builder uses, so it shows in the Stack choosers and
+   in Create's Warm-ups & Cool-downs tabs. Yoga poses used in a
+   saved build join the custom move pool under their pose id, so
+   saved routines always resolve their steps. */
+var WC_PARTS=[
+  {key:"chest", label:"Chest", pool:["Chest"]},
+  {key:"back", label:"Back", pool:["Back"]},
+  {key:"shoulders", label:"Shoulders", pool:["Shoulders","Neck"]},
+  {key:"arms", label:"Arms", pool:["Arms"]},
+  {key:"core", label:"Core", pool:["Core"]},
+  {key:"legs", label:"Legs", pool:["Legs","Hips","Ankles"]},
+  {key:"fullbody", label:"Full Body", pool:null}
+];
+function wcPartByKey(k){ for(var i=0;i<WC_PARTS.length;i++) if(WC_PARTS[i].key===k) return WC_PARTS[i]; return WC_PARTS[WC_PARTS.length-1]; }
+/* The selected body parts as one matcher: the union of their pool
+   parts (Full Body anywhere in the pick = everything matches). */
+function wcPartSet(keys){
+  var full=false, pool=[], labels=[];
+  (keys||[]).forEach(function(k){ var p=wcPartByKey(k); labels.push(p.label); if(!p.pool) full=true; else p.pool.forEach(function(x){ if(pool.indexOf(x)<0) pool.push(x); }); });
+  return {full:full, pool:pool, label:labels.join(" + ")||"Full Body"};
+}
+/* Which gear a warm-up / cool-down move needs, read off its name:
+   the pools carry no equipment field, and the only geared moves in
+   them are band work and kettlebell work. Everything else — and
+   every yoga pose — is bodyweight. */
+function wcMoveGear(m){
+  var t=(String(m.id||"")+" "+String(m.name||"")).toLowerCase();
+  if(/band/.test(t)) return "bands";
+  if(/kettlebell|halo|goblet|swing/.test(t)) return "kettlebell";
+  return "bodyweight";
+}
+/* Body part for a yoga pose, from its name — the pose library tags
+   routines, not poses, so the part is read off what the pose is.
+   Ordered: the first matching rule wins. */
+function wcYogaPart(name){
+  var n=String(name||"").toLowerCase();
+  if(/neck/.test(n)) return "Neck";
+  if(/chest|heart opener/.test(n)) return "Chest";
+  if(/plank|boat|core|tabletop hover/.test(n)) return "Core";
+  if(/shoulder/.test(n)) return "Shoulders";
+  if(/wrist|arm/.test(n)) return "Arms";
+  if(/twist|cat-cow|cat cow|spine|spinal|back|supine|reclined|rock and roll|hug knees|knees to chest|arch and round/.test(n)) return "Back";
+  if(/pigeon|figure four|butterfly|cobbler|frog|hip|lunge|split|hamstring|quad|calf|ankle|leg|tree|eagle|warrior|chair|bridge|downward dog|mountain|gate/.test(n)) return "Legs";
+  return "Full Body";
+}
+/* Every distinct yoga pose in the app, as a cool-down move:
+   timed, bodyweight, tagged with its body part. Poses repeat
+   across routines — the first sighting wins, and its routine's
+   level rides along for reference. */
+function wcYogaMoves(){
+  var seen={}, out=[];
+  (typeof YOGA!=="undefined" ? YOGA : []).forEach(function(r){
+    (r.items||[]).forEach(function(it){
+      var key=String(it[0]||"").toLowerCase(); if(!key || seen[key]) return; seen[key]=1;
+      var amt=(typeof it[4]==="number" && it[4]>0) ? Math.min(it[4],90) : 30;
+      out.push({id:"yg-"+key.replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,""),
+        name:it[0], how:it[1]||"", type:"t", amount:amt,
+        label:amt+" sec", part:wcYogaPart(it[0]), yoga:true, level:r.level||""});
+    });
+  });
+  return out;
+}
+/* The full candidate pool for a category: the category's own
+   moves, plus — for cool-downs only — the app's individual yoga
+   poses. Warm-ups draw on the warm-up move pool alone. */
+function wcPool(kind){
+  var base=(kind==="wu" ? allWarmups() : allCooldowns()).map(function(m){
+    return {id:m.id, name:m.name, how:m.how||"", type:m.type, amount:m.amount, label:m.label||"", part:m.part||"Full Body", yoga:false};
+  });
+  /* Yoga poses are COOL-DOWN-only (Jeremy's call): a warm-up is
+     built from the warm-up pool alone. */
+  var yg=(kind==="cd") ? wcYogaMoves() : [];
+  /* One move per name: a pose that is also a pool move (wrist
+     circles, forearm stretch…) enters once, as the pool move. */
+  var seen={}, out=[];
+  base.concat(yg).forEach(function(m){
+    var k=m.name.toLowerCase(); if(seen[k]) return; seen[k]=1; out.push(m);
+  });
+  return out;
+}
+function wcSeedRand(seed){
+  var a=Math.abs(Math.round(seed))||1;
+  return function(){ a|=0; a=(a+0x6D2B79F5)|0; var t=Math.imul(a^(a>>>15),1|a); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; };
+}
+function wcShuffle(arr, rand){
+  for(var i=arr.length-1;i>0;i--){ var j=Math.floor(rand()*(i+1)); var t=arr[i]; arr[i]=arr[j]; arr[j]=t; }
+  return arr;
+}
+/* Flow order. Warm-ups ramp: gentle mobility and stretches first,
+   general movement in the middle, heart-raisers and power patterns
+   last. Cool-downs wind down: breathing first, gentle flow next,
+   standing stretches, then the floor work, and the full-release
+   finishes (savasana, legs up the wall) last of all. */
+function wcRampRank(m){
+  var n=m.name.toLowerCase();
+  if(/jumping jack|high knees|a-skip|swing|march/.test(n)) return 3;
+  if(/squat|lunge|inchworm|push|gate opener|knee hug|calf raise/.test(n)) return 2;
+  if(/stretch|circle|roll|twist|hinge|halo|hug swing|blade pinch|shrug/.test(n)) return 1;
+  return m.type==="t" ? 1 : 2;
+}
+function wcWindRank(m){
+  var n=m.name.toLowerCase();
+  if(/breath/.test(n)) return 0;
+  if(/cat-cow|flow|arch and round|rock and roll/.test(n)) return 1;
+  if(/savasana|legs up|full-body stretch|final relaxation/.test(n)) return 4;
+  if(/pigeon|figure|butterfly|supine|reclined|lying|knees-to-chest|child|cobbler|frog|seated|legs/.test(n)) return 3;
+  return 2;
+}
+/* A whole yoga routine can BE the cool-down when it fits better
+   than weaving poses: any routine — Beginner, Intermediate or
+   Advanced — whose poses mostly serve the selected body part(s)
+   and whose length lands near the picked length. The same
+   limitations / soreness exclusions apply to its poses — one
+   flagged pose and the routine is out. */
+function wcYogaRoutineFit(pset, target, flagged, avoidName){
+  var best=null;
+  (typeof YOGA!=="undefined" ? YOGA : []).forEach(function(r){
+    if(r.name===avoidName) return;
+    var items=r.items||[]; if(items.length<3) return;
+    var secs=0, match=0, bad=false;
+    items.forEach(function(it){
+      if(flagged({name:it[0]})){ bad=true; return; }
+      secs+=(typeof it[4]==="number" ? it[4] : 30);
+      if(pset.full || pset.pool.indexOf(wcYogaPart(it[0]))>=0) match++;
+    });
+    if(bad) return;
+    var coverage=items.length ? match/items.length : 0;
+    if(coverage<0.6) return;
+    if(secs<target*0.5 || secs>target*1.6) return;
+    var score=coverage-(Math.abs(secs-target)/target)*0.5;
+    if(!best || score>best.score) best={routine:r, secs:secs, coverage:coverage, score:score};
+  });
+  return best;
+}
+/* The same "serve it whole" test for the cool-down ROUTINES pool:
+   a preset (or saved) cool-down whose moves mostly serve the
+   selected body part(s) and whose length fits can be the build.
+   A flagged move, or a move needing unchecked gear, rules it out. */
+function wcCdRoutineFit(pset, target, flagged, equip, avoidName){
+  var best=null;
+  allCooldownRoutines().forEach(function(rt){
+    if(rt.name===avoidName) return;
+    var moves=movesForIds(allCooldowns(), rt.ids); if(moves.length<3) return;
+    var match=0, bad=false;
+    moves.forEach(function(m){
+      if(flagged(m)){ bad=true; return; }
+      var g=wcMoveGear(m); if(g!=="bodyweight" && equip.indexOf(g)<0){ bad=true; return; }
+      if(pset.full || pset.pool.indexOf(m.part||"Full Body")>=0) match++;
+    });
+    if(bad) return;
+    var secs=flowEstSecs(moves), coverage=moves.length ? match/moves.length : 0;
+    if(coverage<0.6) return;
+    if(secs<target*0.5 || secs>target*1.6) return;
+    var score=coverage-(Math.abs(secs-target)/target)*0.5;
+    if(!best || score>best.score) best={routine:rt, moves:moves, secs:secs, coverage:coverage, score:score};
+  });
+  return best;
+}
+/* Compose one warm-up or cool-down. Returns the moves in run
+   order, the routine steps, and honest counts of what the gear /
+   limitations / soreness filters kept out. Pool rules (Jeremy's
+   final word): a WARM-UP draws only from the warm-up move pool.
+   A COOL-DOWN draws from THREE sources — the cool-down moves /
+   routines pool, the yoga flows (routines), and individual yoga
+   poses — choosing whatever fits the selected body part(s): a
+   whole routine from either routine source when one fits better
+   (the build then carries yogaRoutine or cdRoutine), otherwise a
+   woven composition of individual moves and poses. */
+function wcCompose(kind, partKeys, lenKey, seed, avoidRoutine){
+  var pset=wcPartSet(partKeys), goals=coachGoals();
+  var equip=goals.equipment||[];
+  var hits=coachLimitHits(goals.limits||"");
+  var sf=(typeof askSoreToday==="function") ? askSoreToday() : null;
+  if(sf && sf.kind==="area"){ var sa=askSoreAreaByKey(sf.areaKey); if(sa) hits=hits.concat([askSoreHit(sa)]); }
+  var flagged=function(m){ var n=m.name.toLowerCase(); return hits.some(function(h){ return h.avoid && h.avoid.test(n); }); };
+  var target=(lenKey==="short") ? 120 : 240;
+  if(kind==="cd"){
+    var yfit=wcYogaRoutineFit(pset, target, flagged, avoidRoutine||null);
+    var cfit=wcCdRoutineFit(pset, target, flagged, equip, avoidRoutine||null);
+    var fit=null, fitKind=null;
+    if(yfit && (!cfit || yfit.score>=cfit.score)){ fit=yfit; fitKind="yoga"; }
+    else if(cfit){ fit=cfit; fitKind="cd"; }
+    if(fit && fitKind==="yoga"){
+      var rmoves=fit.routine.items.map(function(it){
+        var amt=(typeof it[4]==="number" && it[4]>0) ? it[4] : 30;
+        return {id:"yg-"+String(it[0]).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,""),
+          name:it[0], how:it[1]||"", type:"t", amount:amt, label:it[5]||(amt+" sec"), part:wcYogaPart(it[0]), yoga:true};
+      });
+      return {kind:kind, partKeys:(partKeys||[]).slice(), partLabel:pset.label, moves:rmoves,
+        steps:rmoves.map(function(m){ return m.id; }), estSecs:flowEstSecs(rmoves),
+        keptOut:{gear:0, flagged:0}, yogaRoutine:fit.routine.name,
+        name:"Coach-built — "+fit.routine.name.replace(/^Yoga — /,"")+" Yoga Cool-down"};
+    }
+    if(fit && fitKind==="cd"){
+      return {kind:kind, partKeys:(partKeys||[]).slice(), partLabel:pset.label, moves:fit.moves,
+        steps:fit.routine.ids.slice(), estSecs:fit.secs,
+        keptOut:{gear:0, flagged:0}, cdRoutine:fit.routine.name,
+        name:"Coach-built — "+fit.routine.name+" Cool-down"};
+    }
+  }
+  var keptOut={gear:0, flagged:0};
+  var tiers={hit:[], gen:[], rest:[]};
+  wcPool(kind).forEach(function(m){
+    var gear=wcMoveGear(m);
+    if(gear!=="bodyweight" && equip.indexOf(gear)<0){ keptOut.gear++; return; }
+    if(flagged(m)){ keptOut.flagged++; return; }
+    var tier = pset.full ? "hit" : (pset.pool.indexOf(m.part)>=0 ? "hit" : (m.part==="Full Body" ? "gen" : "rest"));
+    tiers[tier].push(m);
+  });
+  var rand=wcSeedRand(seed||Date.now());
+  var ordered=wcShuffle(tiers.hit.slice(),rand).concat(wcShuffle(tiers.gen.slice(),rand), wcShuffle(tiers.rest.slice(),rand));
+  var picked=[], secs=0;
+  for(var i=0;i<ordered.length;i++){
+    if(picked.length>=3 && secs>=target) break;
+    if(picked.length>=10) break;
+    var mv=ordered[i];
+    var copy={}; for(var k in mv) copy[k]=mv[k];
+    if(kind==="wu" && copy.yoga && copy.amount>30){ copy.amount=30; copy.label="30 sec"; }
+    picked.push(copy); secs+= (copy.type==="t" ? copy.amount : copy.amount*3.5) + (picked.length>1 ? 4 : 0);
+  }
+  picked.sort(function(a,b){
+    var d=(kind==="wu" ? wcRampRank(a)-wcRampRank(b) : wcWindRank(a)-wcWindRank(b));
+    if(d!==0) return d;
+    /* Cool-downs wind down with longer holds late: inside one
+       wind-down stage, the shorter holds go first and the longest
+       hold closes the stage. Warm-ups keep name order in a stage. */
+    if(kind==="cd"){
+      var ea=(a.type==="t" ? a.amount : a.amount*3.5), eb=(b.type==="t" ? b.amount : b.amount*3.5);
+      if(ea!==eb) return ea-eb;
+    }
+    return a.name<b.name ? -1 : 1;
+  });
+  var steps=picked.map(function(m){
+    if(m.yoga && kind==="wu" && m.amount===30) return {id:m.id, amount:30, label:"30 sec"};
+    return m.id;
+  });
+  return {kind:kind, partKeys:(partKeys||[]).slice(), partLabel:pset.label, moves:picked, steps:steps, estSecs:flowEstSecs(picked), keptOut:keptOut,
+          name:"Coach-built — "+pset.label+" "+(kind==="wu" ? "Warm-up" : "Cool-down")};
+}
+/* Register a build so it can run and be re-found: its yoga poses
+   join the custom move pool (so the steps resolve everywhere),
+   and the routine joins the custom routines — the same storage
+   the Create builder saves into. Re-registering the same build
+   returns the routine already on file. */
+function wcRegister(build){
+  if(build.routineId){
+    var ex=(build.kind==="wu" ? warmupRoutineById(build.routineId) : cooldownRoutineById(build.routineId));
+    if(ex) return ex;
+  }
+  build.moves.forEach(function(m){
+    if(!m.yoga) return;
+    var pool=(build.kind==="wu" ? customWarmups : customCooldowns);
+    if(!pool.some(function(x){ return x.id===m.id; }))
+      pool.push({id:m.id, name:m.name, how:m.how, type:m.type, amount:m.amount, label:m.label, part:m.part, custom:true});
+  });
+  var rt={id:"wc-built-"+build.kind+"-"+Date.now().toString(36)+"-"+Math.floor(Math.random()*1e4),
+          name:build.name, ids:build.steps, custom:true, coachBuilt:true};
+  if(build.kind==="wu") customWarmupRoutines.push(rt); else customCooldownRoutines.push(rt);
+  build.routineId=rt.id;
+  flowStateSave();
+  return rt;
+}
+var wcCat="wu", wcParts=["fullbody"], wcLen="standard", wcLast=null, wcSeed=0;
+function wcChipWire(boxId, attr, set){
+  document.querySelectorAll("#"+boxId+" [data-"+attr+"]").forEach(function(b){
+    b.addEventListener("click", function(){
+      set(b.dataset[attr]);
+      document.querySelectorAll("#"+boxId+" [data-"+attr+"]").forEach(function(x){
+        var on=x===b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on?"true":"false");
+      });
+    });
+  });
+}
+wcChipWire("wcCatChips","wccat",function(v){ wcCat=v||"wu"; });
+/* Body parts are multi-select: tap several and the build serves
+   them all. Full Body is exclusive — picking it clears the rest,
+   and picking a part clears it. The last part standing can't be
+   tapped off. */
+document.querySelectorAll("#wcPartChips [data-wcpart]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var v=b.dataset.wcpart, i=wcParts.indexOf(v);
+    if(v==="fullbody") wcParts=["fullbody"];
+    else if(i>=0){ if(wcParts.length>1) wcParts.splice(i,1); }
+    else { wcParts=wcParts.filter(function(x){ return x!=="fullbody"; }); wcParts.push(v); }
+    document.querySelectorAll("#wcPartChips [data-wcpart]").forEach(function(x){
+      var on=wcParts.indexOf(x.dataset.wcpart)>=0; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on?"true":"false");
+    });
+  });
+});
+wcChipWire("wcLenChips","wclen",function(v){ wcLen=v||"standard"; });
+function wcRenderResult(build){
+  var res=$("wcResult"), note=$("wcNote"), list=$("wcList"), sm=$("wcSaveMsg");
+  if(sm){ sm.textContent=""; sm.classList.add("hidden"); }
+  var kindLabel=build.kind==="wu" ? "warm-up" : "cool-down";
+  var bits=[build.moves.length+" moves, "+fmtEstAbout(build.estSecs)+"."];
+  if(build.yogaRoutine) bits.push("A whole yoga flow fit your "+build.partLabel.toLowerCase()+" better than weaving one — this is "+build.yogaRoutine+", served as your cool-down.");
+  else if(build.cdRoutine) bits.push("The "+build.cdRoutine+" cool-down fit your "+build.partLabel.toLowerCase()+" best, so your coach served it as-is.");
+  else bits.push("Built from the full "+kindLabel+" pool"+(build.moves.some(function(m){ return m.yoga; }) ? ", yoga poses for your "+build.partLabel.toLowerCase()+" included" : "")+", leaning into your "+build.partLabel.toLowerCase()+".");
+  if(build.keptOut.gear) bits.push(build.keptOut.gear+" move"+(build.keptOut.gear>1?"s":"")+" stayed out — the gear for them isn't checked in Coach Settings.");
+  if(build.keptOut.flagged) bits.push(build.keptOut.flagged+" move"+(build.keptOut.flagged>1?"s":"")+" stayed out — your injuries note or today's sore flag covers them.");
+  if(note) note.textContent="Built: "+build.name+". "+bits.join(" ");
+  if(list){
+    list.innerHTML="";
+    build.moves.forEach(function(m){
+      var d=document.createElement("div"); d.className="listitem";
+      d.innerHTML="<b>"+esc(m.name)+"</b> <span class='muted small'>"+esc(m.label||"")+(m.yoga ? " · Yoga pose" : "")+"</span>";
+      list.appendChild(d);
+    });
+  }
+  if(res) res.classList.remove("hidden");
+}
+var wcBuildBtn=$("wcBuildBtn");
+if(wcBuildBtn) wcBuildBtn.addEventListener("click", function(){
+  var msg=$("wcMsg");
+  wcSeed=Date.now();
+  wcLast=wcCompose(wcCat, wcParts, wcLen, wcSeed);
+  if(!wcLast.moves.length){
+    if(msg){ msg.textContent="Your coach couldn't build that — every move in the pool is filtered out by your checked equipment, injuries note, or today's sore flag. Loosen one of those and try again."; msg.classList.remove("hidden"); }
+    return;
+  }
+  if(msg) msg.classList.add("hidden");
+  wcRenderResult(wcLast);
+  var res=$("wcResult"); if(res) res.scrollIntoView({behavior:"smooth", block:"nearest"});
+});
+var wcRebuildBtn=$("wcRebuildBtn");
+if(wcRebuildBtn) wcRebuildBtn.addEventListener("click", function(){
+  if(!wcLast) return;
+  wcSeed=Date.now()+7919;
+  wcLast=wcCompose(wcLast.kind, wcLast.partKeys, wcLen, wcSeed, wcLast.yogaRoutine||wcLast.cdRoutine||null);
+  wcRenderResult(wcLast);
+});
+var wcRunBtn=$("wcRunBtn");
+if(wcRunBtn) wcRunBtn.addEventListener("click", function(){
+  if(!wcLast) return;
+  var rt=wcRegister(wcLast);
+  if(wcLast.kind==="wu") setWarmupRoutine(rt.id); else setCooldownRoutine(rt.id);
+  renderWarmCoolSelectors();
+  if(typeof renderWarmup==="function") renderWarmup();
+  if(typeof renderCooldown==="function") renderCooldown();
+  showView("today");
+  var sp=$("stackPanel"); if(sp) sp.scrollIntoView({behavior:"smooth", block:"start"});
+});
+var wcSaveBtn=$("wcSaveBtn");
+if(wcSaveBtn) wcSaveBtn.addEventListener("click", function(){
+  if(!wcLast) return;
+  var rt=wcRegister(wcLast);
+  if(wcLast.kind==="wu") setWarmupRoutine(rt.id); else setCooldownRoutine(rt.id);
+  renderWarmCoolSelectors();
+  if(typeof renderWarmup==="function") renderWarmup();
+  if(typeof renderCooldown==="function") renderCooldown();
+  var sm=$("wcSaveMsg");
+  if(sm){ sm.textContent="Saved \u201C"+rt.name+"\u201D — it's in the Stack chooser and under Create's Warm-ups & Cool-downs, ready any day."; sm.classList.remove("hidden"); }
+  toast("Saved: "+rt.name);
 });
 
 /* run-screen buttons */
