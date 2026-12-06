@@ -2202,12 +2202,11 @@
     <div id="gallerySection">
       <div class="row between" style="margin:20px 2px 2px;"><h3 class="cond" style="font-size:24px;margin:0;">Motions</h3><span class="muted small" id="galleryCount"></span></div>
       <div class="panel" style="margin-top:6px;">
-        <p class="muted" style="margin:0;">Every workout motion in the app, in one place. Yoga poses live in the Yoga tab&rsquo;s pose guide instead. Tap a picture to see it full-size. Moves one picture can&rsquo;t teach carry a looping video; where direction matters, the picture has black arrows showing which way the move goes. Videos load only when you tap — tap to play, tap again to pause.</p>
+        <p class="muted" style="margin:0;">Every workout motion in the app, in one place. Yoga poses live in the Yoga tab&rsquo;s pose guide instead. Tap a picture to see it full-size. Where direction matters, the picture has black arrows showing which way the move goes.</p>
         <label class="flabel" for="gallerySearch">Search pictures</label>
         <input type="text" id="gallerySearch" placeholder="Search — thruster, plank, swing…" />
         <p class="small" id="galleryShowing" style="font-weight:600;margin:10px 0 0;"></p>
-        <h3 style="margin-top:14px;">Movement videos</h3>
-        <div class="posegrid" id="galleryVids"></div>
+        <div class="posegrid hidden" id="galleryVids"></div>
         <h3 style="margin-top:18px;">Motion pictures</h3>
         <div class="posegrid" id="galleryExPics"></div>
       </div>
@@ -2263,7 +2262,7 @@
         </div>
         <div class="createwin-duo">
           <button class="ctile half" type="button" data-creatego="cd">
-            <img src="assets/poses/childs-pose.jpg" alt="" loading="lazy" style="object-position:center 85%;" />
+            <img src="assets/tiles/tile-custom-cooldown.jpg" alt="" loading="lazy" />
             <span class="ct-body"><span><b>Custom Cool-down</b><small>Build a stretch and recovery routine</small></span><span class="chev" aria-hidden="true">›</span></span>
           </button>
           <button class="ctile half" type="button" id="createStacksTile" data-creatego="stacks">
@@ -2281,13 +2280,18 @@
         <span class="msh-chev" aria-hidden="true">▾</span>
       </button>
       <div id="myStacksBody">
-      <p class="muted small" style="margin:0 0 8px;">Everything you and Coach have built and saved, ready to run. Tap a figure to see only your stacks that train it — tap it again to clear.</p>
+      <p class="muted small" style="margin:0 0 8px;">Everything you and Coach have built and saved, ready to run. Tap a figure to see only your stacks that train it, then tap a muscle underneath to narrow to stacks that train that exact muscle — tap a lit pick again to clear it.</p>
+      <label class="flabel" style="margin-top:2px;">Family — tap one or more figures</label>
       <div class="mgrid" id="myStacksFigGrid" role="group" aria-label="Filter your stacks by body part"></div>
+      <div id="myStacksMuscleRow" class="hidden">
+      <label class="flabel">Muscles — tap to narrow by the exact muscle</label>
+      <div class="chips" id="myStacksMuscleChips" role="group" aria-label="Filter your stacks by muscle"></div>
+      </div>
       <p class="small hidden" id="myStacksFigStatus" style="font-weight:600;margin:10px 0 0;"></p>
       <div id="myStacksList" style="margin-top:10px;"></div>
       </div>
       <button class="buildnew" type="button" id="buildNewStackBtn">
-        <img src="assets/poses/kettlebell-swing.jpg" alt="" loading="lazy" style="object-position:center 12%;" />
+        <img src="assets/tiles/tile-swing.jpg" alt="" loading="lazy" />
         <span class="bn-body"><span><b>+ Build New Stack</b><small>Start fresh — build a stack move by move</small></span><span class="chev" aria-hidden="true">›</span></span>
       </button>
     </div>
@@ -2431,7 +2435,7 @@
          session, Practices holds the library, the flow builder
          builds pose by pose; the landing is just the doorway.) -->
     <div id="yogaLanding">
-    <img id="yogaBanner" class="yoga-banner" src="assets/yoga-banner.jpg" alt="Yoga banner — the word YOGA with a lotus above it, mountains and pine trees behind, and the instructor in Cobra pose on her mat" />
+    <img id="yogaBanner" class="yoga-banner" src="assets/yoga-banner.png" alt="Yoga banner — the word YOGA with a lotus above it, mountains and pine trees behind, and the instructor in Cobra pose on her mat" />
       <div class="yogawins">
         <div class="yogawin-duo">
           <button class="yogawin half" type="button" data-yogabox="session">
@@ -3218,7 +3222,7 @@ R("cal-burner","10-Min Burner","Calisthenics","Intermediate","A 10-minute home c
 R("kb-b","Kettlebell — Beginner","Kettlebell","Beginner","Learn the hinge and squat with one bell. Form first, always.",[
  ["Kettlebell deadlift","Hinge back, flat back, stand tall. The starter move for all bell work.",3,"r",10,"10 reps"],
  ["Goblet squat to chair","Bell at your chest, sit back to tap a chair, stand tall.",3,"r",8,"8 reps"],
- ["Suitcase carry","Bell in one hand at your side. Walk tall and level — don't lean away from it. Switch sides halfway.",3,"t",60,"30 sec each side"],
+ ["Kettlebell Suitcase Carry","Bell in one hand at your side. Walk tall and level — don't lean away from it. Switch sides halfway.",3,"t",60,"30 sec each side"],
  ["Kettlebell floor press","On your back, press the bell from the floor, wrist straight and strong.",2,"r",10,"10 each side"]]),
 R("kb-i","Kettlebell — Intermediate","Kettlebell","Intermediate","Strength plus power, now that the basics are yours.",[
  ["Kettlebell swing","Hinge sharply, snap your hips, bell floats. Stop the set if form slips.",4,"r",12,"12 reps"],
@@ -3751,7 +3755,6 @@ var EXLIB=[{"name":"Wall Push-Up","family":"Push-Ups","bodyPart":"Chest","muscle
 {"name":"Squats","family":"Legs","bodyPart":"Quads","muscle":"Quadriceps","equipment":"bodyweight","type":"reps","difficulty":"Intermediate","howTo":"Sit your hips back and down, stand tall. Feet planted the whole time.","progressions":"","purpose":"","repdb":{"primary_muscles":["gluteus_maximus","quadriceps"],"secondary_muscles":["erector_spinae","gluteus_medius","hamstrings"],"difficulty":"beginner","mechanic":"compound","met":6.0}},
 {"name":"Leg raises","family":"Core","bodyPart":"Core/Abs","muscle":"Hip flexors & core","equipment":"bodyweight","type":"reps","difficulty":"Intermediate","howTo":"On your back, legs straight. Lift them toward the ceiling and lower slow without letting your heels touch down. Hands under your hips if your back wants the support.","progressions":"","purpose":"","repdb":{"primary_muscles":["hip_flexors","rectus_abdominis"],"secondary_muscles":["obliques","transverse_abdominis"],"difficulty":"beginner","mechanic":"compound","met":5.0}},
 {"name":"Goblet squat to chair","family":"Kettlebell","bodyPart":"Quads","muscle":"Quads & glutes","equipment":"kettlebell","type":"reps","difficulty":"Beginner","howTo":"Bell at your chest, sit back to tap a chair, stand tall.","progressions":"","purpose":""},
-{"name":"Suitcase carry","family":"Kettlebell","bodyPart":"Full Body","muscle":"Grip & core","equipment":"kettlebell","type":"timed","difficulty":"Beginner","howTo":"Bell in one hand at your side. Walk tall and level — don't lean away from it. Switch sides halfway.","progressions":"","purpose":"","repdb":{"primary_muscles":["forearm_flexors","obliques","quadratus_lumborum"],"secondary_muscles":["erector_spinae","gluteus_medius","quadriceps","trapezius"],"difficulty":"beginner","mechanic":"compound","met":5.5}},
 {"name":"Front-rack reverse lunge","family":"Kettlebell","bodyPart":"Quads","muscle":"Quads & glutes","equipment":"kettlebell","type":"reps","difficulty":"Advanced","howTo":"Bell racked at one shoulder. Step back into a lunge, torso tall, drive up.","progressions":"","purpose":""},
 {"name":"Single-arm swing","family":"Kettlebell","bodyPart":"Glutes","muscle":"Glutes and hamstrings","equipment":"kettlebell","type":"reps","difficulty":"Advanced","howTo":"One hand on the bell, shoulder packed down, hips do the work. Switch sides each set or halfway — keep it even.","progressions":"","purpose":"","repdb":{"primary_muscles":["gluteus_maximus","hamstrings"],"secondary_muscles":["anterior_deltoid","erector_spinae","obliques"],"difficulty":"intermediate","mechanic":"compound","met":8.0}},
 {"name":"Turkish get-up","family":"Kettlebell","bodyPart":"Full Body","muscle":"Full body","equipment":"kettlebell","type":"reps","difficulty":"Advanced","howTo":"Lie down with the bell pressed up. Stand up slowly, step by step, eyes on the bell — then reverse it back down. Practice the steps unloaded first if it's new.","progressions":"","purpose":"","repdb":{"primary_muscles":["anterior_deltoid","gluteus_maximus","rectus_abdominis"],"secondary_muscles":["obliques","quadriceps","triceps_brachii"],"difficulty":"intermediate","mechanic":"compound","met":6.0}},
@@ -3820,7 +3823,6 @@ var EXLIB=[{"name":"Wall Push-Up","family":"Push-Ups","bodyPart":"Chest","muscle
 {"name":"Half moon","family":"Yoga","bodyPart":"Hips","muscle":"Balance & glutes","equipment":"bodyweight","type":"timed","difficulty":"Advanced","howTo":"From a standing hinge, one hand down (use a block or chair), other leg lifted, chest open to the side. Switch sides halfway.","progressions":"","purpose":"","repdb":{"primary_muscles":["gluteus_medius","obliques"],"secondary_muscles":["erector_spinae","quadriceps"],"difficulty":"advanced","mechanic":"compound","met":5.0}},
 {"name":"Chair twist","family":"Yoga","bodyPart":"Obliques","muscle":"Obliques","equipment":"bodyweight","type":"timed","difficulty":"Advanced","howTo":"Chair pose, hands at your heart, twist one elbow outside the opposite knee. Knees stay level. Switch sides halfway.","progressions":"","purpose":""},
 {"name":"Savasana","family":"Yoga","bodyPart":"Full Body","muscle":"Full body relaxation","equipment":"bodyweight","type":"timed","difficulty":"Beginner","howTo":"Lie flat on your back, legs and arms loose, eyes closed. Let your breathing settle all the way down.","progressions":"","purpose":""},
-{"name":"Farmer carry","family":"Kettlebell","bodyPart":"Full Body","muscle":"Grip & core","equipment":"kettlebell","type":"timed","difficulty":"Intermediate","howTo":"Bell at one side, walk tall, grip hard. Switch hands halfway.","progressions":"","purpose":"","repdb":{"primary_muscles":["forearm_flexors","trapezius"],"secondary_muscles":["erector_spinae","gluteus_maximus","quadriceps","rectus_abdominis"],"difficulty":"intermediate","mechanic":"compound","met":5.5}},
 {"name":"Loaded calf raise","family":"Legs","bodyPart":"Calves","muscle":"Calves","equipment":"kettlebell","type":"reps","difficulty":"Intermediate","howTo":"Bell in one hand at your side for extra load. Rise onto your toes, pause at the top, lower slow.","progressions":"","purpose":""},
 {"name":"Bodyweight Squats","family":"Legs","bodyPart":"Quads","muscle":"Quads & glutes","equipment":"bodyweight","type":"timed","difficulty":"Intermediate","howTo":"Feet shoulder-width, no weights. Sit your hips back and down, chest up, then stand tall and squeeze your glutes.","progressions":"","purpose":"","repdb":{"primary_muscles":["gluteus_maximus","quadriceps"],"secondary_muscles":["erector_spinae","gluteus_medius","hamstrings"],"difficulty":"beginner","mechanic":"compound","met":6.0}},
 {"name":"Split Squat — Right","family":"Dumbbells","bodyPart":"Quads","muscle":"Quads & glutes","equipment":"dumbbell","type":"timed","difficulty":"Intermediate","howTo":"Dumbbells at your sides, right foot forward in a split stance. Drop straight down on the front leg, then drive up through the front foot. All reps on this side.","progressions":"","purpose":"","repdb":{"primary_muscles":["gluteus_maximus","quadriceps"],"secondary_muscles":["gluteus_medius","hamstrings"],"difficulty":"intermediate","mechanic":"compound","met":6.0}},
@@ -3873,7 +3875,7 @@ R("fb-cond","Full Body — Home Conditioning","Full Body","Intermediate","Classi
  ["Bodyweight squat","Sit your hips back and down, stand tall. Full foot on the floor the whole time.",3,"r",15,"15 reps"],
  ["Push-ups","One straight line, chest to just above the floor, push the floor away.",3,"r",10,"10 reps"],
  ["Kettlebell deadlift","Hinge back, flat back, stand tall like you're pushing the floor away.",3,"r",12,"12 reps"],
- ["Farmer carry","Bell in one hand at your side. Walk tall, ribs down, don't lean. Switch hands halfway.",3,"t",40,"40 sec"]]),
+ ["Kettlebell Farmer's Carry","Bell in one hand at your side. Walk tall, ribs down, don't lean. Switch hands halfway.",3,"t",40,"40 sec"]]),
 R("core-ts","Core — Twist & Brace","Core","Intermediate","Rotation and anti-rotation — the way your core actually works in real life.",[
  ["Kettlebell Russian twist","Sit tall, knees bent, bell at your chest. Rotate your whole ribcage side to side — your head follows your hands. Feet down if you need to.",3,"r",12,"12 total"],
  ["Plank shoulder taps","In a high plank, tap one hand to the opposite shoulder. Hips stay dead level — that's the whole exercise.",3,"r",16,"16 total"],
@@ -3904,13 +3906,13 @@ R("kb-burn","Kettlebell — Full-Body Burn","Kettlebell","Advanced","The big bel
  ["Kettlebell high pull","Swing the bell up and pull your elbow back at the top, like starting a lawnmower. Hips do the lifting.",3,"r",10,"10 each side"],
  ["Goblet squat","Bell at your chest, deep controlled squats, stand tall.",3,"r",12,"12 reps"],
  ["Kettlebell swing","The finisher: crisp hinges, bell to chest height, brace at the top like a standing plank.",3,"r",15,"15 reps"],
- ["Suitcase carry","Bell at one side, walk tall and level. Switch hands halfway.",3,"t",60,"30 sec each side"]]),
+ ["Kettlebell Suitcase Carry","Bell at one side, walk tall and level. Switch hands halfway.",3,"t",60,"30 sec each side"]]),
 R("wt-total","Weights — Total Body Strength","Weight Training","Intermediate","The five strength staples, one bell, no gym required.",[
  ["Kettlebell deadlift","Hinge, brace, push the floor away, full lockout.",3,"r",10,"10 reps"],
  ["Goblet squat","Chest tall, sit between your heels, stand strong.",3,"r",10,"10 reps"],
  ["Kettlebell floor press","Press from the floor, controlled lower, straight wrist.",3,"r",10,"10 each side"],
  ["Kettlebell row","Flat back, pull to your hip, squeeze your back, lower slow.",3,"r",10,"10 each side"],
- ["Farmer carry","Bell at one side, walk tall, grip hard. Switch hands halfway.",3,"t",40,"40 sec"]])
+ ["Kettlebell Farmer's Carry","Bell at one side, walk tall, grip hard. Switch hands halfway.",3,"t",40,"40 sec"]])
 );
 YOGA.push(
 R("y-deep","Yoga — Deep Stretch","Yoga","Beginner","Long, quiet holds for the whole back side of the body.",[
@@ -3954,7 +3956,7 @@ R("fb-posterior","Full Body — Posterior Chain","Full Body","Intermediate","The
  ["Kettlebell row","Supported on a chair, pull the bell to your hip, squeeze, lower slow.",3,"r",10,"10 each side"],
  ["Glute bridge","Drive through your heels, lift, squeeze hard at the top, lower slow.",3,"r",15,"15 reps"],
  ["Superman","Face down, arms forward. Lift your chest, arms, and thighs off the floor, squeeze your back and glutes, lower slow.",3,"r",12,"12 reps"],
- ["Farmer carry","Bell in one hand at your side. Walk tall, ribs down, don't lean. Switch hands halfway.",3,"t",40,"40 sec"]]),
+ ["Kettlebell Farmer's Carry","Bell in one hand at your side. Walk tall, ribs down, don't lean. Switch hands halfway.",3,"t",40,"40 sec"]]),
 R("fb-strength","Full Body — Strength Circuit","Full Body","Advanced","Heavy-feeling full-body strength with one bell and your bodyweight. Brace hard on everything.",[
  ["Goblet squat","Bell at your chest, sit between your heels, stand tall and squeeze.",4,"r",10,"10 reps"],
  ["Push-ups","One straight line, full range, strong lockout at the top.",4,"r",12,"12 reps"],
@@ -4008,7 +4010,7 @@ R("back-i","Back — Rows & Hinges","Back","Intermediate","The full back session
  ["Bent-over double row","Hinge forward holding the bell by the horns with both hands, back flat. Pull it up to your belly button, squeeze your shoulder blades together, lower slow.",3,"r",10,"10 reps"],
  ["Kettlebell deadlift","Hinge, brace, push the floor away, full lockout at the top.",3,"r",12,"12 reps"],
  ["Superman pull","Face down, arms overhead. Lift up, then pull your elbows down to your ribs like a lat pulldown. Lower and repeat.",3,"r",12,"12 reps"],
- ["Farmer carry","Bell in one hand at your side. Walk tall, ribs down, don't lean. Switch hands halfway.",3,"t",40,"40 sec"]]),
+ ["Kettlebell Farmer's Carry","Bell in one hand at your side. Walk tall, ribs down, don't lean. Switch hands halfway.",3,"t",40,"40 sec"]]),
 R("back-pull-posture","Back — Pull & Posture","Back","Intermediate","Rows from every angle plus posture work — the pull day your upper back has been missing.",[
  ["Table row","Lie under a sturdy table and grip the edge with both hands, body straight, heels on the floor. Pull your chest up to the table, then lower slow. Test the table first — it has to be solid.",3,"r",10,"10 reps"],
  ["Kettlebell single-arm row","Staggered stance, hinge forward, free forearm resting on your front thigh. Pull the bell in the other hand up to your hip, then lower slow.",3,"r",10,"10 each side"],
@@ -4058,9 +4060,9 @@ R("kb-arms","Kettlebell — Arms & Shoulders","Kettlebell","Intermediate","One b
  ["Kettlebell triceps kickback","Hinge, upper arm pinned, straighten all the way back slow, full stretch every rep.",3,"r",10,"10 each side"]]),
 R("kb-core","Kettlebell — Core & Carries","Kettlebell","Intermediate","Brace, twist, and carry — core training that looks like real life.",[
  ["Kettlebell Russian twist","Sit tall, knees bent, bell at your chest. Rotate your whole ribcage side to side — your head follows your hands.",3,"r",12,"12 total"],
- ["Suitcase carry","Bell in one hand at your side. Walk tall and level — don't lean away from it. Switch sides halfway.",3,"t",60,"30 sec each side"],
+ ["Kettlebell Suitcase Carry","Bell in one hand at your side. Walk tall and level — don't lean away from it. Switch sides halfway.",3,"t",60,"30 sec each side"],
  ["Kettlebell dead bug","On your back, bell held over your chest in both hands, knees bent 90°. Stretch one leg out slow, low back glued down, then switch.",3,"r",8,"8 each side"],
- ["Farmer carry","Bell in one hand at your side. Walk tall, grip hard, ribs down. Switch hands halfway.",3,"t",40,"40 sec"]]),
+ ["Kettlebell Farmer's Carry","Bell in one hand at your side. Walk tall, grip hard, ribs down. Switch hands halfway.",3,"t",40,"40 sec"]]),
 R("wt-upper","Weights — Upper Body","Weight Training","Intermediate","Press, pull, and curl — a full upper-body day with the weights you have at home.",[
  ["Kettlebell floor press","On your back, press the bell from the floor with a straight wrist. Pause a beat at the bottom.",3,"r",10,"10 each side"],
  ["Kettlebell row","Supported, flat back, pull to your hip, lower slow.",3,"r",10,"10 each side"],
@@ -5144,7 +5146,6 @@ EXLIB.push(
 {"name":"Kettlebell Suitcase Deadlift","family":"Kettlebell","bodyPart":"Back","muscle":"Back","equipment":"kettlebell","type":"reps","difficulty":"Intermediate","howTo":"Bell on the floor just outside one foot. Hinge down and pick it up with one hand like a suitcase, standing tall without leaning away from it. Lower it back to the floor each rep. All reps, then switch sides.","progressions":"One-sided deadlift — grip, hinge, and anti-lean core work together.","purpose":""},
 {"name":"Kettlebell Front Squat","family":"Kettlebell","bodyPart":"Quads","muscle":"Quads","equipment":"kettlebell","type":"reps","difficulty":"Intermediate","howTo":"Bell racked at one shoulder, wrist straight, elbow tucked. Squat down between your heels, torso tall, bell tight to your chest, then stand. The one-sided load makes your core fight rotation. Switch sides each set.","progressions":"Ladder: Kettlebell Goblet Squat -> Kettlebell Front Squat.","purpose":""},
 {"name":"Kettlebell Rack Reverse Lunge","family":"Kettlebell","bodyPart":"Glutes","muscle":"Glutes","equipment":"kettlebell","type":"reps","difficulty":"Intermediate","howTo":"Bell racked at one shoulder. Step back with the same-side leg into a lunge, torso tall, then drive through the front foot to stand. The racked bell tries to pull you sideways — stay level. All reps, then switch sides.","progressions":"Single-leg strength plus anti-rotation core work.","purpose":""},
-{"name":"Kettlebell Clean and Press","family":"Kettlebell","bodyPart":"Full Body","muscle":"Full body","equipment":"kettlebell","type":"reps","difficulty":"Advanced","howTo":"Hike the bell back and clean it into the rack at your shoulder — lands soft, never bangs your wrist. Brace your glutes, press straight overhead. Lower to the rack, then the floor. One clean, one press, every rep. Switch sides each set.","progressions":"The two halves — clean and press — chained into the classic full-body lift.","purpose":""},
 {"name":"Kettlebell Thruster","family":"Kettlebell","bodyPart":"Full Body","muscle":"Full body","equipment":"kettlebell","type":"reps","difficulty":"Intermediate","howTo":"Bell by the horns at your chest. Squat down, and as you drive up, use the leg drive to press the bell straight overhead in one smooth motion. Lower to your chest and flow into the next squat. Legs start it, arms finish it.","progressions":"Squat-to-press power — the bell version of the dumbbell thruster.","purpose":""},
 {"name":"Kettlebell Bottoms-Up Press","family":"Kettlebell","bodyPart":"Shoulders","muscle":"Shoulders","equipment":"kettlebell","type":"reps","difficulty":"Advanced","howTo":"Bell upside down at shoulder height, bottom facing the ceiling. Squeeze the handle hard and press slowly overhead, keeping it balanced the whole way. Lower with the same control. If it tips, reset.","progressions":"Grip and shoulder stability work — go lighter than your normal press.","purpose":""},
 {"name":"Kettlebell Windmill","family":"Kettlebell","bodyPart":"Obliques","muscle":"Obliques","equipment":"kettlebell","type":"reps","difficulty":"Advanced","howTo":"Bell pressed overhead in one hand, both feet turned 45 degrees away from it. Eyes on the bell, arm locked. Hinge sideways at the hips, free hand sliding down your leg to a deep stretch, then stand back up through your hips. Slow — practice unloaded first.","progressions":"Obliques, hip mobility, and overhead stability in one move.","purpose":""},
@@ -5286,7 +5287,7 @@ R("hiit-db-intervals","HIIT — Dumbbell Intervals","HIIT","Intermediate","Timed
  ["Plank Drag","High plank, dumbbell beside one hand. Reach across, drag it to the other side, switch hands each drag. Hips dead level.",4,"t",40,"40 sec"]]),
 R("hiit-kb-intervals","HIIT — Kettlebell Intervals","HIIT","Advanced","Hard timed bell intervals — swing, clean, and press power against the clock. Form decides when a set stops.",[
  ["Kettlebell Two-Hand Swing","Crisp hinge, snap the hips, bell to chest height, brace like a standing plank at the top.",4,"t",40,"40 sec"],
- ["Kettlebell Clean and Press","One clean into the rack, one press overhead, lower and repeat. Switch sides halfway through the interval.",4,"t",40,"40 sec"],
+ ["Kettlebell clean & press","One clean into the rack, one press overhead, lower and repeat. Switch sides halfway through the interval.",4,"t",40,"40 sec"],
  ["Kettlebell Thruster","Squat with the bell at your chest, drive up and press it overhead in one motion.",4,"t",40,"40 sec"],
  ["Kettlebell Lunge Pass-Through","Lunge forward and pass the bell under your front leg into the other hand. Straight into the next lunge.",4,"t",40,"40 sec"],
  ["Tuck Jump","Dip and jump, pulling both knees toward your chest. Land soft and flow into the next jump.",4,"t",30,"30 sec"]]),
@@ -5312,7 +5313,7 @@ R("emom-kb-strength","EMOM — Kettlebell Strength","EMOM","Advanced","Every min
  ["Kettlebell Two-Hand Swing","Crisp hinges, bell to chest height. Start on the minute — about 40 seconds of work, then rest until the next minute.",4,"t",60,"60 sec — on the minute"],
  ["Kettlebell Goblet Squat","Bell at your chest, deep controlled squats. Start on the minute; leftover time is rest.",4,"t",60,"60 sec — on the minute"],
  ["Kettlebell Single-Arm Row","Supported on a chair, pull the bell to your hip, squeeze, lower slowly. One side per round — switch each round. Start on the minute.",4,"t",60,"60 sec — on the minute"],
- ["Kettlebell Clean and Press","One clean, one press, repeat. One side per round — switch each round. Start on the minute.",4,"t",60,"60 sec — on the minute"],
+ ["Kettlebell clean & press","One clean, one press, repeat. One side per round — switch each round. Start on the minute.",4,"t",60,"60 sec — on the minute"],
  ["Kettlebell Farmer's Carry","Bell at one side, walk tall and level, grip hard. Switch hands each round. Start on the minute.",4,"t",60,"60 sec — on the minute"]]),
 R("core-db-bell","Core — Dumbbell & Bell Work","Core","Intermediate","Loaded core work with dumbbells and the bell — twists, drags, and dead bugs under load.",[
  ["Weighted Dead Bug","Hold a light dumbbell in both hands over your chest. Stretch one leg out long as the weight tips slightly back, low back pressed down. Alternate legs.",3,"r",8,"8 each side"],
@@ -6748,7 +6749,21 @@ if(buildNewStackBtn) buildNewStackBtn.addEventListener("click", function(){ crea
    every lit figure back off restores the full list. The list
    itself always runs newest first. View state only — nothing is
    stored. */
+/* Underneath the figures sits the second filter level, the same
+   two-level pattern as the Custom Workout builder: a Muscles row
+   scoped to the picked families (myStacksMuscleScope — Core
+   offers Abs + Obliques, Back offers Lats / Traps / Upper /
+   Lower Back, and so on; no family picked shows no muscle chips
+   at all — the row stays blank until a family is picked — while
+   Full Body picked offers the full 20-muscle row). Muscle chips are multi-select:
+   while any muscle filtering is live it decides the list on its
+   own — a stack shows when its moves train ANY picked muscle
+   (stackMuscles) — because the muscles offered already belong to
+   the picked families. Picking every muscle in scope (what the
+   All chip does) turns muscle filtering back off and the family
+   figures decide again, exactly as the builder's All behaves. */
 var myStacksFigSel=[];
+var myStacksMuscles=[];
 /* Body-part tags for a saved stack, computed from its ACTUAL
    moves — never its name, category or focus. This is the
    Library's membership rule, read through the same primary-
@@ -6804,6 +6819,49 @@ function stackFigGroups(r){
   stackBodyTags(r).forEach(function(t){ out[t]=1; });
   return out;
 }
+/* The individual muscles a saved stack trains, read from its
+   ACTUAL moves' PRIMARY muscles (bpMovePrimaryMuscles — the
+   same routine-level evidence the family tags read) but without
+   the one-third share rule the tags apply: picking Obliques in
+   the Muscles row is a hunt for stacks that include oblique
+   work, so one genuine oblique move is enough for the stack to
+   count as training them. Secondary helper muscles do not
+   count — a deadlift's traps do not make it a Traps stack. */
+function stackMuscles(r){
+  var out={};
+  if(!r || !r.items || !r.items.length) return out;
+  r.items.forEach(function(it){
+    var nm=typeof it==="string" ? it : it[0];
+    var e=exEntryByName(nm); if(!e) return;
+    var prim=bpMovePrimaryMuscles(e);
+    Object.keys(prim).forEach(function(k){ out[k]=1; });
+  });
+  return out;
+}
+/* The muscles the row under the figures offers: the union of
+   every picked family's muscles (FAMILY_MUSCLES — the builder's
+   exact scoping rule, exMuscleScope). No family picked offers
+   nothing at all — the Muscles row stays blank until a family
+   figure is picked (null scope, row hidden, same as the
+   Library's libMuscleScope). Full Body among the picks, which
+   spans every muscle, offers the full 20-muscle row. */
+function myStacksMuscleScope(){
+  if(!myStacksFigSel.length) return null;
+  if(myStacksFigSel.indexOf("Full Body")>=0) return BP_PARTS.map(function(p){ return p[0]; });
+  var out=[];
+  myStacksFigSel.forEach(function(g){ (FAMILY_MUSCLES[g]||[]).forEach(function(k){ if(out.indexOf(k)<0) out.push(k); }); });
+  return out.length ? out : null;
+}
+/* Muscle filtering is live when at least one muscle is picked
+   and the picks do not already cover the whole offered scope —
+   a full-scope pick (the All chip) filters nothing out, so the
+   family figures take over again. */
+function myStacksMusclesActive(){
+  if(!myStacksMuscles.length) return false;
+  var scope=myStacksMuscleScope();
+  if(!scope) return false;
+  return !scope.every(function(k){ return myStacksMuscles.indexOf(k)>=0; });
+}
 function renderMyStacksFigs(mine){
   var grid=$("myStacksFigGrid"); if(!grid) return;
   grid.innerHTML=MUSCLE_GROUPS.map(function(g){
@@ -6814,8 +6872,73 @@ function renderMyStacksFigs(mine){
   grid.querySelectorAll("[data-msfig]").forEach(function(b){ b.addEventListener("click", function(){
     var g=b.dataset.msfig, i=myStacksFigSel.indexOf(g);
     if(i>=0) myStacksFigSel.splice(i,1); else myStacksFigSel.push(g);
+    /* The builder's scoping rule: muscle picks outside the
+       picked families' muscles are dropped, so nothing from a
+       removed family can leak into the list through a stale
+       pick. No family left picked clears every muscle pick, so
+       the Muscles row goes blank again; Full Body among the
+       picks, which scopes to every muscle, drops nothing. */
+    if(!myStacksFigSel.length){
+      myStacksMuscles=[];
+    } else if(myStacksFigSel.indexOf("Full Body")<0){
+      var mscope=myStacksMuscleScope();
+      if(mscope) myStacksMuscles=myStacksMuscles.filter(function(k){ return mscope.indexOf(k)>=0; });
+    }
     renderMyStacks();
   }); });
+}
+/* The Muscles row under the Family figures: hidden entirely
+   until a family figure is picked — no family picked means no
+   muscle chips at all down there. Once a family is picked, one
+   chip per muscle in that family's scope (myStacksMuscleScope),
+   each carrying the count of saved stacks that train it, plus
+   the builder's All chip up front, which picks every offered
+   muscle at once (or clears them). Chips for muscles no saved
+   stack trains stay hidden unless already picked. Counts read
+   the stacks' own move lists (stackMuscles), never their names.
+   The Coverage tables load in a later script block, so a first
+   render before they exist defers once and redraws — the same
+   guard the builder's muscle row carries. */
+var myStacksMuscleRetry=false;
+function renderMyStacksMuscles(mine){
+  var row=$("myStacksMuscleRow"), box=$("myStacksMuscleChips"); if(!box) return;
+  var scope=myStacksMuscleScope();
+  if(row) row.classList.toggle("hidden", !scope);
+  if(!scope){ box.innerHTML=""; return; }
+  if(!bpTablesReady()){
+    if(!myStacksMuscleRetry){ myStacksMuscleRetry=true; setTimeout(function(){ myStacksMuscleRetry=false; renderMyStacks(); },60); }
+    return;
+  }
+  box.innerHTML="";
+  var allOn=scope.length>0 && scope.every(function(k){ return myStacksMuscles.indexOf(k)>=0; });
+  var allN=myStacksFigSel.length ? mine.filter(function(r){ var gs=stackFigGroups(r); return myStacksFigSel.some(function(g){ return !!gs[g]; }); }).length : mine.length;
+  var all=document.createElement("button"); all.type="button";
+  all.className="chip"+(allOn?" on":"");
+  all.textContent="All ("+allN+")";
+  all.setAttribute("aria-pressed", allOn ? "true" : "false");
+  all.addEventListener("click", function(){
+    if(allOn) myStacksMuscles=myStacksMuscles.filter(function(k){ return scope.indexOf(k)<0; });
+    else scope.forEach(function(k){ if(myStacksMuscles.indexOf(k)<0) myStacksMuscles.push(k); });
+    renderMyStacks();
+  });
+  box.appendChild(all);
+  BP_PARTS.forEach(function(p){
+    var key=p[0];
+    if(scope.indexOf(key)<0) return;
+    var n=mine.filter(function(r){ return !!stackMuscles(r)[key]; }).length;
+    var on=myStacksMuscles.indexOf(key)>=0;
+    if(!n && !on) return;
+    var b=document.createElement("button"); b.type="button";
+    b.className="chip"+(on?" on":"");
+    b.textContent=p[1]+" ("+n+")";
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.addEventListener("click", function(){
+      var i=myStacksMuscles.indexOf(key);
+      if(i>=0) myStacksMuscles.splice(i,1); else myStacksMuscles.push(key);
+      renderMyStacks();
+    });
+    box.appendChild(b);
+  });
 }
 /* Fold state for the whole section — saved on-device, default open */
 function myStacksOpen(){ try{ return memLoad().myStacksOpen!==false; }catch(e){ return true; } }
@@ -6837,10 +6960,22 @@ function renderMyStacks(){
   var tileSub=$("createStacksTileSub"); if(tileSub) tileSub.textContent = mine.length ? (mine.length+" saved stack"+(mine.length===1?"":"s")+" — yours and Coach-built, ready to run") : "Everything you and Coach have built and saved";
   applyMyStacksFold();
   renderMyStacksFigs(mine);
+  renderMyStacksMuscles(mine);
   /* Newest first — the saved list's own order, reversed. */
   mine=mine.slice().reverse();
+  /* Two filter levels, the builder's pattern: while muscle
+     filtering is live it decides the list (a stack shows when
+     its moves train ANY picked muscle); otherwise the picked
+     family figures decide (a stack shows when it carries ANY
+     picked family's body-part tag). */
+  var musclesOn=myStacksMusclesActive();
   var shown=mine;
-  if(myStacksFigSel.length){
+  if(musclesOn){
+    shown=mine.filter(function(r){
+      var ms=stackMuscles(r);
+      return myStacksMuscles.some(function(k){ return !!ms[k]; });
+    });
+  } else if(myStacksFigSel.length){
     shown=mine.filter(function(r){
       var gs=stackFigGroups(r);
       return myStacksFigSel.some(function(g){ return !!gs[g]; });
@@ -6848,13 +6983,20 @@ function renderMyStacks(){
   }
   var figStatus=$("myStacksFigStatus");
   if(figStatus){
-    if(myStacksFigSel.length){
-      figStatus.textContent="Showing "+shown.length+" of "+mine.length+" stacks — "+myStacksFigSel.join(", ");
+    if(myStacksFigSel.length || musclesOn){
+      var bits=[];
+      if(myStacksFigSel.length) bits.push(myStacksFigSel.join(", "));
+      if(musclesOn) bits.push(myStacksMuscles.filter(function(k){ return myStacksMuscleScope().indexOf(k)>=0; }).map(bpLabel).join(", "));
+      figStatus.textContent="Showing "+shown.length+" of "+mine.length+" stacks — "+bits.join(" · ");
       figStatus.classList.remove("hidden");
     } else figStatus.classList.add("hidden");
   }
   if(!mine.length){ box.innerHTML='<p class="muted" style="margin:0;">Nothing built yet — workouts you save from the Create builders show up here, ready to run.</p>'; return; }
-  if(!shown.length){ box.innerHTML='<p class="muted" style="margin:0;">No stacks train '+esc(myStacksFigSel.join(" or "))+' yet — tap the lit figure'+(myStacksFigSel.length>1?"s":"")+' again to see everything.</p>'; return; }
+  if(!shown.length){
+    if(musclesOn) box.innerHTML='<p class="muted" style="margin:0;">No stacks train '+esc(myStacksMuscles.filter(function(k){ return myStacksMuscleScope().indexOf(k)>=0; }).map(bpLabel).join(" or "))+' yet — tap the lit muscle'+(myStacksMuscles.length>1?"s":"")+' again to see everything.</p>';
+    else box.innerHTML='<p class="muted" style="margin:0;">No stacks train '+esc(myStacksFigSel.join(" or "))+' yet — tap the lit figure'+(myStacksFigSel.length>1?"s":"")+' again to see everything.</p>';
+    return;
+  }
   box.innerHTML="";
   shown.forEach(function(r){
     var inStack=selectedIds.indexOf(r.id)>=0;
@@ -8955,7 +9097,7 @@ var POSE_IMG={
  "prone t raise":"assets/poses/prone-t.jpg","prone w press":"assets/poses/prone-w.jpg",
  "superman pull":"assets/poses/superman-pull.jpg","kettlebell clean":"assets/poses/kettlebell-clean.jpg",
  "kettlebell snatch":"assets/poses/kettlebell-snatch.jpg","kettlebell high pull":"assets/poses/kettlebell-high-pull.jpg",
- "kettlebell figure 8":"assets/poses/kettlebell-figure-8-single.jpg","kettlebell around the world":"assets/poses/kettlebell-around-the-world.jpg",
+ "kettlebell figure 8":"assets/poses/kettlebell-figure-8.jpg","kettlebell around the world":"assets/poses/kettlebell-around-the-world.jpg",
  "kettlebell renegade row":"assets/poses/renegade-row.jpg","dumbbell renegade row":"assets/poses/renegade-row.jpg",
  "crab walk":"assets/poses/crab-walk.jpg","single leg romanian deadlift":"assets/poses/single-leg-romanian-deadlift.jpg",
  "curtsy lunge":"assets/poses/curtsy-lunge.jpg","kettlebell woodchop":"assets/poses/kettlebell-woodchop.jpg",
@@ -9158,36 +9300,584 @@ var POSE_IMG={
  "calf raises":"assets/poses/calf-raises.jpg",
  "calf raise":"assets/poses/calf-raise.jpg",
  "chair squat":"assets/poses/chair-squat.jpg",
- "chest press machine":"assets/poses/chest-press-machine.jpg"
+ "chest press machine":"assets/poses/chest-press-machine.jpg",
+ /* Cam batch 7 (installed 2026-12-06): ten pictures sliced from
+    Jeremy's uploaded Cam sheet, installed whole and uncropped,
+    exactly as sliced. Each carries its own baked-in black
+    direction arrows, so none of these gets a POSE_ARROWS overlay. */
+ "scissor kicks":"assets/poses/scissor-kicks.jpg",
+ "bodyweight squats":"assets/poses/bodyweight-squats.jpg",
+ "chin up":"assets/poses/chin-up.jpg",
+ "clamshell":"assets/poses/clamshell.jpg",
+ "close grip lat pulldown":"assets/poses/close-grip-lat-pulldown.jpg",
+ "curtsy lunge left":"assets/poses/curtsy-lunge-left.jpg",
+ "curtsy lunge right":"assets/poses/curtsy-lunge-right.jpg",
+ "dead hang":"assets/poses/dead-hang.jpg",
+ "decline diamond push up":"assets/poses/decline-diamond-push-up.jpg",
+ "dolphin push up":"assets/poses/dolphin-push-up.jpg",
+ /* Cam batch 8 (installed 2026-12-06): ten pictures sliced from
+    Jeremy's uploaded Cam sheet (cards 11-20), installed whole and
+    uncropped, exactly as sliced. Each carries its own baked-in
+    black direction arrows, so none of these gets a POSE_ARROWS
+    overlay. Card 19 was labeled "Forward Lunge" on the sheet but
+    shows dumbbells in hand; Jeremy confirmed it is the weighted
+    move, so it is wired to Dumbbell Forward Lunge below, NOT to
+    the bodyweight Forward Lunge entry. */
+ "dumbbell bicep curl":"assets/poses/dumbbell-bicep-curl.jpg",
+ "dumbbell calf raise":"assets/poses/dumbbell-calf-raise.jpg",
+ "dumbbell clean":"assets/poses/dumbbell-clean.jpg",
+ "dumbbell close grip floor press":"assets/poses/dumbbell-close-grip-floor-press.jpg",
+ "dumbbell concentration curl":"assets/poses/dumbbell-concentration-curl.jpg",
+ "dumbbell devil s press":"assets/poses/dumbbell-devils-press.jpg",
+ "dumbbell drag curl":"assets/poses/dumbbell-drag-curl.jpg",
+ "dumbbell fly":"assets/poses/dumbbell-fly.jpg",
+ "dumbbell forward lunge":"assets/poses/dumbbell-forward-lunge.jpg",
+ "dumbbell front raise":"assets/poses/dumbbell-front-raise.jpg",
+ /* Cam batch 9 (installed 2026-12-06): ten pictures sliced from
+    Jeremy's uploaded Cam sheet (cards 22-31), installed whole and
+    uncropped, exactly as sliced. Each carries its own baked-in
+    black direction arrows, so none of these gets a POSE_ARROWS
+    overlay. Card 27 (Dumbbell Man Maker) is a single eight-step
+    sequence card and is installed as ONE picture, whole. Card 31
+    is wired to Dumbbell Russian Twist only; the bodyweight
+    Russian Twist entry keeps its existing picture. Card 26 is
+    wired to Dumbbell Lying Triceps Extension only, not to any
+    skull-crusher or overhead-extension entry. */
+ "dumbbell hammer curl":"assets/poses/dumbbell-hammer-curl.jpg",
+ "dumbbell high pull":"assets/poses/dumbbell-high-pull.jpg",
+ "dumbbell kickback":"assets/poses/dumbbell-kickback.jpg",
+ "dumbbell lateral raise":"assets/poses/dumbbell-lateral-raise.jpg",
+ "dumbbell lying triceps extension":"assets/poses/dumbbell-lying-triceps-extension.jpg",
+ "dumbbell man maker":"assets/poses/dumbbell-man-maker.jpg",
+ "dumbbell pullover":"assets/poses/dumbbell-pullover.jpg",
+ "dumbbell reverse fly":"assets/poses/dumbbell-reverse-fly.jpg",
+ "dumbbell reverse lunge":"assets/poses/dumbbell-reverse-lunge.jpg",
+ "dumbbell russian twist":"assets/poses/dumbbell-russian-twist.jpg",
+ /* Cam batch 10 (installed 2026-12-06): nine pictures sliced from
+    Jeremy's uploaded Cam sheet (cards 32-40), installed whole and
+    uncropped, exactly as sliced. Each carries its own baked-in
+    black direction arrows, so none of these gets a POSE_ARROWS
+    overlay. Card 41 (Dumbbell Zottman Curl) was HELD at Jeremy's
+    call — the character on that card doesn't match Cam — so it is
+    not wired here; its slice stays on file for a Scout redo.
+    Cards 37 (Dumbbell Sumo Squat) and 38 (Dumbbell Swing) end
+    those two moves' borrowed-still aliases: they now carry their
+    OWN Cam pictures, and the Expansion media assignments below
+    were repointed to match. The other borrowers of those stills
+    (Kettlebell Front Squat, Dumbbell Front Squat, the kettlebell
+    deadlift family) keep the stills they had. Card 33 shows ONE
+    dumbbell on purpose — it is a single-arm press. */
+ "dumbbell shrug":"assets/poses/dumbbell-shrug.jpg",
+ "dumbbell single arm floor press":"assets/poses/dumbbell-single-arm-floor-press.jpg",
+ "dumbbell single leg romanian deadlift":"assets/poses/dumbbell-single-leg-romanian-deadlift.jpg",
+ "dumbbell squeeze press":"assets/poses/dumbbell-squeeze-press.jpg",
+ "dumbbell step up":"assets/poses/dumbbell-step-up.jpg",
+ "dumbbell sumo squat":"assets/poses/dumbbell-sumo-squat.jpg",
+ "dumbbell swing":"assets/poses/dumbbell-swing.jpg",
+ "dumbbell upright row":"assets/poses/dumbbell-upright-row.jpg",
+ "dumbbell woodchop":"assets/poses/dumbbell-woodchop.jpg",
+ /* Cam batch 11 (installed 2026-12-06): ten pictures sliced from
+    Jeremy's first sheet off the v2 master need-list (dumbbells
+    section, cards 1-10), installed whole and uncropped, exactly
+    as sliced. Each carries its own baked-in black direction
+    arrows, so none of these gets a POSE_ARROWS overlay. Seven
+    cards replaced her picture in place at the same file the
+    existing entry already pointed to, so those entries above
+    stand exactly as they were: Dumbbell Floor Fly, Dumbbell
+    Romanian Deadlift, Dumbbell Deadlift, Dumbbell Bent-Over
+    Row, Dumbbell Thruster, Dumbbell Push Press, and Dumbbell
+    Floor Press — the Floor Press card is the REDO: the old
+    picture wrongly showed ONE dumbbell, the new one shows one
+    in each hand. (Her replaced originals are preserved in the
+    batch staging folder.) The three entries below are the ones
+    whose wiring actually changes: Dumbbell Goblet Squat gets
+    its OWN Cam picture instead of borrowing her goblet-squat.jpg
+    (the other borrowers of that still — Goblet Squat, Kettlebell
+    Goblet Squat, Goblet Squat to Chair, and the Expansion front
+    squats — keep it, untouched; the shared goblet-squat.mp4
+    video entry is likewise left as is), Dumbbell Renegade Row
+    gets its own Cam picture instead of sharing renegade-row.jpg
+    with Kettlebell Renegade Row (which keeps that file), and
+    Dumbbell One-Arm Row — its file was replaced in place too,
+    but it had no POSE_IMG entry before (it only appeared in
+    GALLERY_EX_PICS), so it is wired here for the first time. */
+ "dumbbell goblet squat":"assets/poses/dumbbell-goblet-squat.jpg",
+ "dumbbell renegade row":"assets/poses/dumbbell-renegade-row.jpg",
+ "dumbbell one-arm row":"assets/poses/dumbbell-one-arm-row.jpg",
+ /* Cam batch 12 (installed 2026-12-06): ten pictures sliced from
+    Jeremy's second sheet off the v2 master need-list (cards
+    11-20), installed whole and uncropped, exactly as sliced.
+    Each carries its own baked-in black direction arrows, so
+    none of these gets a POSE_ARROWS overlay. Five cards
+    replaced her picture in place at the same file the existing
+    entry already pointed to, so those entries above stand
+    exactly as they were: Dumbbell Overhead Press, Arnold Press
+    (the library entry is named just "Arnold Press" — the card
+    matches it exactly), Dumbbell Single-Arm Snatch, Dumbbell
+    Overhead Triceps Extension, and Plank Drag — the Plank Drag
+    card is Jeremy-approved as drawn (a hard one to draw; the
+    workout description carries the detail). (Her replaced
+    originals are preserved in the batch staging folder.) The
+    five entries below are the ones whose wiring actually
+    changes: Dumbbell Bulgarian Split Squat gets its OWN Cam
+    picture instead of borrowing bulgarian-split-squat.jpg
+    (the bodyweight Bulgarian Split Squat keeps that still,
+    untouched), Weighted Dead Bug gets its own Cam picture
+    instead of borrowing dead-bug.jpg (Dead Bug, Kettlebell
+    Dead Bug, and Dead Bug Heel Tap keep that still, untouched;
+    the shared dead-bug.mp4 video entry and the plank-drag.mp4
+    video entry are likewise left as is — stills change, shared
+    videos stay), and March-in-Place Farmer's Carry,
+    March-in-Place Suitcase Carry, and Split Squat — Right
+    (the dumbbell entry; the card shows dumbbells in hand,
+    matching its how-to) had no POSE_IMG entry before, so they
+    are wired here for the first time. Split Squat — Left has
+    no card yet and stays unwired. */
+ "dumbbell bulgarian split squat":"assets/poses/dumbbell-bulgarian-split-squat.jpg",
+ "weighted dead bug":"assets/poses/weighted-dead-bug.jpg",
+ "march in place farmer s carry":"assets/poses/march-in-place-farmers-carry.jpg",
+ "march in place suitcase carry":"assets/poses/march-in-place-suitcase-carry.jpg",
+ "split squat right":"assets/poses/split-squat-right.jpg",
+ /* Cam batch 13 (installed 2026-12-06): ten pictures sliced from
+    Jeremy's third sheet off the v2 master need-list (cards
+    21-30), installed whole and uncropped, exactly as sliced.
+    Each carries its own baked-in black direction arrows, so
+    none of these gets a POSE_ARROWS overlay. The sheet arrived
+    in two versions: cards 23-24 (Lateral Lunge — Right / Left)
+    are taken from the SECOND version per Jeremy's ruling, the
+    other eight from the first. Split Squat — Left fills the
+    gap left by batch 12 (only the Right had a card then).
+    Romanian Deadlifts is its own Dumbbells entry, distinct
+    from Dumbbell Romanian Deadlift (Cam since batch 11), which
+    keeps its picture untouched. Sumo Squats: the card depicts
+    the move holding a kettlebell-shaped weight, but the
+    library entry it belongs to is the Dumbbells "Sumo Squats"
+    (how-to: one dumbbell hanging down between your legs) and
+    it is wired to that entry. Dumbbell Zottman Curl is the
+    REDO of the batch 10 card Jeremy held because the character
+    did not look like Cam — this new card's character is Cam,
+    and it is installed as ONE whole picture with all six step
+    panels and their labels together, never split into separate
+    step pictures. Wrist Extension replaced her picture in
+    place at the same file its entry above already pointed to,
+    so that entry stands exactly as it was (her original is
+    preserved in the batch staging folder). Dumbbell Front
+    Squat gets its own Cam picture via the Expansion assignment
+    further below instead of borrowing goblet-squat.jpg —
+    Kettlebell Front Squat and the other goblet borrowers keep
+    that still, untouched. */
+ "split squat left":"assets/poses/split-squat-left.jpg",
+ "sumo squats":"assets/poses/sumo-squats.jpg",
+ "lateral lunge right":"assets/poses/lateral-lunge-right.jpg",
+ "lateral lunge left":"assets/poses/lateral-lunge-left.jpg",
+ "romanian deadlifts":"assets/poses/romanian-deadlifts.jpg",
+ "dumbbell zottman curl":"assets/poses/dumbbell-zottman-curl.jpg",
+ "dumbbell halo":"assets/poses/dumbbell-halo.jpg",
+ "wrist curl":"assets/poses/wrist-curl.jpg",
+ /* Cam batch 14 (installed 2026-12-06): ten pictures sliced from
+    Jeremy's fourth sheet off the v2 master need-list (cards
+    31-40, the start of the kettlebell run), installed whole and
+    uncropped, exactly as sliced. Each carries its own baked-in
+    black direction arrows, so none of these gets a POSE_ARROWS
+    overlay. All ten replaced her picture IN PLACE at the same
+    file the existing entry already pointed to, so every entry
+    above stands exactly as it was (her replaced originals are
+    preserved in the batch staging folder): Bent-Over Rear Delt
+    Raise (card 31 — it sits in the kettlebell-numbered run but
+    depicts dumbbells, matching its Dumbbells entry and how-to),
+    Kettlebell Romanian Deadlift, Kettlebell Good Morning (its
+    entry points at the shared-looking good-morning.jpg, but no
+    other entry references that file — the bodyweight and band
+    good mornings have their own files, untouched), Seated Calf
+    Raise (the card shows the kettlebell resting on the knees,
+    matching the entry's how-to), Kettlebell Overhead Press,
+    Kettlebell Single-Arm Press, Kettlebell Push Press,
+    Kettlebell Halo (card 38 installed as ONE whole picture with
+    all four panels together; the warm-up pool's "Kettlebell
+    halo" step and the routines that call it resolve through
+    this same move and file, so they pick up the Cam still too —
+    nothing was forced or separately wired), Kettlebell Upright
+    Row (the redraw the earlier picture audit had flagged —
+    elbows low — is superseded by this card), and Kettlebell
+    Front Raise. The shared kettlebell-halo.mp4,
+    kettlebell-good-morning.mp4 and
+    kettlebell-romanian-deadlift.mp4 video entries are left as
+    is — stills change, shared videos stay. */
+ /* Cam batch 15 (installed 2026-12-06): ten pictures sliced from
+    Jeremy's fifth sheet off the v2 master need-list (cards
+    41-50, the kettlebell curls/triceps run), installed whole and
+    uncropped, exactly as sliced. Each carries its own baked-in
+    black direction arrows, so none of these gets a POSE_ARROWS
+    overlay. All ten are FIRST-TIME installs — none of these
+    moves had a POSE_IMG entry or a picture file before, so
+    nothing was swapped and no originals needed preserving:
+    Kettlebell Lateral Raise, Kettlebell Two-Hand Curl,
+    Kettlebell Single-Arm Curl, Kettlebell Hammer Curl,
+    Kettlebell Concentration Curl, Kettlebell Zottman Curl
+    (card 46 installed as ONE whole picture with all four step
+    panels and their labels together, never split into separate
+    step pictures — same precedent as the dumbbell Zottman and
+    the Man Maker), Kettlebell Reverse Curl, Kettlebell Crush
+    Curl, Kettlebell Triceps Kickback, and Kettlebell Overhead
+    Triceps Extension. None of the ten has a POSE_VID entry, so
+    they are stills only. */
+ "kettlebell lateral raise":"assets/poses/kettlebell-lateral-raise.jpg",
+ "kettlebell two hand curl":"assets/poses/kettlebell-two-hand-curl.jpg",
+ "kettlebell single arm curl":"assets/poses/kettlebell-single-arm-curl.jpg",
+ "kettlebell hammer curl":"assets/poses/kettlebell-hammer-curl.jpg",
+ "kettlebell concentration curl":"assets/poses/kettlebell-concentration-curl.jpg",
+ "kettlebell zottman curl":"assets/poses/kettlebell-zottman-curl.jpg",
+ "kettlebell reverse curl":"assets/poses/kettlebell-reverse-curl.jpg",
+ "kettlebell crush curl":"assets/poses/kettlebell-crush-curl.jpg",
+ "kettlebell triceps kickback":"assets/poses/kettlebell-triceps-kickback.jpg",
+ "kettlebell overhead triceps extension":"assets/poses/kettlebell-overhead-triceps-extension.jpg",
+ /* Cam batch 16 (installed 2026-12-06): ten pictures sliced from
+    Jeremy's sixth sheet off the v2 master need-list (cards
+    51-60, the kettlebell presses/rows/swings run), installed
+    whole and uncropped, exactly as sliced. Each carries its own
+    baked-in black direction arrows, so none of these gets a
+    POSE_ARROWS overlay. Four cards replaced her picture in place
+    at the same file the existing entry already pointed to, so
+    those entries above stand exactly as they were: Kettlebell
+    Floor Press, Kettlebell Bent-Over Row, Kettlebell Single-Arm
+    Row, and Kettlebell Deadlift (her replaced originals are
+    preserved in the batch staging folder; the Deadlift swap
+    needed one care point — the Expansion entries for Kettlebell
+    Sumo Deadlift and Kettlebell Suitcase Deadlift borrowed
+    kettlebell-deadlift.jpg, so they were repointed to a
+    preserved copy of her still, kettlebell-deadlift-shared.jpg,
+    and keep her picture exactly as before). Two cards are
+    FIRST-TIME installs — Kettlebell Single-Arm Overhead
+    Extension and Kettlebell Close-Grip Floor Press had no
+    POSE_IMG entry or picture file before. The four entries
+    below are the ones whose wiring actually changes: Kettlebell
+    Dead-Stop Swing (card 57 installed as ONE whole picture with
+    all its panels together, never split), Kettlebell Two-Hand
+    Swing, and Kettlebell Single-Arm Swing each get their OWN
+    Cam picture instead of borrowing her kettlebell-swing.jpg
+    (the plain Kettlebell Swing and Single Arm Swing entries
+    keep that still, untouched, and the shared
+    kettlebell-swing.mp4 video entries are likewise left as is —
+    stills change, shared videos stay), and Kettlebell Goblet
+    Squat gets its own Cam picture instead of borrowing her
+    goblet-squat.jpg (Goblet Squat, Goblet Squat to Chair,
+    Dumbbell Goblet Squat and Kettlebell Front Squat keep that
+    still, untouched; the shared goblet-squat.mp4 video entry is
+    likewise left as is). */
+ "kettlebell single arm overhead extension":"assets/poses/kettlebell-single-arm-overhead-extension.jpg",
+ "kettlebell close grip floor press":"assets/poses/kettlebell-close-grip-floor-press.jpg",
+ "kettlebell dead stop swing":"assets/poses/kettlebell-dead-stop-swing.jpg",
+ "kettlebell two hand swing":"assets/poses/kettlebell-two-hand-swing.jpg",
+ "kettlebell single arm swing":"assets/poses/kettlebell-single-arm-swing.jpg",
+ "kettlebell goblet squat":"assets/poses/kettlebell-goblet-squat.jpg",
+ /* Cam batch 17 (installed 2026-12-06): ten pictures sliced from
+    Jeremy's seventh sheet off the v2 master need-list (cards
+    61-70, the kettlebell power/carries run), installed whole and
+    uncropped, exactly as sliced. Each carries its own baked-in
+    black direction arrows, so none of these gets a POSE_ARROWS
+    overlay. Five cards replaced her picture in place at the same
+    file the existing entry already pointed to, so those entries
+    above stand exactly as they were: Kettlebell Clean, Kettlebell
+    Snatch, Kettlebell High Pull, Kettlebell Woodchop, and
+    Kettlebell Around-the-World (her replaced originals are
+    preserved in the batch staging folder; the shared
+    kettlebell-woodchop.mp4 video entry is left as is — stills
+    change, shared videos stay). Three cards are FIRST-TIME
+    installs — Kettlebell Suitcase Carry, Kettlebell Farmer's
+    Carry, and Kettlebell Rack Carry had no POSE_IMG entry or
+    picture file before (the march-in-place and dumbbell carry
+    entries are separate moves and are untouched; Kettlebell
+    Suitcase Deadlift is a different move and keeps its
+    preserved deadlift still). The two entries below are the
+    ones whose wiring actually changes: Half Turkish Get-Up gets
+    its OWN Cam picture (card 66, installed as ONE whole picture
+    with all four panels together, never split) instead of
+    borrowing turkish-get-up.jpg — the full Turkish Get-Up keeps
+    that still and its video, untouched — and Kettlebell
+    Figure-8, where Jeremy ruled the Cam card replaces his own
+    picture in this slot (his never-redraw ruling lifted by his
+    word for this swap): the entry below and the Motions gallery
+    list now point at Cam's card, and the retired
+    kettlebell-figure-8-single.jpg was deleted at his word once
+    the rewire verified. */
+ "kettlebell figure 8":"assets/poses/kettlebell-figure-8.jpg",
+ "half turkish get up":"assets/poses/half-turkish-get-up.jpg",
+ "kettlebell suitcase carry":"assets/poses/kettlebell-suitcase-carry.jpg",
+ "kettlebell farmer s carry":"assets/poses/kettlebell-farmers-carry.jpg",
+ "kettlebell rack carry":"assets/poses/kettlebell-rack-carry.jpg",
+ /* Cam batch 18 (installed 2026-12-06): ten pictures sliced from
+    Jeremy's eighth sheet off the v2 master need-list (cards
+    71-79 and 81 — #80 was the duplicate plain Suitcase Carry
+    Jeremy had deleted, so it is correctly absent), installed
+    whole and uncropped, exactly as sliced. Each carries its own
+    baked-in black direction arrows, so none of these gets a
+    POSE_ARROWS overlay. Two cards replaced her picture in place
+    at the same file the existing entry already pointed to, so
+    those entries above stand exactly as they were: Kettlebell
+    Renegade Row (card 71 — renegade-row.jpg's last remaining
+    borrower, the dumbbell entry having been de-aliased off it
+    in batch 11; her original is preserved in the batch staging
+    folder, and the Motions gallery list entry pointing at the
+    same file picks Cam up with it) and Kettlebell Clean & Press
+    (card 76, at kettlebell-clean-press.jpg; her original
+    preserved the same way). Three cards are DE-ALIASED off
+    shared stills of hers: Goblet Squat (card 73) and Goblet
+    Squat to Chair (card 79) get their OWN Cam pictures instead
+    of borrowing goblet-squat.jpg — Kettlebell Front Squat keeps
+    that still, untouched, and the shared goblet-squat.mp4 video
+    entries are likewise left as is (stills change, shared
+    videos stay); the Motions gallery's Goblet Squat video cell
+    below is repointed to the new Cam still, its clip unchanged —
+    and Kettlebell Swing (card 74) gets its OWN Cam picture
+    instead of borrowing kettlebell-swing.jpg, because the
+    Single Arm Swing entry still points at that still and keeps
+    it, untouched; the Motions gallery's Kettlebell Swing video
+    cell is repointed to the new Cam still, and the shared
+    kettlebell-swing.mp4 video entries are left exactly as they
+    were. Five cards are FIRST-TIME installs — Kettlebell
+    Single-Arm Eccentric Curl, Kettlebell Row, Kettlebell Curl,
+    Kettlebell Overhead Extension, and Front-Rack Reverse Lunge
+    had no POSE_IMG entry or picture file before. Note the
+    Expansion entry spelled "Kettlebell Clean and Press" (with
+    "and") is a separate key that still has no picture — card 76
+    belongs to the "Kettlebell clean & press" entry it names. */
+ "kettlebell single arm eccentric curl":"assets/poses/kettlebell-single-arm-eccentric-curl.jpg",
+ "goblet squat":"assets/poses/goblet-squat-cam.jpg",
+ "kettlebell swing":"assets/poses/kettlebell-swing-cam.jpg",
+ "kettlebell row":"assets/poses/kettlebell-row.jpg",
+ "kettlebell curl":"assets/poses/kettlebell-curl.jpg",
+ "kettlebell overhead extension":"assets/poses/kettlebell-overhead-extension.jpg",
+ "goblet squat to chair":"assets/poses/goblet-squat-to-chair.jpg",
+ "front rack reverse lunge":"assets/poses/front-rack-reverse-lunge.jpg",
+ /* Cam batch 19 (installed 2026-12-06): nine pictures sliced from
+    Jeremy's ninth sheet off the v2 master need-list (cards 82-90),
+    installed whole and uncropped, exactly as sliced. Each carries
+    its own baked-in black direction arrows, so none of these gets
+    a POSE_ARROWS overlay. Three cards replaced her picture in
+    place at the same file the existing entry already pointed to,
+    so those entries above stand exactly as they were: Single-Arm
+    Swing (card 82, at kettlebell-swing.jpg — that still's last
+    remaining borrower, every other swing having been de-aliased
+    off it in batches 16 and 18; the Motions gallery's Kettlebell
+    Swing video cell points at kettlebell-swing-cam.jpg and the
+    shared kettlebell-swing.mp4 video entries are left exactly as
+    they were), Turkish Get-Up (card 83, at turkish-get-up.jpg —
+    its sole remaining user since the Half Turkish Get-Up was
+    de-aliased in batch 17; the Motions gallery's Turkish Get-Up
+    video cell points at this same file and picks Cam up with it,
+    its clip unchanged), and Kettlebell Thruster (card 84, at
+    kettlebell-thruster.jpg, sole user). Her three originals are
+    preserved in the batch staging folder. Three cards are
+    DE-ALIASED off shared stills of hers: Kettlebell Sumo
+    Deadlift (card 87) and Kettlebell Suitcase Deadlift (card 88)
+    get their OWN Cam pictures instead of borrowing
+    kettlebell-deadlift-shared.jpg, and Kettlebell Front Squat
+    (card 89) gets its OWN instead of borrowing goblet-squat.jpg —
+    all three are wired by the Expansion media assignments further
+    below, which now point at the new files. With those two
+    deadlifts gone, kettlebell-deadlift-shared.jpg has no
+    POSE_IMG user left, and with the Front Squat gone,
+    goblet-squat.jpg has none either; both files stay on disk,
+    untouched (the goblet-squat.mp4 video entries are likewise
+    left as is — stills change, shared videos stay). Three cards
+    are FIRST-TIME installs — Farmer Carry (card 85), Loaded Calf
+    Raise (card 86), and Kettlebell Rack Reverse Lunge (card 90)
+    had no POSE_IMG entry or picture file before. NOTE: card 85
+    names the main-library "Farmer carry" entry (Kettlebell
+    family, "Bell at one side, walk tall, grip hard"), which is a
+    SEPARATE entry from "Kettlebell Farmer's Carry" (batch 17,
+    "Kettlebell in one hand at your side. Walk tall with
+    shoulders back and a firm grip") — the same move written
+    twice, flagged for Jeremy as a possible duplicate like the
+    Suitcase Carry. Card 91 (Kettlebell Clean and Press) was NOT
+    installed as its own entry: Jeremy ruled the spelled-out
+    "Kettlebell Clean and Press" Expansion entry a duplicate of
+    "Kettlebell clean & press" (the Suitcase Carry treatment), so
+    that entry is deleted from the library below, its two
+    built-in routine steps are renamed to the survivor, and its
+    muscle-coverage map key is renamed to the survivor's key.
+    The two Cam photos were compared and card 76's picture
+    (batch 18, kettlebell-clean-press.jpg) stays on the survivor:
+    its hang-to-rack-to-press panels match the one-bell move the
+    how-tos describe, while card 91's opener shows a two-handed
+    floor grip and its press bell crowds the top of the frame.
+    Card 91's slice stays in the batch staging folder, unused. */
+ /* Farmer Carry dedup (2026-12-06, Jeremy's ruling, folded
+    into batch 20): the main-library "Farmer carry" entry was
+    the same move as "Kettlebell Farmer's Carry" written
+    twice — same Kettlebell family and equipment, same
+    walk-tall-and-switch-hands how-to, identical RepDB
+    enrichment — so, the Suitcase Carry treatment, the plain
+    entry is deleted from the library above, its five
+    built-in routine steps are renamed to the survivor, and
+    its POSE_IMG line (batch 19, card 85) is removed here.
+    The survivor keeps its own Cam picture
+    (kettlebell-farmers-carry.jpg, batch 17, card 68).
+    Neither entry had a muscle-coverage map key, so nothing
+    needed renaming there. Card 85's slice stays in its
+    batch folder and the installed farmer-carry.jpg stays
+    on disk, unused. "March-in-Place Farmer's Carry" is a
+    genuinely different dumbbell move and is untouched. */
+ "loaded calf raise":"assets/poses/loaded-calf-raise.jpg",
+ "kettlebell rack reverse lunge":"assets/poses/kettlebell-rack-reverse-lunge.jpg",
+ /* Cam batch 20 (installed 2026-12-06): ten pictures sliced from
+    Jeremy's tenth sheet off the v2 master need-list (cards 92-101),
+    installed whole and uncropped, exactly as sliced. Each carries
+    its own baked-in black direction arrows, so none of these gets
+    a POSE_ARROWS overlay. Eight cards are FIRST-TIME installs —
+    Kettlebell Bottoms-Up Press (card 92), Kettlebell Windmill
+    (93), Kettlebell Russian Twist (94), Kettlebell Pullover (95),
+    Kettlebell Dead Clean (96), Kettlebell Overhead Carry (97),
+    Kettlebell Lunge Pass-Through (98) and Kettlebell Anchored
+    Sit-Up (99) had no POSE_IMG entry or picture file before.
+    Card 94 belongs to the KETTLEBELL Russian Twist entry only:
+    the Dumbbell Russian Twist keeps its own Cam picture (batch 9)
+    and the bodyweight Russian Twist keeps its existing picture.
+    Two cards replaced her picture IN PLACE at the same file the
+    existing entry already pointed to, so those entries above stand
+    exactly as they were: Crunch (card 100, at crunch.jpg) and
+    Sit-Up (card 101, at sit-up.jpg) — each file's sole POSE_IMG
+    user, neither shared with the Yoga Pose Guide, and the Motions
+    gallery's hand-list entries point at the same files and pick
+    Cam up with them. Her two originals are preserved in the batch
+    staging folder. */
+ "kettlebell bottoms up press":"assets/poses/kettlebell-bottoms-up-press.jpg",
+ "kettlebell windmill":"assets/poses/kettlebell-windmill.jpg",
+ "kettlebell russian twist":"assets/poses/kettlebell-russian-twist.jpg",
+ "kettlebell pullover":"assets/poses/kettlebell-pullover.jpg",
+ "kettlebell dead clean":"assets/poses/kettlebell-dead-clean.jpg",
+ "kettlebell overhead carry":"assets/poses/kettlebell-overhead-carry.jpg",
+ "kettlebell lunge pass through":"assets/poses/kettlebell-lunge-pass-through.jpg",
+ "kettlebell anchored sit up":"assets/poses/kettlebell-anchored-sit-up.jpg",
+ /* Cam batch 21 (installed 2026-12-06): ten pictures sliced from
+    Jeremy's eleventh sheet off the v2 master need-list (cards
+    102-111, bodyweight core), installed whole and uncropped,
+    exactly as sliced. Each carries its own baked-in black
+    direction arrows, so none of these gets a POSE_ARROWS overlay.
+    Five cards replaced her picture IN PLACE at the same file the
+    existing entry already pointed to, so those entries above stand
+    exactly as they were: Reverse Crunch (card 102, at
+    reverse-crunch.jpg), Toe Touch Crunch (card 103, at
+    toe-touch-crunch.jpg), Lying Leg Raise (card 109, at
+    lying-leg-raise.jpg — her Batch-3 redraw), Bent-Knee Leg Raise
+    (card 110, at bent-knee-leg-raise.jpg) and V-Up (card 111, at
+    v-up.jpg); each of those files' sole POSE_IMG user is its own
+    move, and the Motions gallery's hand-list entries point at the
+    same files and pick Cam up with them. Her five originals are
+    preserved in the batch staging folder. The other five are
+    de-aliases, wired below, because their files are shared:
+    Dead Bug (card 104) gets its OWN Cam picture instead of
+    borrowing dead-bug.jpg (Kettlebell Dead Bug, Dead Bug Heel Tap
+    and the Yoga Pose Guide's Dead Bug entry keep that still,
+    untouched; the shared dead-bug.mp4 video entry is left as is —
+    stills change, shared videos stay — and the Motions gallery's
+    Dead Bug video cell is repointed at the new still, so the move
+    returns to the Motions shelf). Bird Dog (card 105) gets its own
+    Cam picture the same way: bird-dog.jpg belongs to the Yoga Pose
+    Guide and is NOT overwritten, so the guide keeps her still
+    byte-for-byte. Forearm Plank (card 106) and High Plank (card
+    107) each get their own Cam picture instead of borrowing
+    plank-pose.jpg — that file is the Yoga Pose Guide's Plank Pose
+    picture and also still serves Plank and Plank Shoulder Tap,
+    neither of which is on this sheet; all of them keep her still,
+    untouched. Hollow Hold (card 108) gets its own Cam picture
+    instead of borrowing hollow-hold.jpg (Hollow Rock keeps that
+    still, untouched), the Motions gallery's Hollow Hold hand-list
+    entry is repointed at the new still, and "hollow body hold" is
+    pinned to her hollow-hold.jpg below so the yoga flow alias of
+    that name keeps resolving exactly as it did before this batch. */
+ "dead bug":"assets/poses/dead-bug-cam.jpg",
+ "bird dog":"assets/poses/bird-dog-cam.jpg",
+ "forearm plank":"assets/poses/forearm-plank.jpg",
+ "high plank":"assets/poses/high-plank.jpg",
+ "hollow hold":"assets/poses/hollow-hold-cam.jpg",
+ "hollow body hold":"assets/poses/hollow-hold.jpg",
+ /* Cam batch 22 (installed 2026-12-06): ten pictures sliced from
+    Jeremy's twelfth sheet off the v2 master need-list (cards
+    112-121, bodyweight core and planks), installed whole and
+    uncropped, exactly as sliced. Each carries its own baked-in
+    black direction arrows, so none of these gets a POSE_ARROWS
+    overlay. Eight cards replaced her picture IN PLACE at the
+    same file the existing entry already pointed to, so those
+    entries above stand exactly as they were: Lying Knee Tuck
+    (card 112, at lying-knee-tuck.jpg), Flutter Kicks (113, at
+    flutter-kicks.jpg), Plank Leg Lift (115, at
+    plank-leg-lift.jpg), Bicycle Crunch (116, at
+    bicycle-crunch.jpg), Russian Twist (117, at
+    russian-twist.jpg — the BODYWEIGHT entry only; the Dumbbell
+    Russian Twist keeps its batch 9 Cam picture and the
+    Kettlebell Russian Twist its batch 20 one), Heel Taps (118,
+    at heel-taps.jpg), Plank Hip Dip (120, at plank-hip-dip.jpg)
+    and Mountain Climbers (121, at mountain-climbers.jpg); each
+    of those files' sole POSE_IMG user is its own move, none is
+    shared with the Yoga Pose Guide, and the Motions gallery's
+    hand-list entries point at the same files and pick Cam up
+    with them. Her eight originals are preserved in the batch
+    staging folder. The other two are de-aliases, wired below,
+    because their files are shared with yoga: Plank Shoulder Tap
+    (card 114) gets its OWN Cam picture instead of borrowing
+    plank-pose.jpg — that file is the Yoga Pose Guide's Plank
+    Pose picture and also still serves Plank, Plank Pose, Plank
+    Shoulder Taps, Plank Body Saw and Plank to Forearm Plank
+    Ladder, all of which keep her still, untouched. Side Plank
+    (card 119) gets its own Cam picture the same way:
+    side-plank.jpg is the Yoga Pose Guide's Side Plank picture
+    and is NOT overwritten (the guide keeps her still
+    byte-for-byte), and Side Plank Variation and Side Plank Hip
+    Dip keep borrowing it, untouched. The two yoga flow variants
+    that inherit from "side plank" through YOGA_MEDIA_ALIASES
+    (Side Plank Star, Side Plank Top Leg Lift) are pinned to her
+    side-plank.jpg below so they keep resolving exactly as they
+    did before this batch — the same pin batch 21 put on
+    "hollow body hold". Because plank-pose.jpg and
+    side-plank.jpg are yoga-filtered out of the Motions gallery,
+    Plank Shoulder Tap and Side Plank had no Motions cells
+    before; with their own Cam files they now appear on the
+    shelf. */
+ "plank shoulder tap":"assets/poses/plank-shoulder-tap.jpg",
+ "side plank":"assets/poses/side-plank-cam.jpg",
+ "side plank star":"assets/poses/side-plank.jpg",
+ "side plank top leg lift":"assets/poses/side-plank.jpg",
 };
 function poseFor(name){ var f=POSE_IMG[poseKey(name)]; return f || null; }
-/* Looping movement demos for the moves a single framed picture can't
-   teach — flows, wraps, ballistic snaps and alternating patterns.
-   Every video move keeps its still picture as the poster and the
-   reduced-motion fallback; moves that never had a video stay stills,
-   and where the direction of travel matters the still carries ONE
-   small black arrow instead (POSE_ARROWS below). Keys mirror POSE_IMG
-   (same poseKey names, incl. variants). */
+/* Workout and exercise moves are picture-only now (Jeremy's ruling,
+   2026-12-06): the still picture is the only visual a workout move
+   carries — no demo clip plays under any of them, whether or not a
+   Cam card has replaced the still yet. The only clips still wired
+   here are Shanti's yoga clips below; yoga is untouched, and its
+   variants inherit these clips through YOGA_MEDIA_ALIASES as before.
+   The retired workout video files remain on disk under
+   assets/motion/, unused. Keys mirror POSE_IMG (same poseKey names,
+   incl. variants). */
 var POSE_VID={
- "dead bug":"assets/motion/dead-bug.mp4","dead bug heel tap":"assets/motion/dead-bug.mp4","kettlebell dead bug":"assets/motion/dead-bug.mp4","weighted dead bug":"assets/motion/dead-bug.mp4",
  "cat cow":"assets/motion/cat-cow.mp4","cat cow flow":"assets/motion/cat-cow.mp4","gentle flow cat cow to child s pose":"assets/motion/cat-cow.mp4",
- "kettlebell swing":"assets/motion/kettlebell-swing.mp4","kettlebell two hand swing":"assets/motion/kettlebell-swing.mp4","kettlebell dead stop swing":"assets/motion/kettlebell-swing.mp4","single arm swing":"assets/motion/kettlebell-swing.mp4","kettlebell single arm swing":"assets/motion/kettlebell-swing.mp4","dumbbell swing":"assets/motion/kettlebell-swing.mp4",
- "bird dog":"assets/motion/bird-dog.mp4",
  "sun salutation":"assets/motion/sun-salutation.mp4","sun salutation flow":"assets/motion/sun-salutation.mp4",
- "goblet squat":"assets/motion/goblet-squat.mp4","kettlebell goblet squat":"assets/motion/goblet-squat.mp4","dumbbell goblet squat":"assets/motion/goblet-squat.mp4","goblet squat to chair":"assets/motion/goblet-squat.mp4",
- "bulgarian split squat":"assets/motion/bulgarian-split-squat.mp4","dumbbell bulgarian split squat":"assets/motion/bulgarian-split-squat.mp4",
- "kettlebell deadlift":"assets/motion/kettlebell-deadlift.mp4",
- "kettlebell halo":"assets/motion/kettlebell-halo.mp4",
- "turkish get up":"assets/motion/turkish-get-up.mp4","half turkish get up":"assets/motion/turkish-get-up.mp4",
  "chaturanga":"assets/motion/chaturanga.mp4","chaturanga flow":"assets/motion/chaturanga.mp4",
- "eagle arms":"assets/motion/eagle-arms.mp4",
- "kettlebell good morning":"assets/motion/kettlebell-good-morning.mp4",
- "kettlebell romanian deadlift":"assets/motion/kettlebell-romanian-deadlift.mp4",
- "plank drag":"assets/motion/plank-drag.mp4",
- "kettlebell woodchop":"assets/motion/kettlebell-woodchop.mp4"
+ "eagle arms":"assets/motion/eagle-arms.mp4"
 };
 var REDUCED_MOTION = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 function vidFor(name){ if(REDUCED_MOTION) return null; var f=POSE_VID[poseKey(name)]; return f || null; }
+/* Yoga-only step clips (Jeremy's ruling, 2026-12-06): a few of
+   Shanti's clips belong to yoga and yoga only, but their pose name
+   is shared with a workout exercise — Bird Dog is the case in
+   point: as an exercise it is Cam's still picture only, with no
+   clip anywhere on the workout side, while the same-named step
+   inside a yoga practice plays her clip. Those clips live in this
+   separate map, deliberately NOT in POSE_VID, so vidFor() and every
+   workout-side lookup (Library, Create, Motions, exercise detail,
+   workout / warm-up / cool-down run steps) can never resolve them.
+   The only reader is yogaVidFor() below, and the only caller is
+   buildSteps(), which consults it solely for steps belonging to a
+   yoga routine (a Yoga-category practice, Shanti's live flow, or
+   one of her saved flows). Keys are poseKey names, like POSE_VID. */
+var YOGA_STEP_VID={
+ "bird dog":"assets/motion/bird-dog.mp4"
+};
+function yogaVidFor(name){
+  if(REDUCED_MOTION) return null;
+  var v=vidFor(name); if(v) return v;
+  var f=YOGA_STEP_VID[poseKey(name)]; return f || null;
+}
 /* Yoga variant names → the pictured pose they are a variant of. The
    newer practices name some poses as the supported, deeper, prepping,
    or in-flow version of a pose that already has a picture (and, for
@@ -9238,10 +9928,10 @@ var POSE_ARROWS={
     forward and down, head arcing toward the floor. */
  "nordic curl":[{d:"M64 44 Q93 53 88 84"}],
  "nordic curl eccentric":[{d:"M64 44 Q93 53 88 84"}],
- /* Kettlebell Figure-8: no overlay — Jeremy's own two-panel
-    picture (installed 2026-12-05 in the figure-8 slot) carries its
-    own bold figure-eight arrow path around her legs, so the drawn
-    loop the old single-panel picture needed would double it. */
+ /* Kettlebell Figure-8: no overlay — Cam's card (batch 17,
+    installed 2026-12-06 at Jeremy's ruling, replacing his own
+    two-panel picture in this slot) carries its own bold
+    figure-eight arrow loop, so a drawn overlay would double it. */
 };
 [["goblet squat",["kettlebell goblet squat","dumbbell goblet squat","goblet squat to chair"]],
  ["bulgarian split squat",["dumbbell bulgarian split squat"]],
@@ -9444,20 +10134,24 @@ document.addEventListener("keydown", function(e){
    A cell earns its spot with a picture (or video) that actually loads:
    a move with no working picture gets no cell — it stays in the
    exercise library on its description until a picture lands. ============ */
-var GALLERY_VIDS=[
- ["Kettlebell Swing","assets/poses/kettlebell-swing.jpg","assets/motion/kettlebell-swing.mp4"],
- ["Kettlebell Deadlift","assets/poses/kettlebell-deadlift.jpg","assets/motion/kettlebell-deadlift.mp4"],
- ["Kettlebell Good Morning","assets/poses/good-morning.jpg","assets/motion/kettlebell-good-morning.mp4"],
- ["Kettlebell Romanian Deadlift","assets/poses/kettlebell-romanian-deadlift.jpg","assets/motion/kettlebell-romanian-deadlift.mp4"],
- ["Kettlebell Halo","assets/poses/kettlebell-halo.jpg","assets/motion/kettlebell-halo.mp4"],
- ["Goblet Squat","assets/poses/goblet-squat.jpg","assets/motion/goblet-squat.mp4"],
- ["Bulgarian Split Squat","assets/poses/bulgarian-split-squat.jpg","assets/motion/bulgarian-split-squat.mp4"],
- ["Turkish Get-Up","assets/poses/turkish-get-up.jpg","assets/motion/turkish-get-up.mp4"],
- ["Plank Drag","assets/poses/plank-drag.jpg","assets/motion/plank-drag.mp4"],
- ["Dead Bug","assets/poses/dead-bug.jpg","assets/motion/dead-bug.mp4"],
-["Kettlebell Woodchop","assets/poses/kettlebell-woodchop.jpg","assets/motion/kettlebell-woodchop.mp4"]
-];
+/* Workout demo clips retired 2026-12-06 (Jeremy's ruling): every
+   Motions cell is a picture now — the eleven moves that used to sit
+   here as tap-to-play videos live in GALLERY_EX_PICS below as
+   picture-only cells. The list stays (empty) because renderGallery
+   iterates it. */
+var GALLERY_VIDS=[];
 var GALLERY_EX_PICS=[
+ ["Kettlebell Swing","assets/poses/kettlebell-swing-cam.jpg"],
+ ["Kettlebell Deadlift","assets/poses/kettlebell-deadlift.jpg"],
+ ["Kettlebell Good Morning","assets/poses/good-morning.jpg"],
+ ["Kettlebell Romanian Deadlift","assets/poses/kettlebell-romanian-deadlift.jpg"],
+ ["Kettlebell Halo","assets/poses/kettlebell-halo.jpg"],
+ ["Goblet Squat","assets/poses/goblet-squat-cam.jpg"],
+ ["Bulgarian Split Squat","assets/poses/bulgarian-split-squat.jpg"],
+ ["Turkish Get-Up","assets/poses/turkish-get-up.jpg"],
+ ["Plank Drag","assets/poses/plank-drag.jpg"],
+ ["Dead Bug","assets/poses/dead-bug-cam.jpg"],
+ ["Kettlebell Woodchop","assets/poses/kettlebell-woodchop.jpg"],
  ["Pallof Press","assets/poses/band-pallof-press.jpg"],
  ["Band Pull-Apart","assets/poses/band-pull-apart.jpg"],
  ["Banded Clamshell","assets/poses/banded-clamshell.jpg"],
@@ -9468,7 +10162,7 @@ var GALLERY_EX_PICS=[
  ["Barbell Bent-Over Row","assets/poses/barbell-bent-over-row.jpg"],
  ["Barbell Deadlift","assets/poses/barbell-deadlift.jpg"],
  ["Barbell Front Squat","assets/poses/barbell-front-squat.jpg"],
- ["Hollow Hold","assets/poses/hollow-hold.jpg"],
+ ["Hollow Hold","assets/poses/hollow-hold-cam.jpg"],
  ["Nordic Curl (Eccentric)","assets/poses/nordic-curl.jpg"],
  ["Archer Push-Up","assets/poses/archer-push-up.jpg"],
  ["Pseudo-Planche Push-Up","assets/poses/pseudo-planche-push-up.jpg"],
@@ -9491,7 +10185,7 @@ var GALLERY_EX_PICS=[
  ["Kettlebell Snatch","assets/poses/kettlebell-snatch.jpg"],
  ["Kettlebell High Pull","assets/poses/kettlebell-high-pull.jpg"],
  ["Kettlebell Around-the-World","assets/poses/kettlebell-around-the-world.jpg"],
- ["Kettlebell Figure-8","assets/poses/kettlebell-figure-8-single.jpg"],
+ ["Kettlebell Figure-8","assets/poses/kettlebell-figure-8.jpg"],
  ["Kettlebell Renegade Row","assets/poses/renegade-row.jpg"],
  ["Crab Walk","assets/poses/crab-walk.jpg"],
  ["Single-Leg Romanian Deadlift","assets/poses/single-leg-romanian-deadlift.jpg"],
@@ -9603,7 +10297,7 @@ function galleryRecount(){
   var v=gv ? gv.querySelectorAll(".posecell").length : 0;
   var p=ge ? ge.querySelectorAll(".posecell").length : 0;
   var gc=document.getElementById("galleryCount");
-  if(gc) gc.textContent=v+" videos · "+p+" pictures";
+  if(gc) gc.textContent = v>0 ? (v+" videos · "+p+" pictures") : (p+" pictures");
   var search=document.getElementById("gallerySearch");
   var gs=document.getElementById("galleryShowing");
   if(!gs) return;
@@ -10370,6 +11064,14 @@ function buildSteps(){
   var pureYoga=runRs.length>0 && runRs.every(function(r){ return r.cat==="Yoga" || r.id===FLOW_LIVE_ID || (typeof isSavedFlow==="function" && isSavedFlow(r)); });
   if(sessionWarmupOn && !pureYoga) activeWarmups().forEach(function(w){ steps.push({name:w.name,img:poseFor(w.name),vid:vidFor(w.name),how:w.how,type:w.type,amount:w.amount,label:w.label,setLabel:"Warm-up",routineName:"Warm-up — "+warmupRoutineName(),rIdx:-1,warm:true,mode:sessionMode}); });
   selectedIds.map(findRoutine).filter(Boolean).forEach(function(r,rIdx){
+    /* Yoga routines resolve their step clips through yogaVidFor(),
+       which adds the yoga-only YOGA_STEP_VID clips (e.g. Bird Dog)
+       on top of the shared POSE_VID yoga clips. Every other routine
+       — and the warm-up / cool-down bookends above and below — uses
+       plain vidFor(), so a workout step named Bird Dog stays
+       picture-only even inside a mixed run. */
+    var yogaR=(r.cat==="Yoga" || r.id===FLOW_LIVE_ID || (typeof isSavedFlow==="function" && isSavedFlow(r)));
+    var stepVidFor=yogaR ? yogaVidFor : vidFor;
     var rMode=routineMode(r);   // mode-locked workouts ignore sessionMode: straight-through video workouts never circuit, HIITs never run straight
     var co=isCircuitOnly(r), filmed=usesFilmedRest(r);
     /* The run reads the EFFECTIVE items: a session-only stepper
@@ -10387,7 +11089,7 @@ function buildSteps(){
       for(var round=1; round<=maxSets; round++){
         rItems.forEach(function(it){
           if(it[2]>=round){
-            steps.push({name:it[0],img:poseFor(it[0]),vid:vidFor(it[0]),how:it[1],type:it[3],amount:it[4],label:it[5],restAfter:(typeof it[6]==="number"?it[6]:null),setLabel:"Round "+round+" of "+maxSets,roundLabel:"Round "+round+" of "+maxSets,setNum:round,setTotal:it[2],routineName:r.name,rIdx:rIdx,warm:false,mode:"circuit",circuitOnly:co,filmedRest:filmed,emom:(r.format==="emom")});
+            steps.push({name:it[0],img:poseFor(it[0]),vid:stepVidFor(it[0]),how:it[1],type:it[3],amount:it[4],label:it[5],restAfter:(typeof it[6]==="number"?it[6]:null),setLabel:"Round "+round+" of "+maxSets,roundLabel:"Round "+round+" of "+maxSets,setNum:round,setTotal:it[2],routineName:r.name,rIdx:rIdx,warm:false,mode:"circuit",circuitOnly:co,filmedRest:filmed,emom:(r.format==="emom")});
           }
         });
       }
@@ -10399,7 +11101,7 @@ function buildSteps(){
       var so=isStraightOnly(r);
       var singlePass = !so && r.runMode==="straight";   // Coach's Stack single stack: one set per exercise, labelled by move
       rItems.forEach(function(it,ix){
-        for(var s=1;s<=it[2];s++) steps.push({name:it[0],img:poseFor(it[0]),vid:vidFor(it[0]),how:it[1],type:it[3],amount:it[4],label:it[5],restAfter:(typeof it[6]==="number"?it[6]:null),setLabel: (so || singlePass) ? ("Move "+(ix+1)+" of "+rItems.length) : ("Set "+s+" of "+it[2]),setNum:s,setTotal:it[2],routineName:r.name,rIdx:rIdx,warm:false,mode:"straight",straightOnly:so,circuitOnly:false,filmedRest:filmed,emom:(r.format==="emom")});
+        for(var s=1;s<=it[2];s++) steps.push({name:it[0],img:poseFor(it[0]),vid:stepVidFor(it[0]),how:it[1],type:it[3],amount:it[4],label:it[5],restAfter:(typeof it[6]==="number"?it[6]:null),setLabel: (so || singlePass) ? ("Move "+(ix+1)+" of "+rItems.length) : ("Set "+s+" of "+it[2]),setNum:s,setTotal:it[2],routineName:r.name,rIdx:rIdx,warm:false,mode:"straight",straightOnly:so,circuitOnly:false,filmedRest:filmed,emom:(r.format==="emom")});
       });
     }
   });
@@ -13290,14 +13992,16 @@ function coachBuildMode(key, a){ return coachBuildHash(a)%3; }
    family). Everything else gets neither — a wrong picture teaches
    worse than no picture. These borrow the still picture only — no
    video — since the hinge and goblet patterns read fine from one
-   framed position plus direction arrows. */
+   framed position plus direction arrows. (The three hinge/goblet
+   borrowers below have since been de-aliased onto their own Cam
+   pictures in batch 19; the dumbbell entries stand as installed.) */
 try{
-  POSE_IMG["dumbbell swing"]="assets/poses/kettlebell-swing.jpg";
-  POSE_IMG["kettlebell sumo deadlift"]="assets/poses/kettlebell-deadlift.jpg";
-  POSE_IMG["kettlebell suitcase deadlift"]="assets/poses/kettlebell-deadlift.jpg";
-  POSE_IMG["kettlebell front squat"]="assets/poses/goblet-squat.jpg";
-  POSE_IMG["dumbbell front squat"]="assets/poses/goblet-squat.jpg";
-  POSE_IMG["dumbbell sumo squat"]="assets/poses/goblet-squat.jpg";
+  POSE_IMG["dumbbell swing"]="assets/poses/dumbbell-swing.jpg"; /* Cam batch 10 (2026-12-06): own Cam picture now, no longer borrowing the kettlebell swing still */
+  POSE_IMG["kettlebell sumo deadlift"]="assets/poses/kettlebell-sumo-deadlift.jpg"; /* Cam batch 19 (2026-12-06): own Cam picture now, no longer borrowing her preserved hinge still (kettlebell-deadlift-shared.jpg, batch 16) */
+  POSE_IMG["kettlebell suitcase deadlift"]="assets/poses/kettlebell-suitcase-deadlift.jpg"; /* Cam batch 19 (2026-12-06): own Cam picture now, same de-alias as above */
+  POSE_IMG["kettlebell front squat"]="assets/poses/kettlebell-front-squat.jpg"; /* Cam batch 19 (2026-12-06): own Cam picture now, no longer borrowing the goblet squat still */
+  POSE_IMG["dumbbell front squat"]="assets/poses/dumbbell-front-squat.jpg"; /* Cam batch 13 (2026-12-06): own Cam picture now, no longer borrowing the goblet squat still */
+  POSE_IMG["dumbbell sumo squat"]="assets/poses/dumbbell-sumo-squat.jpg"; /* Cam batch 10 (2026-12-06): own Cam picture now, no longer borrowing the goblet squat still */
 }catch(e){}
 var COACH_FOCUS_TITLES={"chest-arms":"Chest & Arms","back":"Back & Shoulders","legs":"Legs","core":"Core","fullbody":"Full Body","conditioning":"Conditioning","yoga":"Yoga"};
 var COACH_FOCUS_PARTS={
@@ -19127,7 +19831,7 @@ var MC_FULLBODY_MUSCLES={
  "dumbbell clean":{glutes:1, quads:1, hamstrings:1, traps:0.5, forearms:0.5, "lower-back":0.5},
  "dumbbell devil s press":{glutes:1, quads:1, "front-delts":1, hamstrings:0.5, traps:0.5, triceps:0.5, abs:0.5},
  "dumbbell man maker":{chest:1, lats:1, quads:1, "front-delts":1, triceps:0.5, glutes:0.5, traps:0.5, "upper-back":0.5},
- "kettlebell clean and press":{glutes:1, "front-delts":1, hamstrings:0.5, traps:0.5, triceps:0.5, forearms:0.5},
+ "kettlebell clean press":{glutes:1, "front-delts":1, hamstrings:0.5, traps:0.5, triceps:0.5, forearms:0.5}, /* key renamed in the batch-19 dedup: this mapping belonged to the deleted "Kettlebell Clean and Press" entry and now serves the surviving "Kettlebell clean & press" */
  "kettlebell thruster":{quads:1, "front-delts":1, glutes:0.5, traps:0.5, triceps:0.5},
  "kettlebell dead clean":{glutes:1, hamstrings:1, "front-delts":0.5, "lower-back":0.5, forearms:0.5, traps:0.5},
  "kettlebell overhead carry":{"front-delts":1, "side-delts":1, abs:1, forearms:1, obliques:0.5, traps:0.5},
