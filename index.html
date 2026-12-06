@@ -8928,7 +8928,16 @@ var POSE_IMG={
  "turkish get up":"assets/poses/turkish-get-up.jpg","half turkish get up":"assets/poses/turkish-get-up.jpg",
  "goblet squat":"assets/poses/goblet-squat.jpg","kettlebell goblet squat":"assets/poses/goblet-squat.jpg","dumbbell goblet squat":"assets/poses/goblet-squat.jpg","goblet squat to chair":"assets/poses/goblet-squat.jpg",
  "dead bug":"assets/poses/dead-bug.jpg","dead bug heel tap":"assets/poses/dead-bug.jpg","kettlebell dead bug":"assets/poses/dead-bug.jpg","weighted dead bug":"assets/poses/dead-bug.jpg",
- "pallof press":"assets/poses/pallof-press.jpg",
+ "pallof press":"assets/poses/band-pallof-press.jpg","band pallof press":"assets/poses/band-pallof-press.jpg",
+ "band pull apart":"assets/poses/band-pull-apart.jpg",
+ "banded clamshell":"assets/poses/banded-clamshell.jpg",
+ "banded glute bridge":"assets/poses/banded-glute-bridge.jpg",
+ "bar dip":"assets/poses/bar-dip.jpg",
+ "barbell back squat":"assets/poses/barbell-back-squat.jpg",
+ "barbell bench press":"assets/poses/barbell-bench-press.jpg",
+ "barbell bent over row":"assets/poses/barbell-bent-over-row.jpg",
+ "barbell deadlift":"assets/poses/barbell-deadlift.jpg",
+ "barbell front squat":"assets/poses/barbell-front-squat.jpg",
  "hollow hold":"assets/poses/hollow-hold.jpg","hollow rock":"assets/poses/hollow-hold.jpg",
  "pike push up":"assets/poses/pike-push-up.jpg","elevated pike push up":"assets/poses/pike-push-up.jpg",
  "bulgarian split squat":"assets/poses/bulgarian-split-squat.jpg","dumbbell bulgarian split squat":"assets/poses/bulgarian-split-squat.jpg",
@@ -9090,7 +9099,66 @@ var POSE_IMG={
  "decline dumbbell press":"assets/poses/decline-dumbbell-press.jpg",
  "straight arm pulldown":"assets/poses/straight-arm-pulldown.jpg",
  "wall handstand push up":"assets/poses/wall-handstand-push-up.jpg",
- "world s greatest stretch":"assets/poses/worlds-greatest-stretch.jpg"
+ "world s greatest stretch":"assets/poses/worlds-greatest-stretch.jpg",
+ /* Cam batch 2 (installed 2026-12-06): nine pictures sliced from
+    Jeremy's uploaded Cam sheet, installed whole and uncropped,
+    exactly as sliced. Each carries its own baked-in direction
+    arrows, so none of these gets a POSE_ARROWS overlay. */
+ "alternating knee strike":"assets/poses/alternating-knee-strike.jpg",
+ "alternating reverse lunges":"assets/poses/alternating-reverse-lunges.jpg",
+ "alternating kettlebell curl":"assets/poses/alternating-kettlebell-curl.jpg",
+ "assisted pull up":"assets/poses/assisted-pull-up.jpg",
+ "back extension":"assets/poses/back-extension.jpg",
+ "band biceps curl":"assets/poses/band-biceps-curl.jpg",
+ "band chest press":"assets/poses/band-chest-press.jpg",
+ "band good morning":"assets/poses/band-good-morning.jpg",
+ "band overhead triceps extension":"assets/poses/band-overhead-triceps-extension.jpg",
+ /* Cam batch 4 (installed 2026-12-06): nine pictures sliced from
+    Jeremy's latest Cam sheet, installed whole and uncropped,
+    exactly as sliced. Each carries its own baked-in direction
+    arrows, so none of these gets a POSE_ARROWS overlay. The
+    tenth picture in the batch, Bodyweight Squat, replaces the
+    existing bodyweight-squat.jpg file, so its POSE_IMG entry
+    above stays exactly as is. */
+ "barbell hip thrust":"assets/poses/barbell-hip-thrust.jpg",
+ "barbell overhead press":"assets/poses/barbell-overhead-press.jpg",
+ "barbell romanian deadlift":"assets/poses/barbell-romanian-deadlift.jpg",
+ "bear crawl":"assets/poses/bear-crawl.jpg",
+ "bench dip":"assets/poses/bench-dip.jpg",
+ "bent knee calf raise":"assets/poses/bent-knee-calf-raise.jpg",
+ "boat twists":"assets/poses/boat-twists.jpg",
+ "body saw plank":"assets/poses/body-saw-plank.jpg",
+ "bodyweight good morning":"assets/poses/bodyweight-good-morning.jpg",
+ /* Cam batch 5 (installed 2026-12-06): nine pictures sliced from
+    Jeremy's uploaded Cam sheet, installed whole and uncropped,
+    exactly as sliced. Each carries its own baked-in direction
+    arrows, so none of these gets a POSE_ARROWS overlay. The
+    tenth card on the sheet, Bow Pose Prep, is a Yoga-family
+    move (Shanti's territory), so it was held, NOT installed. */
+ "broad jump":"assets/poses/broad-jump.jpg",
+ "butt kicks":"assets/poses/butt-kicks.jpg",
+ "cable biceps curl":"assets/poses/cable-biceps-curl.jpg",
+ "cable chest press":"assets/poses/cable-chest-press.jpg",
+ "cable crunch":"assets/poses/cable-crunch.jpg",
+ "cable face pull":"assets/poses/cable-face-pull.jpg",
+ "cable fly":"assets/poses/cable-fly.jpg",
+ "cable lateral raise":"assets/poses/cable-lateral-raise.jpg",
+ "cable pull through":"assets/poses/cable-pull-through.jpg",
+ /* Cam batch 6 (installed 2026-12-06): nine pictures sliced from
+    Jeremy's uploaded Cam sheet, installed whole and uncropped,
+    exactly as sliced. Each carries its own baked-in direction
+    arrows, so none of these gets a POSE_ARROWS overlay. The
+    tenth card on the sheet, Chair Heel Lifts, is a Yoga-family
+    move (Shanti's territory), so it was held, NOT installed. */
+ "cable rear delt fly":"assets/poses/cable-rear-delt-fly.jpg",
+ "cable row":"assets/poses/cable-row.jpg",
+ "cable standing hip adduction":"assets/poses/cable-standing-hip-adduction.jpg",
+ "cable triceps pushdown":"assets/poses/cable-triceps-pushdown.jpg",
+ "cable woodchop":"assets/poses/cable-woodchop.jpg",
+ "calf raises":"assets/poses/calf-raises.jpg",
+ "calf raise":"assets/poses/calf-raise.jpg",
+ "chair squat":"assets/poses/chair-squat.jpg",
+ "chest press machine":"assets/poses/chest-press-machine.jpg"
 };
 function poseFor(name){ var f=POSE_IMG[poseKey(name)]; return f || null; }
 /* Looping movement demos for the moves a single framed picture can't
@@ -9390,7 +9458,16 @@ var GALLERY_VIDS=[
 ["Kettlebell Woodchop","assets/poses/kettlebell-woodchop.jpg","assets/motion/kettlebell-woodchop.mp4"]
 ];
 var GALLERY_EX_PICS=[
- ["Pallof Press","assets/poses/pallof-press.jpg"],
+ ["Pallof Press","assets/poses/band-pallof-press.jpg"],
+ ["Band Pull-Apart","assets/poses/band-pull-apart.jpg"],
+ ["Banded Clamshell","assets/poses/banded-clamshell.jpg"],
+ ["Banded Glute Bridge","assets/poses/banded-glute-bridge.jpg"],
+ ["Bar Dip","assets/poses/bar-dip.jpg"],
+ ["Barbell Back Squat","assets/poses/barbell-back-squat.jpg"],
+ ["Barbell Bench Press","assets/poses/barbell-bench-press.jpg"],
+ ["Barbell Bent-Over Row","assets/poses/barbell-bent-over-row.jpg"],
+ ["Barbell Deadlift","assets/poses/barbell-deadlift.jpg"],
+ ["Barbell Front Squat","assets/poses/barbell-front-squat.jpg"],
  ["Hollow Hold","assets/poses/hollow-hold.jpg"],
  ["Nordic Curl (Eccentric)","assets/poses/nordic-curl.jpg"],
  ["Archer Push-Up","assets/poses/archer-push-up.jpg"],
@@ -9497,7 +9574,25 @@ var GALLERY_EX_PICS=[
  ["Decline Dumbbell Press","assets/poses/decline-dumbbell-press.jpg"],
  ["Straight-Arm Pulldown","assets/poses/straight-arm-pulldown.jpg"],
  ["Wall Handstand Push-up","assets/poses/wall-handstand-push-up.jpg"],
- ["World's Greatest Stretch","assets/poses/worlds-greatest-stretch.jpg"]
+ ["World's Greatest Stretch","assets/poses/worlds-greatest-stretch.jpg"],
+ ["Alternating Knee Strike","assets/poses/alternating-knee-strike.jpg"],
+ ["Alternating Reverse Lunges","assets/poses/alternating-reverse-lunges.jpg"],
+ ["Alternating Kettlebell Curl","assets/poses/alternating-kettlebell-curl.jpg"],
+ ["Assisted Pull-Up","assets/poses/assisted-pull-up.jpg"],
+ ["Back Extension","assets/poses/back-extension.jpg"],
+ ["Band Biceps Curl","assets/poses/band-biceps-curl.jpg"],
+ ["Band Chest Press","assets/poses/band-chest-press.jpg"],
+ ["Band Good Morning","assets/poses/band-good-morning.jpg"],
+ ["Band Overhead Triceps Extension","assets/poses/band-overhead-triceps-extension.jpg"],
+ ["Barbell Hip Thrust","assets/poses/barbell-hip-thrust.jpg"],
+ ["Barbell Overhead Press","assets/poses/barbell-overhead-press.jpg"],
+ ["Barbell Romanian Deadlift","assets/poses/barbell-romanian-deadlift.jpg"],
+ ["Bear Crawl","assets/poses/bear-crawl.jpg"],
+ ["Bench Dip","assets/poses/bench-dip.jpg"],
+ ["Bent-Knee Calf Raise","assets/poses/bent-knee-calf-raise.jpg"],
+ ["Boat twists","assets/poses/boat-twists.jpg"],
+ ["Body Saw Plank","assets/poses/body-saw-plank.jpg"],
+ ["Bodyweight Good Morning","assets/poses/bodyweight-good-morning.jpg"]
 ];
 /* Live shelf counts for the Motions gallery, always read from the cells
    actually on the shelf — so when a cell leaves (its picture could not
