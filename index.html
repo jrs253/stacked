@@ -88,6 +88,10 @@
   .chip{border:1px solid var(--line2);background:var(--panel2);color:var(--ink);border-radius:999px;padding:10px 18px;font-weight:600;font-size:15px;display:inline-flex;align-items:center;min-height:48px;transition:background .15s ease,border-color .15s ease,transform .1s ease;}
   .chip.on{background:var(--volt);color:var(--volt-ink);border-color:var(--volt);}
   .chip:active{transform:scale(.97);}
+  #coachGymBtn{width:100%;}
+  #coachGymBtn.on{background:var(--volt);border-color:var(--volt);color:var(--volt-ink);}
+  #coachEquipChips .chip:disabled{opacity:.55;cursor:default;}
+  #coachEquipChips .chip:disabled:active{transform:none;}
   /* slim warm-up / cool-down toggle + picker rows above Start Workout (Stack tab) */
   .wc-controls{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
   .wc-row{display:flex;gap:8px;}
@@ -1146,6 +1150,13 @@
   .coach-stylepick{flex:0 0 auto;display:flex;flex-direction:column;gap:4px;}
   .coach-stylepick .csp-label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sky);}
   .coach-stylepick select{background:var(--panel2);border:1px solid rgba(34,211,238,.5);color:var(--ink);border-radius:999px;padding:9px 12px;font-size:14.5px;font-weight:600;min-height:44px;max-width:132px;}
+  /* Cam | Jade selector: rides with the greeter it changes —
+     flipping it swaps the portrait and the name beside it. The
+     same stored value is mirrored by the chips in Coach
+     Settings (one preference, two doors, like Coach style). */
+  .coach-personpick{display:inline-flex;background:var(--panel2);border:1px solid rgba(34,211,238,.5);border-radius:999px;padding:3px;gap:3px;margin-top:9px;}
+  .coach-personpick button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;font-weight:700;line-height:1;padding:8px 15px;border-radius:999px;cursor:pointer;min-height:36px;}
+  .coach-personpick button.on{background:var(--cyan);color:#032630;}
   @media (max-width:430px){ .coach-char{width:56px;height:72px;} .coach-head .th-title{font-size:27px;} .coach-stylepick select{max-width:104px;font-size:13.5px;padding:8px 9px;} }
 </style>
 <style>
@@ -1223,7 +1234,14 @@
   .excard-meta{display:flex;align-items:center;gap:8px;margin-top:4px;}
   #view-run #exTarget{display:none;}
   .extags{color:var(--cyan);font-weight:700;font-size:14.5px;margin-top:3px;}
-  .excard-how{margin:4px 0 0;font-size:13.5px;line-height:1.4;color:#e9f1fa;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;}
+  /* the step's text lives in a fixed-height box that scrolls inside
+     itself (touch flick), so the full description / how-to is always
+     reachable and nothing clips. The height never changes with the
+     text, so the card — and the ring, reps, weight pill and buttons
+     below it — stays exactly in place for long and short text alike.
+     This one card serves both the workout timer and the yoga
+     (Shanti) timer, which run their steps on this same screen. */
+  .excard-how{margin:4px 0 0;font-size:13.5px;line-height:1.4;color:#e9f1fa;height:76px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding-right:2px;}
   /* ring stage with flanking Previous / Next — skinnier and longer,
      so the ring gets the freed width and nothing crowds the card */
   .runstage.withflanks{display:flex;align-items:stretch;justify-content:center;gap:6px;padding-top:8px;}
@@ -1648,17 +1666,21 @@
     <div class="tabhead coach-head">
       <div class="th-word">Stacked</div>
       <div class="coach-headrow">
-        <img class="coach-char" src="assets/coach-character.webp" alt="Your coach" />
+        <img class="coach-char" id="coachCharImg" src="assets/coach-character.webp" alt="Your coach" />
         <div class="grow">
-          <div class="th-title">Meet <span class="cam-name">Coach Cam</span></div>
+          <div class="th-title">Meet <span class="cam-name" id="coachNameSpan">Coach Cam</span></div>
           <p class="th-sub">Your training guide for workouts, plans, and progress.</p>
+          <div class="coach-personpick" role="group" aria-label="Choose your coach — Cam or Jade">
+            <button type="button" data-coachperson="cam" class="on" aria-pressed="true">Cam</button>
+            <button type="button" data-coachperson="jade" aria-pressed="false">Jade</button>
+          </div>
         </div>
         <label class="coach-stylepick">
           <span class="csp-label">Coach style</span>
           <select id="coachStyleSelect" aria-label="Coach style — changes your coach's personality">
-            <option value="chill">Chill</option>
-            <option value="normal">Normal</option>
-            <option value="fierce">Fierce</option>
+            <option value="chill">Beginner</option>
+            <option value="normal">Push</option>
+            <option value="fierce">Savage</option>
             <option value="goggins">Goggins</option>
           </select>
         </label>
@@ -1704,26 +1726,26 @@
       <div class="coachwins">
         <div class="coachwin-duo">
           <button class="coachwin half" type="button" data-coachrow="plans">
-            <img class="coachwin-img" src="assets/tiles/tile-cam-plans.jpg" alt="Coach Cam holding up his clipboard like a play sheet, pointing at the plan on it" />
-            <span class="coachwin-body"><span><b>Training Plans</b><small>Coach Cam&rsquo;s other picks for today</small></span><span class="chev" aria-hidden="true">›</span></span>
+            <img class="coachwin-img" data-tile="plans" src="assets/tiles/tile-cam-plans.jpg" alt="Coach Cam holding up his clipboard like a play sheet, pointing at the plan on it" data-altjade="Coach Jade holding up her clipboard like a play sheet, pointing at the plan on it" />
+            <span class="coachwin-body"><span><b>Training Plans</b><small><span class="coachNameEcho">Coach Cam</span>&rsquo;s other picks for today</small></span><span class="chev" aria-hidden="true">›</span></span>
           </button>
           <button class="coachwin half" type="button" data-coachrow="ask">
-            <img class="coachwin-img" src="assets/tiles/tile-cam-advice.jpg" alt="Coach Cam leaning in mid-conversation, a speech bubble with a question mark beside him" />
+            <img class="coachwin-img" data-tile="advice" src="assets/tiles/tile-cam-advice.jpg" alt="Coach Cam leaning in mid-conversation, a speech bubble with a question mark beside him" data-altjade="Coach Jade leaning in mid-conversation, a speech bubble with a question mark beside her" />
             <span class="coachwin-body"><span><b>Get Advice</b><small>Form tips, progress help, and workout options</small></span><span class="chev" aria-hidden="true">›</span></span>
           </button>
         </div>
         <div class="coachwin-duo">
           <button class="coachwin half" type="button" data-coachrow="planner">
-            <img class="coachwin-img" src="assets/tiles/tile-cam-planner.jpg" alt="Coach Cam in front of a big wall calendar, circling a date with a marker" />
+            <img class="coachwin-img" data-tile="planner" src="assets/tiles/tile-cam-planner.jpg" alt="Coach Cam in front of a big wall calendar, circling a date with a marker" data-altjade="Coach Jade in front of a big wall calendar, circling a date with a marker" />
             <span class="coachwin-body"><span><b>Planner</b><small>Schedule your workouts and stay on track</small></span><span class="chev" aria-hidden="true">›</span></span>
           </button>
           <button class="coachwin half" type="button" data-coachrow="progress">
-            <img class="coachwin-img" src="assets/tiles/tile-cam-progress.jpg" alt="Coach Cam beside a bar chart trending up, giving a thumbs up" style="object-position:44% center;" />
+            <img class="coachwin-img" data-tile="progress" src="assets/tiles/tile-cam-progress.jpg" alt="Coach Cam beside a bar chart trending up, giving a thumbs up" data-altjade="Coach Jade beside a bar chart trending up, giving a thumbs up" style="object-position:44% center;" />
             <span class="coachwin-body"><span><b>Progress</b><small>Track results and see your improvements</small></span><span class="chev" aria-hidden="true">›</span></span>
           </button>
         </div>
         <button class="coachwin" type="button" data-coachrow="settings">
-          <img class="coachwin-img wide" src="assets/tiles/tile-cam-settings.jpg" alt="Coach Cam at a wide control panel, turning the dials" />
+          <img class="coachwin-img wide" data-tile="settings" src="assets/tiles/tile-cam-settings.jpg" alt="Coach Cam at a wide control panel, turning the dials" data-altjade="Coach Jade at a wide control panel, turning the dials" />
           <span class="coachwin-body"><span><b>Coach Settings</b><small>Goals, experience, training style, and preferences</small></span><span class="chev" aria-hidden="true">›</span></span>
         </button>
       </div>
@@ -1827,7 +1849,7 @@
         <h2>Training Plans</h2>
         <span class="totaltag">For today</span>
       </div>
-      <p class="muted" style="margin:0 0 4px;">Coach Cam&rsquo;s call is the hero on Coach home — these are the other ways today can go.</p>
+      <p class="muted" style="margin:0 0 4px;"><span class="coachNameEcho">Coach Cam</span>&rsquo;s call is the hero on Coach home — these are the other ways today can go.</p>
       <div class="coach-call" id="coachAltBox" style="margin-top:10px;">
         <p class="call-label">Recommended — or pick an alternative</p>
         <p class="muted" style="margin:0;font-size:14.5px;line-height:1.5;">Pick one of these instead — it becomes today&rsquo;s call everywhere, Planner included.</p>
@@ -1880,11 +1902,17 @@
       <div class="exp-labels" aria-hidden="true"><span id="expLbl0">Beginner</span><span id="expLbl1">Intermediate</span><span id="expLbl2">Advanced</span></div>
       <p class="small" id="profileStatus" style="font-weight:600;margin:8px 0 0;"></p>
       </div>
+      <label class="flabel" style="margin-top:16px;">Your coach</label>
+      <div class="chips" id="coachPersonChips" role="group" aria-label="Choose your coach — Cam or Jade">
+        <button class="chip" type="button" data-coachperson="cam">Coach Cam</button>
+        <button class="chip" type="button" data-coachperson="jade">Coach Jade</button>
+      </div>
+      <p class="small" id="coachPersonStatus" style="font-weight:600;margin:8px 0 0;"></p>
       <label class="flabel" style="margin-top:16px;">Coach&rsquo;s Personality</label>
       <div class="chips" id="coachToneChips" role="group" aria-label="Choose your coach's personality">
-        <button class="chip" type="button" data-tone="chill">Chill</button>
-        <button class="chip" type="button" data-tone="normal">Normal</button>
-        <button class="chip" type="button" data-tone="fierce">Fierce</button>
+        <button class="chip" type="button" data-tone="chill">Beginner</button>
+        <button class="chip" type="button" data-tone="normal">Push</button>
+        <button class="chip" type="button" data-tone="fierce">Savage</button>
         <button class="chip" type="button" data-tone="goggins">Goggins</button>
       </div>
       <p class="small" id="coachToneStatus" style="font-weight:600;margin:8px 0 0;"></p>
@@ -1912,6 +1940,8 @@
       <p class="small" id="coachGoalsStatus" style="font-weight:600;margin:10px 0 0;"></p>
       <label class="flabel" style="margin-top:16px;">Your equipment — tap everything you have</label>
       <p class="muted small" style="margin:0 0 8px;">Your coach builds only from what&rsquo;s checked. Bodyweight counts like any other gear — turn it off and you get no bodyweight work.</p>
+      <button class="btn" type="button" id="coachGymBtn" aria-pressed="false" style="margin:0 0 8px;">Gym — all equipment</button>
+      <p class="small" id="coachGymStatus" style="font-weight:600;margin:0 0 8px;display:none;"></p>
       <div class="chips" id="coachEquipChips" role="group" aria-label="Choose your equipment">
         <button class="chip on" type="button" data-equip="bodyweight" aria-pressed="true">Bodyweight</button>
         <button class="chip" type="button" data-equip="dumbbell">Dumbbells</button>
@@ -12148,6 +12178,37 @@ function equipNorm(v){
   v.forEach(function(x){ if(typeof x==="string" && equipKnown(x) && out.indexOf(x)<0) out.push(x); });
   return out;
 }
+/* Gym mode — a SESSION-ONLY "all equipment" switch (Coach
+   Settings, top of Equipment). The flag lives in sessionStorage
+   only: it survives tab switches and in-session refreshes, and
+   dies when the app is closed all the way, so the next cold
+   start is back on the saved equipment. It is never written
+   into the saved memory (stacked.memory.v1 / stacked.coach.v1)
+   and never overwrites the saved equipment list — coachGoals()
+   swaps in the full 19-item list as the EFFECTIVE equipment
+   while it's on, and saveCoachGoals() keeps writing the saved
+   list underneath, so turning gym mode off hands the saved set
+   back byte for byte. */
+var GYM_SESSION_KEY="stacked.gym.v1";
+function gymModeOn(){ try{ return sessionStorage.getItem(GYM_SESSION_KEY)==="1"; }catch(e){ return false; } }
+function gymSet(on){ try{ if(on) sessionStorage.setItem(GYM_SESSION_KEY,"1"); else sessionStorage.removeItem(GYM_SESSION_KEY); }catch(e){} }
+function equipEffective(saved){ return gymModeOn() ? EQUIP_LIST.map(function(e){ return e.id; }) : saved; }
+/* Which coach greets you — Coach Cam or Coach Jade. ONE saved
+   preference (goals.coach, in the same stacked.memory.v1 store
+   as every other coach setting, so it rides along in backups):
+   "cam" or "jade". Unlike gym mode this is NOT session-only —
+   it persists across app restarts until the user flips it.
+   Existing and fresh users have no field yet and default to
+   Cam; a missing or corrupt value falls back to Cam on every
+   read (coachPersonNorm), so the selector can never strand
+   anyone coach-less. The two coaches are the same coach: same
+   brain, same picks, same personality levels — Jade's Coach
+   Says lines are phrased her way (see tonePick's Jade keys),
+   and the greeter portrait + name follow the pick. */
+function coachPersonNorm(v){ return v==="jade" ? "jade" : "cam"; }
+function coachPersonName(p){ return coachPersonNorm(p)==="jade" ? "Coach Jade" : "Coach Cam"; }
+function coachPersonImg(p){ return coachPersonNorm(p)==="jade" ? "assets/coach-jade.webp" : "assets/coach-character.webp"; }
+function coachPerson(){ try{ return coachGoals().coach; }catch(e){ return "cam"; } }
 /* Limitations are stored as ONE string of per-entry notes joined
    with "; " (see limitsEntries/limitsJoin). Each entry is capped at
    140 chars (the input's maxlength); the whole note gets a roomier
@@ -12162,7 +12223,7 @@ function coachGoals(){
      their own), and the equipment starts at Bodyweight only,
      the one thing everyone has. Any saved settings object takes
      the path below and loads exactly as saved. */
-  if(!g || typeof g!=="object") return {types:[], focus:[], limits:"", tone:"normal", days:null, mins:20, extraMins:20, restDays:null, equipment:["bodyweight"]};
+  if(!g || typeof g!=="object") return {types:[], focus:[], limits:"", tone:"normal", coach:"cam", days:null, mins:20, extraMins:20, restDays:null, equipment:equipEffective(["bodyweight"])};
   var rd=coachRestDaysNorm(g.restDays);
   var d=(Number(g.days)>=1 && Number(g.days)<=7) ? Math.round(Number(g.days)) : null;
   if(rd && 7-rd.length>=1) d=7-rd.length; /* picked rest days govern: the count follows them */
@@ -12179,13 +12240,14 @@ function coachGoals(){
           focus:Array.isArray(g.focus) ? g.focus.slice(0,8) : [],
           limits:typeof g.limits==="string" ? g.limits.slice(0,LIMITS_TOTAL_MAX) : "",
           tone:coachToneNorm(g.tone),
+          coach:coachPersonNorm(g.coach),
           days:d,
           mins:coachMinsNorm(g.mins),
           extraMins:coachMinsNorm(g.extraMins),
           restDays:rd,
-          equipment:equipNorm(g.equipment)};
+          equipment:equipEffective(equipNorm(g.equipment))};
 }
-function saveCoachGoals(g){ var m=memLoad(); m.goals={types:goalTypesNorm(g), focus:g.focus.slice(0,8), limits:String(g.limits||"").slice(0,LIMITS_TOTAL_MAX), tone:coachToneNorm(g.tone), days:(Number(g.days)>=1 && Number(g.days)<=7) ? Math.round(Number(g.days)) : null, mins:coachMinsNorm(g.mins), extraMins:coachMinsNorm(g.extraMins), restDays:coachRestDaysNorm(g.restDays), equipment:equipNorm(g.equipment)}; memSave(); }
+function saveCoachGoals(g){ var m=memLoad(); m.goals={types:goalTypesNorm(g), focus:g.focus.slice(0,8), limits:String(g.limits||"").slice(0,LIMITS_TOTAL_MAX), tone:coachToneNorm(g.tone), coach:coachPersonNorm(g.coach), days:(Number(g.days)>=1 && Number(g.days)<=7) ? Math.round(Number(g.days)) : null, mins:coachMinsNorm(g.mins), extraMins:coachMinsNorm(g.extraMins), restDays:coachRestDaysNorm(g.restDays), equipment:(gymModeOn() ? (m.goals && typeof m.goals==="object" ? equipNorm(m.goals.equipment) : ["bodyweight"]) : equipNorm(g.equipment))}; memSave(); }
 /* About you (Additions C + D) — optional profile fields, stored in
    the same on-device memory and backup. Calibration ONLY: the
    Coach reads these solely where it cannot otherwise calibrate —
@@ -12222,7 +12284,7 @@ function saveCoachProfile(p){ var m=memLoad(); m.profile={height:String(p.height
    exactly as before. */
 function coachProfileBand(){ var p=coachProfile(); return (p.exp===null) ? null : p.exp/2; }
 var EXP_LABEL_5=["Beginner","Beginner–Intermediate","Intermediate","Intermediate–Advanced","Advanced"];
-function coachToneLabel(t){ return t==="chill" ? "Chill" : t==="normal" ? "Normal" : t==="goggins" ? "Goggins" : "Fierce"; }
+function coachToneLabel(t){ return t==="chill" ? "Beginner" : t==="normal" ? "Push" : t==="goggins" ? "Goggins" : "Savage"; }
 /* Coach copy is written in the three legacy voice keys
    (mean / medium / normal) at ~every call site. toneText maps
    the four personalities onto them: goggins reads the mean
@@ -12719,7 +12781,7 @@ if(obNextBtn) obNextBtn.addEventListener("click", function(){
   if(onboardStep===1){ if(!onboardDraft.types.length){ obErr("Pick at least one goal first — build muscle, burn fat, build flexibility, build cardio, or tap All for all four."); return; } onboardStep=2; renderOnboarding(); return; }
   if(onboardStep===2){ onboardStep=3; renderOnboarding(); return; }
   if(!onboardDraft.tone){ obErr("Pick how your Coach should talk to you."); return; }
-  var g={types:onboardDraft.types.slice(), focus:onboardDraft.focus.slice(0,8), limits:"", tone:onboardDraft.tone||"normal"};
+  var g={types:onboardDraft.types.slice(), focus:onboardDraft.focus.slice(0,8), limits:"", tone:onboardDraft.tone||"normal", coach:coachPerson()};
   saveCoachGoals(g);
   var pick=null; try{ pick=coachDecide(coachAnalyze(), coachGoals()); }catch(e){}
   var r=pick ? findRoutine(pick.routineId) : findRoutine("db-full");
@@ -15870,30 +15932,72 @@ function coachFinishLine(cur, goals){
   if(cur.partial && cur.planned>0) return coachPartialText(cur.sets, cur.planned, goals);
   return "";
 }
-/* ============ "COACH SAYS" — THE ROTATING DAILY LINE ============
+/* ============ "COACH SAYS" — THE DAILY LINE ============
    The brief's lead line, rebuilt from live state on EVERY render
    (the Coach tab re-renders on open and after every finish), so
    it refreshes at least daily and after every logged workout.
-   Content comes only from the real record: what he last did and
-   whether it was full or partial, props when a partial attempt
-   was beaten, the streak, today's call (rest / recovery / the
-   workout, what it trains, how it helps), and today's readiness
-   check-in when he's done one. Phrasing rotates: each situation
-   carries a few wordings per personality, picked by a seed built
-   from the date + history state — same state, same wording (no
-   flicker between opens); a new day or a new logged workout
-   moves the seed, so it never reads copy-pasted two days running
-   once his state has changed. Short on purpose: a line, not a
-   paragraph — the full history brief still follows it. */
-function coachSaysSeed(a){
-  var last=a.last;
-  var s=memDateKey(coachNowOverride||new Date())+"|"+a.hist.length+"|"+(last ? (last.ts||0) : 0)+"|"+(last ? (last.sets||0) : 0)+"|"+(last && last.partial ? "p" : "f")+"|"+a.streak;
+   HARD FORMAT: at most two short sentences. Sentence one notices
+   what actually happened — the last session honestly credited
+   (full, partial, or a beaten partial, from the real numbers),
+   yoga taken yesterday for recovery, a training day that went
+   by with nothing logged, today's work already done, or today's
+   check-in folded in as a clause when nothing stronger owns the
+   line. Sentence two is today's call in the personality's voice,
+   and it always agrees with the pick on the Plan card below:
+   on a rest day there is no training call anywhere in the
+   message, on a recovery day the call is the recovery pick, and
+   the pick's NAME is the only pick detail used — body parts,
+   minutes and benefit lines live on the card, not here. No
+   streak or readiness sentence is ever bolted on top; those
+   facts fold into the two sentences or are dropped.
+   FOUR VOICES: every situation carries its own wording for
+   chill, normal, fierce and goggins — different openers,
+   vocabulary and energy on the same facts, so the personality
+   picked in Coach Settings is the one that shows up here.
+   Phrasing rotates by a deterministic seed (date + history
+   state + tone + nickname + today's check-in): same state,
+   same wording, no flicker between opens; a new day, a new
+   logged workout, a new check-in, a new tone or a new nickname
+   moves the seed, so the line never reads copy-pasted two days
+   running and no two users are handed the same canned line.
+   All copy stays generic — personalisation comes only from
+   the user's own on-device data. The history brief below this
+   line is a separate thing and unchanged.
+   JADE: every variant table here also carries "<tone>Jade"
+   arrays — Coach Jade's phrasing of the same lines (see
+   tonePick). Same facts, same situations, same levels, same
+   variant counts and sentence shapes, index for index; only
+   the wording is hers. Cam's arrays are untouched, so with
+   Cam selected this function behaves exactly as it always
+   has. The fresh-user fallback in renderAiCoach carries the
+   same Jade keys. Ask the Coach does NOT use this layer. */
+function coachSaysSeed(a, goals){
+  var last=a ? a.last : null;
+  var nick=""; try{ nick=userNickname(); }catch(e){}
+  var rdSig=""; try{ var rdv=memLoad().readiness; if(rdv && rdv.date===memDateKey(coachNowOverride||new Date())) rdSig=String(rdv.sleep||0)+"/"+String(rdv.sore||0)+"/"+String(rdv.energy||0); }catch(e){}
+  var s=memDateKey(coachNowOverride||new Date())+"|"+(a ? a.hist.length : 0)+"|"+(last ? (last.ts||0) : 0)+"|"+(last ? (last.sets||0) : 0)+"|"+(last && last.partial ? "p" : "f")+"|"+(a ? a.streak : 0)+"|"+coachToneNorm(goals && goals.tone)+"|"+nick+"|"+rdSig;
   var h=0; for(var i=0;i<s.length;i++){ h=((h*31)+s.charCodeAt(i))|0; }
   return Math.abs(h);
 }
+/* Picks one wording for the user's personality. Variants may be
+   keyed by the four real tones (chill / normal / fierce /
+   goggins) — those always win for their own personality, so
+   chill never silently falls back to normal wording — or by the
+   legacy voice keys (mean / medium / normal) used elsewhere.
+   JADE'S WORDING LAYER (Coach Says only): when Coach Jade is
+   the selected coach, a "<tone>Jade" array (chillJade,
+   normalJade, fierceJade, gogginsJade) wins over the plain tone
+   array. Jade's arrays carry the SAME facts, the same variant
+   count and the same sentence shape as Cam's, index for index —
+   only the phrasing is hers — so the seed picks the matched
+   variant and the two-sentence / 200-character format holds
+   identically. With Cam selected (or no Jade array written at a
+   call site) the lookup below is byte-for-byte the original. */
 function tonePick(goals, variants, seed){
   var t=coachToneNorm(goals && goals.tone), arr=null;
-  if(t==="goggins") arr=variants.mean||variants.medium||variants.normal;
+  if(goals && coachPersonNorm(goals.coach)==="jade" && variants[t+"Jade"]) arr=variants[t+"Jade"];
+  else if(variants[t]) arr=variants[t];
+  else if(t==="goggins") arr=variants.mean||variants.medium||variants.normal;
   else if(t==="fierce") arr=variants.medium||variants.normal;
   else if(t==="chill") arr=variants.chill||variants.normal||variants.medium;
   else arr=variants.normal||variants.medium;
@@ -15901,87 +16005,360 @@ function tonePick(goals, variants, seed){
   if(typeof arr==="string") return arr;
   return arr[Math.abs(seed)%arr.length];
 }
-var COACH_CALL_BENEFIT={"chest-arms":"It builds your chest, shoulders and arms.","legs":"It builds legs and glutes, and powers your hiking.","back":"It builds your back and posture.","core":"It builds a stronger, steadier midsection.","fullbody":"It builds total-body strength.","conditioning":"It builds your engine and work capacity.","yoga":"It builds mobility and control.","recovery":"It helps the hard days land."};
 function coachSaysLine(a, goals, pick){
   if(!a || !a.hist.length) return "";
-  var seed=coachSaysSeed(a);
-  var last=a.last, lastNames=(last.names||[]).join(" + ");
-  var focusLbl=COACH_FOCUS_LABEL[a.lastPrimary]||"full body";
+  var seed=coachSaysSeed(a, goals);
+  var last=a.last;
+  var lastNamesRaw=(last.names||[]).join(" + ");
+  var lastNames=lastNamesRaw||"your last session";
+  var sets=last.sets||0, planned=last.planned||0;
+  var nick=""; try{ nick=userNickname(); }catch(e){}
   var imp=null; try{ imp=improvementOf(last, prevAttemptFor(a.hist, a.hist.length-1)); }catch(e){}
-  var out="";
-  if(a.daysSince===0){
-    /* Trained today — the message pivots: what he did, what's next. */
-    if(imp) out=coachPropsText(imp, goals);
-    else if(last.partial && last.planned) out=tonePick(goals,{
-      mean:["Today: "+(last.sets||0)+" of "+last.planned+" sets on "+lastNames+". Banked, not finished — the rest is still on the board.","You stopped at "+(last.sets||0)+" of "+last.planned+" today. That part counts. The rest comes back."],
-      medium:["Today you got "+(last.sets||0)+" of "+last.planned+" sets on "+lastNames+" — banked, and the rest is still on the board.","Today: "+(last.sets||0)+" of "+last.planned+" sets. Honest work — the unfinished part stays on the board."],
-      normal:["Today you did "+(last.sets||0)+" of "+last.planned+" sets on "+lastNames+". What you did counts — the rest stays on the board for next time.","Today's work is in: "+(last.sets||0)+" of "+last.planned+" sets. The rest will be there when you're back."]},seed);
-    else out=tonePick(goals,{
-      mean:["Done today: "+lastNames+" — "+(last.sets||0)+" sets banked. Recover like you mean it; tomorrow we go again.",lastNames+" is in the books — "+(last.sets||0)+" sets. Today is handled. Tomorrow isn't."],
-      medium:["Done today: "+lastNames+" — "+(last.sets||0)+" sets in the books. Good work; recovery does the rest.",lastNames+" — done, "+(last.sets||0)+" sets banked. That's today handled."],
-      normal:["Done today: "+lastNames+" — "+(last.sets||0)+" sets in the books. Nice work.",lastNames+" is done — "+(last.sets||0)+" sets banked. Well done today."]},seed);
-    if(pick && pick.isRest) out+=" Today was a planned rest day — you trained anyway, and it counts.";
-    else if(pick && pick.isRecovery) out+=" The recovery call still stands if you want it: "+pick.label+(pick.flavor==="light" ? " — light lifting, well short of failure." : " — pure recovery, easy does it.");
-    else if(pick && pick.label && pick.label!==lastNames) out+=" Next on the board: "+pick.label+".";
-    return out;
-  }
-  /* Not trained yet today. A beaten partial from last time still
-     gets its props before today's call is made. */
-  if(imp) out=coachPropsText(imp, goals)+" ";
-  else if(last.partial && last.planned){
-    var whenTxt=(a.daysSince===1) ? "Yesterday" : (a.daysSince+" days ago");
-    var whenLow=(a.daysSince===1) ? "yesterday" : (a.daysSince+" days ago");
-    out+=tonePick(goals,{
-      mean:[whenTxt+": "+(last.sets||0)+" of "+last.planned+" sets — "+focusLbl+" never got finished. Unfinished work comes back early here.","You left "+focusLbl+" at "+(last.sets||0)+" of "+last.planned+" sets "+whenLow+". Still on the board. It doesn't age off."],
-      medium:[whenTxt+": "+(last.sets||0)+" of "+last.planned+" sets — that "+focusLbl+" work is still on the board, so it's due back sooner.","You left "+focusLbl+" unfinished "+whenLow+" — "+(last.sets||0)+" of "+last.planned+" sets. It comes back sooner for it."],
-      normal:[whenTxt+" you got "+(last.sets||0)+" of "+last.planned+" sets — the "+focusLbl+" work isn't finished, so it'll come back sooner.","That "+focusLbl+" session is still open: "+(last.sets||0)+" of "+last.planned+" sets "+whenLow+". We'll get back to it soon."]},seed)+" ";
-  }
-  /* Rest and recovery messages are built from TODAY's actual call:
-     a rest day names the steps-only job and the next session up;
-     a recovery day names the flavor the Coach picked for today
-     (pure recovery vs light lifting), the actual routine, and the
-     recent work it is recovering from. The seed (date + history)
-     rotates the wording, so neither ever sits as a fixed label. */
-  var recentTxt = lastNames ? (lastNames+" "+(a.daysSince===1 ? "yesterday" : (a.daysSince+" days ago"))) : "";
-  var nextTxt = (pick && pick.altLabel) ? (" Next session up: "+pick.altLabel+".") : "";
-  if(pick && pick.pickedRest) out+=tonePick(goals,{
-    mean:["Today is your picked rest day. Nothing assigned. Steps, food, sleep — that's the whole job.","Rest day — your pick. The work you banked is landing today. Hit your steps."],
-    medium:["Today's your picked rest day — nothing assigned, just steps. Rest is part of the plan.","Rest day today. Steps and recovery — that's the call."],
-    normal:["Today is one of your rest days — nothing assigned. Gentle steps are plenty.","Rest day today: no workout assigned. Steps count."]},seed)+nextTxt;
-  else if(pick && pick.isRest) out+=tonePick(goals,{
-    mean:["Planned rest today. The next session lands BECAUSE of today, not in spite of it.","Rest day on the plan. Steps up, food in, sleep early — grow."],
-    medium:["Planned rest day today — the next session lands better because of it.","Rest today, by plan. Keep the steps up."],
-    normal:["Today is a planned rest day — recovery is part of the program.","Rest day today. Your next session will land better for it."]},seed)+nextTxt;
-  else if(pick && pick.isRecovery){
-    var flavTxt = pick.flavor==="light"
-      ? ("light lifting — "+pick.label+", low volume and well short of failure"+(pick.lightFocus && COACH_FOCUS_LABEL[pick.lightFocus] ? ", built on "+COACH_FOCUS_LABEL[pick.lightFocus] : ""))
-      : pick.flavor==="pure"
-      ? ("pure recovery — "+pick.label+", no lifting, everything easy and unforced")
-      : pick.label;
-    out+=tonePick(goals,{
-      mean:["Today's call: "+flavTxt+"."+(recentTxt ? (" Coming off "+recentTxt+" — recovery is training too. Do all of it, no skipping.") : " Recovery is training too — do all of it, no skipping."),"Recovery day: "+flavTxt+"."+(recentTxt ? (" "+recentTxt.charAt(0).toUpperCase()+recentTxt.slice(1)+" is what this pays back.") : " The hard days land because of this one.")],
-      medium:["Today's call: "+flavTxt+"."+(recentTxt ? (" After "+recentTxt+", this is the day that lets it land.") : " The gentle day that makes the hard days count."),"Recovery call: "+flavTxt+"."+(recentTxt ? (" Coming off "+recentTxt+" — take it properly and tomorrow lands fresher.") : " Done properly, it makes the hard days count.")],
-      normal:["Today's call: "+flavTxt+"."+(recentTxt ? (" Gentle work that helps you recharge after "+recentTxt+".") : " Gentle work that helps you recharge."),"Today: "+flavTxt+"."+(recentTxt ? (" After "+recentTxt+", recovery is part of getting stronger.") : " Recovery is part of getting stronger.")]},seed);
-  }
-  else if(pick && pick.label){
-    var benefit=COACH_CALL_BENEFIT[pick.key]||"";
-    var partsTxt=COACH_FOCUS_LABEL[pick.key]||"full body";
-    out+=tonePick(goals,{
-      mean:["Today's call: "+pick.label+" — "+partsTxt+". "+benefit+" Show up and collect.","The board says "+pick.label+" — "+partsTxt+" work. "+benefit+" No debating the board."],
-      medium:["Today's call: "+pick.label+" — "+partsTxt+". "+benefit,"Today: "+pick.label+". That's "+partsTxt+" work — "+(benefit ? (benefit.charAt(0).toLowerCase()+benefit.slice(1)) : "")],
-      normal:["Today's call: "+pick.label+" — "+partsTxt+". "+benefit,"Today: "+pick.label+" — "+partsTxt+". "+benefit]},seed);
-  }
+  var impTxt=imp ? (imp.curFull ? ("all "+imp.curPlanned) : (imp.curDone+" of "+imp.curPlanned)) : "";
   var rd=null; try{ rd=todayReadiness(); }catch(e){}
-  if(rd){
-    var rTot=rd.sleep+rd.sore+rd.energy;
-    if(rTot>=7) out+=" "+tonePick(goals,{mean:"Check-in says full tank. No excuses left.",medium:"Your check-in says you're rested and ready — full tank.",normal:"Your check-in says you're rested and ready today."},seed+1);
-    else if(rTot<=4) out+=" "+tonePick(goals,{mean:"Check-in says the tank is low — today's call already heard it.",medium:"Your check-in flagged a low tank — today's call accounts for it.",normal:"You flagged a low tank in your check-in — today's call takes that into account."},seed+1);
+  var rTot=rd ? (rd.sleep+rd.sore+rd.energy) : 0;
+  var rLow=!!rd && (rTot<=4 || rd.sleep===1 || rd.sore===1 || rd.energy===1);
+  var rFull=!!rd && rTot>=7;
+  var pickRest=!!(pick && pick.isRest), pickRec=!!(pick && pick.isRecovery);
+  var whenTxt=(a.daysSince===1) ? "Yesterday" : (a.daysSince+" days ago");
+  var whenLow=(a.daysSince===1) ? "yesterday" : (a.daysSince+" days ago");
+  function P(variants, off){ return tonePick(goals, variants, seed+(off||0)); }
+  /* Today's check-in as ONE clause folded into the notice —
+     never its own sentence, never on a rest day, and never
+     allowed to override the rest / yoga / skip facts. A low
+     check-in (low total, or a worst-value sleep / soreness /
+     energy answer) is acknowledged with the note that today's
+     call already accounts for it — the pick layer already
+     softened the call; this is words only. A full tank earns
+     a one-clause nod. Returns "" when there is no check-in. */
+  function readyClause(){
+    if(rLow) return P({
+      chill:[", and your low check-in's in the call below",", with a low tank today — in the call below"],
+      normal:[", and your low check-in's in today's call",", with today's low check-in in the call below"],
+      fierce:[", low tank on the check-in — in today's call",", with a low-tank check-in — in today's call"],
+      goggins:[", tank low — already in today's call",", low tank logged — in today's call"],
+      chillJade:[", and your low check-in's baked into the call below",", with a low tank today — it's in the call below"],
+      normalJade:[", and your low check-in's already in today's call",", with today's low check-in folded into the call below"],
+      fierceJade:[", low tank on the check-in — already in today's call",", with a low-tank check-in — it's in today's call"],
+      gogginsJade:[", tank low — already in today's call, so no surprises",", low tank logged — it's in today's call"]},7);
+    if(rFull) return P({
+      chill:[", and the check-in says you're feeling good",", with a full tank on today's check-in"],
+      normal:[", and your check-in says full tank today",", with the check-in showing rested and ready"],
+      fierce:[", and the check-in is all green today",", with a full tank on today's check-in"],
+      goggins:[", and the check-in says full tank",", with a full tank on the check-in"],
+      chillJade:[", and the check-in says you're feeling lovely and rested",", with a full tank showing on today's check-in"],
+      normalJade:[", and your check-in's showing a full tank today",", with the check-in showing rested and ready to go"],
+      fierceJade:[", and your check-in reads all green today",", with a full tank on today's check-in — noted"],
+      gogginsJade:[", and the check-in says full tank — good",", full tank on the check-in — noted"]},7);
+    return "";
   }
-  if(a.streak>=2) out+=" "+tonePick(goals,{
-    mean:["Streak: "+a.streak+" days. Protect it.",a.streak+"-day streak. Streaks don't protect themselves."],
-    medium:["You're on a "+a.streak+"-day streak — keep it rolling.",a.streak+"-day streak going. Today's work keeps it alive."],
-    normal:["You're on a "+a.streak+"-day streak — nice consistency.",a.streak+"-day streak. Today keeps it going."]},seed+2);
-  return out.trim();
+  /* The last session, honestly credited from the real record:
+     a beaten partial gets its props from the improvementOf
+     numbers (and only when that actually fires), a partial
+     gets its real set count, a finished session gets brief
+     props scaled to the facts — a live streak folds in as a
+     variant, never as a bolted-on sentence. */
+  function sessionNotice(){
+    if(imp) return P({
+      chill:[whenTxt+" you beat your last attempt — "+imp.prevDone+" of "+imp.prevPlanned+" before, "+impTxt+" now", "You outdid yourself "+whenLow+": "+imp.prevDone+" of "+imp.prevPlanned+" last time, "+impTxt+" this time"],
+      normal:[whenTxt+" you beat your last attempt — "+imp.prevDone+" of "+imp.prevPlanned+" last time, "+impTxt+" this time", "Last attempt was "+imp.prevDone+" of "+imp.prevPlanned+" — "+whenLow+" you got "+impTxt],
+      fierce:[whenTxt+": "+impTxt+" sets, up from "+imp.prevDone+" of "+imp.prevPlanned+" — that's the new standard", "You beat the board "+whenLow+": "+impTxt+", after "+imp.prevDone+" of "+imp.prevPlanned+" last time"],
+      goggins:["Last time that board stopped you at "+imp.prevDone+" of "+imp.prevPlanned+" — "+whenLow+" you got "+impTxt, whenTxt+" you cleared what beat you before: "+impTxt+" against "+imp.prevDone+" of "+imp.prevPlanned],
+      chillJade:[whenTxt+" you beat your last attempt — "+imp.prevDone+" of "+imp.prevPlanned+" before, "+impTxt+" now, beautiful", "Look at you "+whenLow+": "+imp.prevDone+" of "+imp.prevPlanned+" last time, "+impTxt+" this time"],
+      normalJade:[whenTxt+" you beat your last attempt — "+imp.prevDone+" of "+imp.prevPlanned+" last time, "+impTxt+" this time, well earned", "Your last attempt was "+imp.prevDone+" of "+imp.prevPlanned+" — "+whenLow+" you got "+impTxt],
+      fierceJade:[whenTxt+": "+impTxt+" sets, up from "+imp.prevDone+" of "+imp.prevPlanned+" — that's your new standard", "You beat the board "+whenLow+": "+impTxt+", after "+imp.prevDone+" of "+imp.prevPlanned+" last time — that's how it's done"],
+      gogginsJade:["Last time that board stopped you at "+imp.prevDone+" of "+imp.prevPlanned+" — "+whenLow+" you took "+impTxt, whenTxt+" you cleared what beat you before: "+impTxt+" against "+imp.prevDone+" of "+imp.prevPlanned+" — remember that feeling"]},1)+".";
+    if(last.partial && planned) return P({
+      chill:[whenTxt+" you got "+sets+" of "+planned+" sets in — that counts, the rest keeps", sets+" of "+planned+" sets "+whenLow+" — honest work, the rest comes back around"],
+      normal:[whenTxt+": "+sets+" of "+planned+" sets — done counts, the rest stays on the board", "You left that session at "+sets+" of "+planned+" sets "+whenLow+" — it comes back around"],
+      fierce:[whenTxt+": "+sets+" of "+planned+" sets — unfinished, and it stays on the board", sets+" of "+planned+" "+whenLow+" — the rest is still owed"],
+      goggins:[whenTxt+" you stopped at "+sets+" of "+planned+" — the "+sets+" count, the rest is still owed", "Unfinished "+whenLow+": "+sets+" of "+planned+" sets — boards don't clear themselves"],
+      chillJade:[whenTxt+" you got "+sets+" of "+planned+" sets in — that absolutely counts, the rest keeps", sets+" of "+planned+" sets "+whenLow+" — honest work, and the rest comes back around"],
+      normalJade:[whenTxt+": "+sets+" of "+planned+" sets — what got done counts, the rest stays on the board", "You left that session at "+sets+" of "+planned+" sets "+whenLow+" — it'll come back around"],
+      fierceJade:[whenTxt+": "+sets+" of "+planned+" sets — unfinished, and it stays right on the board", sets+" of "+planned+" "+whenLow+" — the rest is still owed, don't forget it"],
+      gogginsJade:[whenTxt+" you stopped at "+sets+" of "+planned+" — those "+sets+" count, the rest is still owed", "Unfinished "+whenLow+": "+sets+" of "+planned+" sets — boards don't clear themselves, you do"]},1)+".";
+    var doneV={
+      chill:[whenTxt+" "+lastNames+" — "+sets+" sets, done and dusted", lastNames+" "+whenLow+": "+sets+" sets banked, nice work"],
+      normal:[whenTxt+": "+lastNames+" — "+sets+" sets, finished and in the books", "Last session: "+lastNames+", "+sets+" sets, "+whenLow],
+      fierce:[whenTxt+": "+lastNames+" — "+sets+" sets, finished properly", lastNames+" "+whenLow+" — "+sets+" sets, banked"],
+      goggins:[whenTxt+" you finished "+lastNames+" — "+sets+" sets, the standard", lastNames+" "+whenLow+": "+sets+" sets, completed"],
+      chillJade:[whenTxt+" "+lastNames+" — "+sets+" sets, done and dusted, lovely", lastNames+" "+whenLow+": "+sets+" sets banked — nice work, you"],
+      normalJade:[whenTxt+": "+lastNames+" — "+sets+" sets, finished and in the books, well done", "Your last session: "+lastNames+", "+sets+" sets, "+whenLow],
+      fierceJade:[whenTxt+": "+lastNames+" — "+sets+" sets, finished properly, no shortcuts", lastNames+" "+whenLow+" — "+sets+" sets, banked and earned"],
+      gogginsJade:[whenTxt+" you finished "+lastNames+" — "+sets+" sets, that's the standard", lastNames+" "+whenLow+": "+sets+" sets, completed — all of it"]};
+    if(a.streak>=3){
+      doneV.chill.push("That's "+a.streak+" days in a row — "+lastNames+" banked "+whenLow);
+      doneV.normal.push(whenTxt+" kept the streak rolling at "+a.streak+" — "+lastNames+", "+sets+" sets");
+      doneV.fierce.push("Streak's at "+a.streak+" after "+lastNames+" "+whenLow);
+      doneV.goggins.push(a.streak+" days straight — "+lastNames+" "+whenLow+" is the latest proof");
+      doneV.chillJade.push("That's "+a.streak+" days in a row — "+lastNames+" banked "+whenLow+", gorgeous run");
+      doneV.normalJade.push(whenTxt+" kept your streak rolling at "+a.streak+" — "+lastNames+", "+sets+" sets");
+      doneV.fierceJade.push("Your streak's at "+a.streak+" after "+lastNames+" "+whenLow);
+      doneV.gogginsJade.push(a.streak+" days straight — "+lastNames+" "+whenLow+" is the latest proof of who you are");
+    }
+    return P(doneV,1)+".";
+  }
+  /* Today's calls, in voice. Only the pick's name is used —
+     the Plan card below carries the parts, minutes and reason. */
+  function trainingCall(){
+    var v={
+      chill:["Today's call is "+pick.label+" — no pressure today.", "Whenever you're ready: "+pick.label+" — that's the ask today."],
+      normal:["Today's call: "+pick.label+".", "Today: "+pick.label+" — that's the call."],
+      fierce:["Today's call: "+pick.label+" — show up and collect.", "The board says "+pick.label+" — no debating the board."],
+      goggins:["Today's call: "+pick.label+" — show up, that's the whole speech.", "The board says "+pick.label+" — excuses don't lift, you do."],
+      chillJade:["Today's call is "+pick.label+" — no pressure from me today.", "Whenever you're ready: "+pick.label+" — that's our ask today."],
+      normalJade:["Today's call from me: "+pick.label+".", "Today we have "+pick.label+" — that's the call."],
+      fierceJade:["Today's call: "+pick.label+" — show up and collect it.", "The board says "+pick.label+" — and we don't debate the board."],
+      gogginsJade:["Today's call: "+pick.label+" — show up, that's the entire speech.", "The board says "+pick.label+" — excuses don't lift weights, you do."]};
+    if(nick){
+      v.chill.push(nick+", today's call: "+pick.label+", easy does it.");
+      v.normal.push(nick+" — today's call: "+pick.label+".");
+      v.fierce.push(nick+" — "+pick.label+" — that's today's call.");
+      v.goggins.push(nick+" — "+pick.label+" — show up.");
+      v.chillJade.push(nick+", today's call for you: "+pick.label+", easy does it.");
+      v.normalJade.push(nick+" — your call today: "+pick.label+".");
+      v.fierceJade.push(nick+" — "+pick.label+" — that's your call today.");
+      v.gogginsJade.push(nick+" — "+pick.label+" — show up, no excuses.");
+    }
+    return P(v,3);
+  }
+  function recoveryCall(){
+    return P({
+      chill:["Today's call is recovery: "+pick.label+", so no rush at all.", "Recovery day: "+pick.label+" — gentle is the point today."],
+      normal:["Today's call: "+pick.label+".", "Recovery call today: "+pick.label+" — take it properly."],
+      fierce:["Today's call: "+pick.label+" — do all of it, no half days.", "Recovery: "+pick.label+" — it's training too, so treat it that way."],
+      goggins:["Today's call: "+pick.label+" — do all of it, no skipping.", "Recovery day: "+pick.label+" — recover on purpose, do it properly."],
+      chillJade:["Today's call is recovery: "+pick.label+", so no rush at all, promise.", "Recovery day: "+pick.label+" — gentle is exactly the point today."],
+      normalJade:["Today's call from me: "+pick.label+".", "Recovery call today: "+pick.label+" — take it properly, all of it."],
+      fierceJade:["Today's call: "+pick.label+" — do all of it, no half days, no shortcuts.", "Recovery: "+pick.label+" — it counts as training too, so treat it that way."],
+      gogginsJade:["Today's call: "+pick.label+" — do all of it, no skipping, no negotiating.", "Recovery day: "+pick.label+" — recover on purpose and do it properly."]},3);
+  }
+  function restCall(){
+    if(pick.pickedRest) return P({
+      chill:["You picked today as a rest day — nothing assigned, just steps, food and an easy pace.", "Rest day, your pick: nothing on the board but steps and good food."],
+      normal:["Today's your picked rest day — nothing assigned, just steps and recovery.", "You picked rest for today — nothing assigned, and steps are plenty."],
+      fierce:["Your picked rest day — nothing assigned, and rest is part of the program, so take it properly.", "Rest day, your call — steps and food, and don't turn it into a secret workout."],
+      goggins:["You called rest today — fine, so recover like you mean it: steps, food, sleep.", "Rest day, your pick — do the recovery properly or don't call it rest."],
+      chillJade:["You picked today as a rest day — nothing assigned, just steps, good food and an easy pace.", "Rest day, your pick: nothing on the board but steps, food and taking it easy."],
+      normalJade:["Today's your picked rest day — nothing assigned from me, just steps and recovery.", "You picked rest for today — nothing assigned, and steps are plenty for today."],
+      fierceJade:["Your picked rest day — nothing assigned, and rest is part of the program, so take it properly, all of it.", "Rest day, your call — steps and food, and don't you turn it into a secret workout."],
+      gogginsJade:["You called rest today — fine, so recover like you mean it: steps, food, sleep, all of it.", "Rest day, your pick — do the recovery properly or don't bother calling it rest."]},3);
+    return P({
+      chill:["Today's a rest day — nothing assigned, and that's the plan, so just drift through it.", "Rest day today: easy steps, good food, feet up when you can."],
+      normal:["Rest day today — nothing assigned, because recovery is part of the program.", "Today is a planned rest day — steps, food and sleep are the whole job."],
+      fierce:["Rest day — nothing assigned, and skipping rest is not discipline, it's a leak.", "Planned rest today — steps, food, sleep; that's the assignment, so do it properly."],
+      goggins:["Rest day on the plan — recovery is training, so steps, food, sleep, no shortcuts.", "Today you recover — that's the order, so do it like you mean it."],
+      chillJade:["Today's a rest day — nothing assigned, and that's the plan, so drift through it and enjoy it.", "Rest day today: easy steps, good food, feet up whenever you can."],
+      normalJade:["Rest day today — nothing assigned from me, because recovery is part of the program.", "Today is a planned rest day — steps, food and sleep are the whole job today."],
+      fierceJade:["Rest day — nothing assigned, and skipping rest isn't discipline, it's a leak.", "Planned rest today — steps, food, sleep; that's the assignment, so do all of it properly."],
+      gogginsJade:["Rest day on the plan — recovery is training too, so steps, food, sleep, no shortcuts.", "Today you recover — that's the order, so do it like you actually mean it."]},3);
+  }
+  /* (b) Trained today already — the after-state pivot: honest
+     credit for exactly what was done, then what's next. A rest
+     pick still gets quiet respect, never a push. */
+  if(a.daysSince===0){
+    var line1;
+    if(imp) line1=P({
+      chill:["Last time that one stopped at "+imp.prevDone+" of "+imp.prevPlanned+" — today you got "+impTxt+", lovely stuff.", "You beat your last attempt today: "+imp.prevDone+" of "+imp.prevPlanned+" before, "+impTxt+" now."],
+      normal:["You beat your last attempt today — "+imp.prevDone+" of "+imp.prevPlanned+" sets last time, "+impTxt+" this time.", "Last attempt: "+imp.prevDone+" of "+imp.prevPlanned+" — today: "+impTxt+", in the books."],
+      fierce:["Last time: "+imp.prevDone+" of "+imp.prevPlanned+" — today: "+impTxt+", and that's how a board gets cleared.", "You outdid your last attempt — "+impTxt+" today against "+imp.prevDone+" of "+imp.prevPlanned+"."],
+      goggins:["Last time you stopped at "+imp.prevDone+" of "+imp.prevPlanned+" — today: "+impTxt+", the standard now.", imp.prevDone+" of "+imp.prevPlanned+" last time, "+impTxt+" today — progress is earned, and you earned it."],
+      chillJade:["Last time that one stopped at "+imp.prevDone+" of "+imp.prevPlanned+" — today you got "+impTxt+", just lovely.", "You beat your last attempt today: "+imp.prevDone+" of "+imp.prevPlanned+" before, "+impTxt+" now — proud of you."],
+      normalJade:["You beat your last attempt today — "+imp.prevDone+" of "+imp.prevPlanned+" sets last time, "+impTxt+" this time, well earned.", "Your last attempt: "+imp.prevDone+" of "+imp.prevPlanned+" — today: "+impTxt+", in the books."],
+      fierceJade:["Last time: "+imp.prevDone+" of "+imp.prevPlanned+" — today: "+impTxt+", and that's how a board gets cleared by you.", "You outdid your last attempt — "+impTxt+" today against "+imp.prevDone+" of "+imp.prevPlanned+" before."],
+      gogginsJade:["Last time you stopped at "+imp.prevDone+" of "+imp.prevPlanned+" — today: "+impTxt+", that's the standard now.", imp.prevDone+" of "+imp.prevPlanned+" last time, "+impTxt+" today — progress is earned, and you earned every bit."]},1);
+    else if(last.partial && planned) line1=P({
+      chill:["Today: "+sets+" of "+planned+" sets on "+lastNames+" — banked, the rest keeps.", "You got "+sets+" of "+planned+" sets in today — that counts, properly counts."],
+      normal:["Today you did "+sets+" of "+planned+" sets on "+lastNames+" — done counts, the rest stays on the board.", "Today: "+sets+" of "+planned+" sets — honest work, the rest comes back around."],
+      fierce:["Today: "+sets+" of "+planned+" sets on "+lastNames+" — banked, and the rest is still owed.", "You stopped at "+sets+" of "+planned+" today — what's done counts, what's left comes back."],
+      goggins:["Today you stopped at "+sets+" of "+planned+" — the "+sets+" count, the rest still waits.", sets+" of "+planned+" today — the unfinished part comes back until it's done."],
+      chillJade:["Today: "+sets+" of "+planned+" sets on "+lastNames+" — banked, and the rest keeps.", "You got "+sets+" of "+planned+" sets in today — that counts, it properly counts."],
+      normalJade:["Today you did "+sets+" of "+planned+" sets on "+lastNames+" — what's done counts, the rest stays on the board.", "Today: "+sets+" of "+planned+" sets — honest work, and the rest comes back around."],
+      fierceJade:["Today: "+sets+" of "+planned+" sets on "+lastNames+" — banked, and the rest is still owed to the board.", "You stopped at "+sets+" of "+planned+" today — what's done counts, and what's left comes back."],
+      gogginsJade:["Today you stopped at "+sets+" of "+planned+" — those "+sets+" count, the rest still waits.", sets+" of "+planned+" today — the unfinished part comes back until you finish it."]},1);
+    else{
+      var doneTodayV={
+        chill:[lastNames+" — done, "+sets+" sets in the books, lovely work.", "That's "+lastNames+" done — "+sets+" sets banked, feet up a minute."],
+        normal:["Done today: "+lastNames+" — "+sets+" sets in the books, good work.", lastNames+" is done — "+sets+" sets banked, today handled."],
+        fierce:["Done: "+lastNames+", "+sets+" sets — banked, and that's the standard.", lastNames+" — "+sets+" sets, finished, no half credit needed today."],
+        goggins:["Done today: "+lastNames+" — "+sets+" sets banked, and today is handled.", lastNames+" is in the books — "+sets+" sets, because you showed up and finished."],
+        chillJade:[lastNames+" — done, "+sets+" sets in the books, lovely work, you.", "That's "+lastNames+" done — "+sets+" sets banked, feet up for a minute."],
+        normalJade:["Done today: "+lastNames+" — "+sets+" sets in the books, good work, well earned.", lastNames+" is done — "+sets+" sets banked, today is handled."],
+        fierceJade:["Done: "+lastNames+", "+sets+" sets — banked, and that's your standard.", lastNames+" — "+sets+" sets, finished properly, no half credit today."],
+        gogginsJade:["Done today: "+lastNames+" — "+sets+" sets banked, and today is handled, all of it.", lastNames+" is in the books — "+sets+" sets, because you showed up and you finished."]};
+      if(a.streak>=3){
+        doneTodayV.chill.push("That's "+a.streak+" days in a row now — "+lastNames+" done and dusted.");
+        doneTodayV.normal.push(lastNames+" done — and that's day "+a.streak+" of your streak.");
+        doneTodayV.fierce.push(lastNames+" done — streak's at "+a.streak+", so protect it tomorrow.");
+        doneTodayV.goggins.push(a.streak+" days straight, and today you finished "+lastNames+".");
+        doneTodayV.chillJade.push("That's "+a.streak+" days in a row now — "+lastNames+" done and dusted, gorgeous.");
+        doneTodayV.normalJade.push(lastNames+" done — and that's day "+a.streak+" of your beautiful streak.");
+        doneTodayV.fierceJade.push(lastNames+" done — your streak's at "+a.streak+", so protect it tomorrow.");
+        doneTodayV.gogginsJade.push(a.streak+" days straight, and today you finished "+lastNames+" — keep proving it.");
+      }
+      if(nick){
+        doneTodayV.chill.push(nick+", that's "+lastNames+" done — "+sets+" sets — lovely.");
+        doneTodayV.normal.push("Nice work, "+nick+" — "+lastNames+" done, "+sets+" sets in the books.");
+        doneTodayV.fierce.push(nick+" — "+lastNames+" done, "+sets+" sets — standard kept.");
+        doneTodayV.goggins.push(nick+" — "+lastNames+" is done, "+sets+" sets — that's how it's done.");
+        doneTodayV.chillJade.push(nick+", that's "+lastNames+" done — "+sets+" sets — just lovely.");
+        doneTodayV.normalJade.push("Beautiful work, "+nick+" — "+lastNames+" done, "+sets+" sets in the books.");
+        doneTodayV.fierceJade.push(nick+" — "+lastNames+" done, "+sets+" sets — your standard, kept.");
+        doneTodayV.gogginsJade.push(nick+" — "+lastNames+" is done, "+sets+" sets — that's exactly how it's done.");
+      }
+      line1=P(doneTodayV,1);
+    }
+    var line2;
+    if(pickRest) line2=P({
+      chill:["And today was meant to be a rest day — bonus work banked, so take the rest anyway.", "Rest day on the plan and you trained anyway — it counts, so now actually rest."],
+      normal:["Today was a planned rest day — you trained anyway, it counts, so take it easy now.", "That was a rest day on paper — the work counts, so now let it land."],
+      fierce:["Rest day on the plan — you went anyway and it counts, so now stop and recover.", "You trained on a planned rest day — fine, it's banked, and the rest still has to happen."],
+      goggins:["That was a scheduled rest day — you trained anyway, it counts, now recover.", "Bonus work on a rest day — banked, so don't make a habit of skipping recovery."],
+      chillJade:["And today was meant to be a rest day — bonus work banked, so take the rest anyway, promise.", "Rest day on the plan and you trained anyway — it counts, so now actually rest for me."],
+      normalJade:["Today was a planned rest day — you trained anyway, it counts, so take it easy now, okay.", "That was a rest day on paper — the work counts, so now let it land properly."],
+      fierceJade:["Rest day on the plan — you went anyway and it counts, so now stop and actually recover.", "You trained on a planned rest day — fine, it's banked, and the rest still has to happen, all of it."],
+      gogginsJade:["That was a scheduled rest day — you trained anyway, it counts, now recover properly.", "Bonus work on a rest day — banked, so don't you make a habit of skipping recovery."]},3);
+    else if(pickRec){
+      line2=P({
+        chill:["The recovery call's still there if you fancy it: "+pick.label+" — easy does it.", "If you want a gentle extra, "+pick.label+" is the call."],
+        normal:["The recovery call still stands if you want it: "+pick.label+".", "Still on offer: "+pick.label+" — recovery, if you want a gentle extra."],
+        fierce:["Recovery's still on the board: "+pick.label+" — your call, today's work is done.", pick.label+" is there if you want the recovery work — your call."],
+        goggins:["Recovery's available: "+pick.label+" — take it, today's training is handled.", pick.label+" if you want it — extra credit today is recovery, not more weight."],
+        chillJade:["The recovery call's still there if you fancy it: "+pick.label+" — easy does it, as always.", "If you want a gentle extra, "+pick.label+" is the call from me."],
+        normalJade:["The recovery call still stands if you want it: "+pick.label+", your choice.", "Still on offer from me: "+pick.label+" — recovery, if you want a gentle extra."],
+        fierceJade:["Recovery's still on the board: "+pick.label+" — your call, today's work is done and dusted.", pick.label+" is there if you want the recovery work — your call, as always."],
+        gogginsJade:["Recovery's available: "+pick.label+" — take it, today's training is handled, all of it.", pick.label+" if you want it — extra credit today is recovery, not more weight, understood."]},3);
+    }
+    else if(pick && pick.label && pick.label!==lastNamesRaw) line2=P({
+      chill:["Next on the board, whenever: "+pick.label+" — no rush today.", "Next up is "+pick.label+" — tomorrow's business, not today's."],
+      normal:["Next on the board: "+pick.label+".", "Next session up: "+pick.label+"."],
+      fierce:["Next on the board: "+pick.label+" — be ready for it.", "Next: "+pick.label+" — it'll be waiting."],
+      goggins:["Next on the board: "+pick.label+" — rest up, because it's coming.", "Next up: "+pick.label+" — recover like it's your job, because it is."],
+      chillJade:["Next on the board, whenever you're ready: "+pick.label+" — no rush today.", "Next up for you is "+pick.label+" — tomorrow's business, not today's."],
+      normalJade:["Next on the board for you: "+pick.label+".", "Your next session up: "+pick.label+"."],
+      fierceJade:["Next on the board: "+pick.label+" — be ready for it, all of it.", "Next: "+pick.label+" — it'll be right there waiting."],
+      gogginsJade:["Next on the board: "+pick.label+" — rest up, because it's coming for you.", "Next up: "+pick.label+" — recover like it's your job, because it absolutely is."]},3);
+    else line2=P({
+      chill:["That's the work done — the rest of today is yours.", "Nothing more on the board today, so enjoy the done feeling."],
+      normal:["That's today's training handled — recover well.", "Nothing else assigned today — food, water, sleep."],
+      fierce:["Today's handled — recover properly, because that's part of the job too.", "Done means done — now recover like you mean it."],
+      goggins:["Today's handled — now do the unglamorous part: eat, hydrate, sleep.", "Work's done — recovery is the next rep, so don't skip it."],
+      chillJade:["That's the work done — the rest of today is all yours.", "Nothing more on the board today, so enjoy that done feeling."],
+      normalJade:["That's today's training handled — recover well for me.", "Nothing else assigned today — food, water, sleep, in that order."],
+      fierceJade:["Today's handled — recover properly, because that's part of the job too, all of it.", "Done means done — now recover like you actually mean it."],
+      gogginsJade:["Today's handled — now do the unglamorous part properly: eat, hydrate, sleep.", "Work's done — recovery is the next rep, so don't you skip it."]},3);
+    return (line1+" "+line2).trim();
+  }
+  /* (a) Rest day — the notice still credits the real record,
+     and the call is rest: quiet respect, no workout push
+     anywhere in the message. */
+  if(pickRest) return (sessionNotice()+" "+restCall()).trim();
+  /* (c) Yesterday was yoga (or a recovery-classified session)
+     taken instead of the planned training — credited as the
+     smart recovery play; today is back to the regular plan. */
+  var lastFocus=""; try{ lastFocus=coachPrimaryFocus(last); }catch(e){}
+  if(a.daysSince===1 && (lastFocus==="yoga" || lastFocus==="recovery")){
+    var yLine1=P({
+      chill:["Yesterday was yoga for recovery — smart, gentle, exactly right.", "You took yesterday for yoga and recovery — good instinct, that."],
+      normal:["Yesterday you chose yoga for recovery — the smart play.", "Recovery yoga yesterday — that's how the hard days land better."],
+      fierce:["Yesterday: yoga for recovery — smart, because deliberate recovery is training too.", "You took recovery yesterday instead of forcing it — correct call."],
+      goggins:["Yesterday you did yoga for recovery instead of ego-lifting — smart money.", "Recovery yoga yesterday — you listened to the body instead of the ego, and that's rare."],
+      chillJade:["Yesterday was yoga for recovery — smart, gentle, exactly right for you.", "You took yesterday for yoga and recovery — beautiful instinct, that."],
+      normalJade:["Yesterday you chose yoga for recovery — the smart play, well done.", "Recovery yoga yesterday — that's exactly how the hard days land better."],
+      fierceJade:["Yesterday: yoga for recovery — smart, because deliberate recovery is training too, all of it.", "You took recovery yesterday instead of forcing it — correct call, well made."],
+      gogginsJade:["Yesterday you did yoga for recovery instead of ego-lifting — smart money, well played.", "Recovery yoga yesterday — you listened to your body instead of the ego, and that's rare."]},1);
+    var yLine2;
+    if(pickRec) yLine2=recoveryCall();
+    else if(pick && pick.label) yLine2=P({
+      chill:["Today we're back to the regular plan: "+pick.label+" — ease in.", "Back on plan today — "+pick.label+", whenever you're ready."],
+      normal:["Today it's back to the regular plan: "+pick.label+".", "Back to the plan today: "+pick.label+"."],
+      fierce:["Today the regular plan resumes: "+pick.label+" — show up for it.", "Back on plan: "+pick.label+" — no easing back in."],
+      goggins:["Today the plan resumes: "+pick.label+" — recovery's over, so back to work.", "Back to the regular plan: "+pick.label+" — you rested smart, now work hard."],
+      chillJade:["Today we're back to the regular plan: "+pick.label+" — ease in gently.", "Back on plan today, together — "+pick.label+", whenever you're ready."],
+      normalJade:["Today it's back to the regular plan for you: "+pick.label+".", "Back to the plan today, together: "+pick.label+"."],
+      fierceJade:["Today the regular plan resumes: "+pick.label+" — show up for all of it.", "Back on plan: "+pick.label+" — no easing back in, understood."],
+      gogginsJade:["Today the plan resumes: "+pick.label+" — recovery's over, so back to work, all in.", "Back to the regular plan: "+pick.label+" — you rested smart, now you work hard."]},3);
+    else yLine2=P({
+      chill:["Today we're back to the regular plan — the call's below, so ease in.", "Back on plan today — today's call is below."],
+      normal:["Today it's back to the regular plan — the call is below.", "Back to the plan today — see the call below."],
+      fierce:["Today the regular plan resumes — the call's below, so show up for it.", "Back on plan — the call below is the assignment."],
+      goggins:["Today the plan resumes — the call's below, so get after it.", "Back to the regular plan — the call below is the order."],
+      chillJade:["Today we're back to the regular plan — the call's below, so ease in gently.", "Back on plan today — today's call is below for you."],
+      normalJade:["Today it's back to the regular plan — your call is below.", "Back to the plan today — see your call below."],
+      fierceJade:["Today the regular plan resumes — the call's below, so show up for all of it.", "Back on plan — the call below is your assignment."],
+      gogginsJade:["Today the plan resumes — the call's below, so get after all of it.", "Back to the regular plan — the call below is your order."]},3);
+    return (yLine1+" "+yLine2).trim();
+  }
+  /* (d) A skipped training day: yesterday came and went with
+     nothing logged and it was not a scheduled rest day (with
+     no rest days set, the Coach calls each day as it comes, so
+     a silent yesterday still counts). Acknowledged plainly —
+     no guilt trip — and today is framed as the re-plan. */
+  var yRest=false;
+  if(goals && goals.restDays && goals.restDays.length){
+    var yd=new Date(coachNowOverride||new Date()); yd.setDate(yd.getDate()-1);
+    yRest=goals.restDays.indexOf(coachWeekdayIdx(yd))>=0;
+  }
+  if(a.daysSince>=2 && !yRest){
+    var sLine1;
+    if(a.daysSince>=3) sLine1=P({
+      chill:["It's been a few days since the last session — welcome back, no big speech.", "A few quiet days there — fine, because we pick it back up today."],
+      normal:["It's been "+a.daysSince+" days since your last session — today we get back on plan.", "A few days off the board — no drama, because today restarts it."],
+      fierce:[a.daysSince+" days since the last session — that's long enough, and today it ends.", "The board's been quiet for "+a.daysSince+" days — time to change that, today."],
+      goggins:[a.daysSince+" days without work — the gap ends today, not tomorrow.", "It's been "+a.daysSince+" days — nobody's coming to close that gap for you, so today you close it."],
+      chillJade:["It's been a few days since the last session — welcome back, no big speech from me.", "A few quiet days there — fine, because we pick it right back up today."],
+      normalJade:["It's been "+a.daysSince+" days since your last session — today we get back on plan together.", "A few days off the board — no drama from me, because today restarts it."],
+      fierceJade:[a.daysSince+" days since the last session — that's long enough, and today it ends, all of it.", "The board's been quiet for "+a.daysSince+" days — time we change that, today."],
+      gogginsJade:[a.daysSince+" days without work — the gap ends today, not tomorrow, understood.", "It's been "+a.daysSince+" days — nobody's coming to close that gap for you, so today you close it yourself."]},1);
+    else sLine1=P({
+      chill:["Nothing got logged yesterday — no drama, because days happen.", "Yesterday went by without a session — it happens, so we just re-plan."],
+      normal:["Yesterday was a training day and nothing got logged — no guilt trip, we just re-plan.", "You missed yesterday's session — it happens, and today is the re-plan."],
+      fierce:["Yesterday: nothing logged, and it wasn't a rest day — noted, and today we fix it.", "You skipped yesterday — no speech, because the fix is today."],
+      goggins:["Yesterday was a training day and nothing got logged — today decides what it means.", "You skipped yesterday — own it, because the only answer is today's work."],
+      chillJade:["Nothing got logged yesterday — no drama from me, because days happen.", "Yesterday went by without a session — it happens, so we just re-plan together."],
+      normalJade:["Yesterday was a training day and nothing got logged — no guilt trip from me, we just re-plan.", "You missed yesterday's session — it happens, and today is our re-plan."],
+      fierceJade:["Yesterday: nothing logged, and it wasn't a rest day — noted, and today we fix all of it.", "You skipped yesterday — no speech from me, because the fix is today."],
+      gogginsJade:["Yesterday was a training day and nothing got logged — today decides what it means, so choose well.", "You skipped yesterday — own it, because the only answer is today's work, all of it."]},1);
+    var sLine2;
+    if(pickRec) sLine2=recoveryCall();
+    else if(pick && pick.label) sLine2=P({
+      chill:["So today's the gentle restart: "+pick.label+".", "The re-plan: "+pick.label+" — nice and doable."],
+      normal:["Today's the re-plan: "+pick.label+".", "So today: "+pick.label+" — back on the board."],
+      fierce:["The re-plan is "+pick.label+" — do it and the skip's history.", "Today: "+pick.label+" — that's how a skip gets answered."],
+      goggins:["The re-plan: "+pick.label+" — do it, because talk is cheap.", "Today you answer it with "+pick.label+" — nothing else counts."],
+      chillJade:["So today's our gentle restart: "+pick.label+".", "The re-plan from me: "+pick.label+" — nice and doable."],
+      normalJade:["Today's the re-plan for you: "+pick.label+".", "So today: "+pick.label+" — back on the board together."],
+      fierceJade:["The re-plan is "+pick.label+" — do all of it and the skip's history.", "Today: "+pick.label+" — that's how a skip gets answered properly."],
+      gogginsJade:["The re-plan: "+pick.label+" — do it, because talk is cheap and I don't buy it.", "Today you answer it with "+pick.label+" — nothing else counts, understood."]},3);
+    else sLine2=P({
+      chill:["So today's a gentle restart — the re-plan is below.", "The re-plan is below — nice and doable."],
+      normal:["Today's the re-plan — the call is below.", "So today we restart — see the call below."],
+      fierce:["The re-plan is below — do it and the skip's history.", "Today's call below is how a skip gets answered."],
+      goggins:["The re-plan is below — do it, because talk is cheap.", "Today you answer it with the call below — nothing else counts."],
+      chillJade:["So today's our gentle restart — the re-plan is below.", "The re-plan is below for you — nice and doable."],
+      normalJade:["Today's the re-plan — your call is below.", "So today we restart together — see the call below."],
+      fierceJade:["The re-plan is below — do all of it and the skip's history.", "Today's call below is how a skip gets answered properly."],
+      gogginsJade:["The re-plan is below — do it, because talk is cheap and I don't buy it.", "Today you answer it with the call below — nothing else counts, understood."]},3);
+    return (sLine1+" "+sLine2).trim();
+  }
+  /* (e) / (f) / (g): the last session credited, today's
+     check-in folded into the same sentence, then the call. */
+  var n1=sessionNotice();
+  var rc=readyClause();
+  if(rc) n1=n1.replace(/\.\s*$/,"")+rc+".";
+  var gLine2;
+  if(pickRec) gLine2=recoveryCall();
+  else if(pick && pick.label) gLine2=trainingCall();
+  else gLine2=P({
+    chill:["Today's call is a gentle one — it's in the plan below.", "The plan below has today's call — easy does it."],
+    normal:["Today's call is below — take it at your pace.", "Check the plan below for today's call."],
+    fierce:["Today's call is below — do what's written.", "The plan below is the call — execute it."],
+    goggins:["Today's call is below — read it, then do it.", "The plan's below — no debate, execute."],
+    chillJade:["Today's call is a gentle one — it's in the plan below for you.", "The plan below has today's call — easy does it, as always."],
+    normalJade:["Today's call is below — take it at your pace, you've got this.", "Check the plan below for your call today."],
+    fierceJade:["Today's call is below — do what's written, all of it.", "The plan below is your call — execute it."],
+    gogginsJade:["Today's call is below — read it, then do all of it.", "The plan's below — no debate from you, execute."]},3);
+  return (n1+" "+gLine2).trim();
 }
 function renderAiCoach(){
   var brief=$("coachBrief"); if(!brief) return;
@@ -16023,12 +16400,51 @@ function renderAiCoach(){
      personality value — keep it in step with the chips. */
   var styleSel=$("coachStyleSelect");
   if(styleSel && styleSel.value!==goals.tone) styleSel.value=goals.tone;
+  /* Cam | Jade: the greeter portrait + name, the landing switch,
+     the Coach Settings chips and every printed coach name follow
+     the ONE saved coach pick (goals.coach), so the header shows
+     exactly one coach at a time — portrait and name together,
+     never a mix of the two. */
+  var personName=coachPersonName(goals.coach);
+  var cImg=$("coachCharImg");
+  if(cImg){ var wantImg=coachPersonImg(goals.coach); if(cImg.getAttribute("src")!==wantImg) cImg.src=wantImg; }
+  var cName=$("coachNameSpan");
+  if(cName && cName.textContent!==personName) cName.textContent=personName;
+  document.querySelectorAll("[data-coachperson]").forEach(function(b){
+    var pon=b.dataset.coachperson===goals.coach;
+    b.classList.toggle("on", pon);
+    b.setAttribute("aria-pressed", pon ? "true" : "false");
+  });
+  document.querySelectorAll(".coachNameEcho").forEach(function(el){ if(el.textContent!==personName) el.textContent=personName; });
+  /* The five Coach landing box tiles follow the same pick:
+     Jade's version of each scene (tile-jade-*) while she's the
+     coach, Cam's (tile-cam-*) while he is — picture and alt
+     text together, driven by the same stored value. */
+  document.querySelectorAll(".coachwin-img[data-tile]").forEach(function(img){
+    if(!img.dataset.altcam) img.dataset.altcam=img.alt;
+    var wantTile="assets/tiles/tile-"+(goals.coach==="jade" ? "jade" : "cam")+"-"+img.dataset.tile+".jpg";
+    if(img.getAttribute("src")!==wantTile) img.src=wantTile;
+    var wantAlt=(goals.coach==="jade" && img.dataset.altjade) ? img.dataset.altjade : img.dataset.altcam;
+    if(wantAlt && img.alt!==wantAlt) img.alt=wantAlt;
+  });
+  var cpSt=$("coachPersonStatus");
+  if(cpSt) cpSt.textContent="Your coach: "+personName+" — the greeter on the Coach tab, and the voice of the Coach Says line.";
   document.querySelectorAll("#coachEquipChips [data-equip]").forEach(function(b){
     var ek=b.dataset.equip;
     var eon = ek==="all" ? goals.equipment.length===EQUIP_LIST.length : goals.equipment.indexOf(ek)>=0;
     b.classList.toggle("on", eon);
     b.setAttribute("aria-pressed", eon ? "true" : "false");
   });
+  /* Gym mode: while it's on the chips above show the effective
+     all-19 set (coachGoals already swapped it in) and are locked
+     — a tap must never edit the saved set underneath. The Gym
+     button shows its active state and the status line says why. */
+  var gymOn=gymModeOn();
+  document.querySelectorAll("#coachEquipChips [data-equip]").forEach(function(b){ b.disabled=gymOn; });
+  var gymBtn=$("coachGymBtn");
+  if(gymBtn){ gymBtn.classList.toggle("on", gymOn); gymBtn.setAttribute("aria-pressed", gymOn ? "true" : "false"); }
+  var gymSt=$("coachGymStatus");
+  if(gymSt){ gymSt.style.display=gymOn ? "" : "none"; if(gymOn) gymSt.textContent="Gym mode: using all equipment until you close the app."; }
   var eqs=$("coachEquipStatus");
   if(eqs){
     var gearNames=goals.equipment.map(function(id){ return equipLabel(id); });
@@ -16104,12 +16520,13 @@ function renderAiCoach(){
       : ("Saved on this device · Experience: "+(prof.exp===null ? "not set" : EXP_LABEL_5[prof.exp])+". Used only for first calibration — your history and effort ratings outrank it.");
     if(profileOpen===null) setProfileOpen(!profAny);   /* first render decides the fold: empty profile invites, saved profile starts folded — after that, only the toggle moves it */
   }
-  /* --- Coach says: the rotating line from coachSaysLine, rebuilt
-     here on every render from the date + history + today's pick,
-     so it refreshes daily and after every logged workout. On a
-     recovery or rest day the line is built from THAT day's actual
-     call (flavor, routine, recent work, next session) — never a
-     static label. No goals UI is rendered on this tab at all:
+  /* --- Coach says: the two-sentence daily line from
+     coachSaysLine, rebuilt here on every render from the date +
+     history + today's pick, so it refreshes daily and after
+     every logged workout. With no history yet, the fallback
+     below gives the same treatment — a welcome plus today's
+     actual first call (rest / recovery / training), in all
+     four voices. No goals UI is rendered on this tab at all:
      goal selection lives only in Coach Settings. */
   var saysLine=""; try{ saysLine=coachSaysLine(a, goals, pick); }catch(e){}
   (function(){
@@ -16117,10 +16534,72 @@ function renderAiCoach(){
     if(sl){
       if(saysLine) sl.textContent=saysLine;
       else if(!a.hist.length){
-        if(pick && pick.isRest) sl.textContent="No workouts yet — and today is a rest day: steps only, nothing assigned."+(pick.altLabel ? (" Your first session up next: "+pick.altLabel+".") : " Finish your first one when a training day lands and this line starts reading off what you actually did.");
-        else if(pick && pick.isRecovery) sl.textContent="No workouts yet — today's call is recovery: "+pick.label+(pick.flavor==="light" ? " — light lifting, low volume, well short of failure." : " — pure recovery, everything easy and unforced.")+" Do that one and this line starts reading off what you actually did.";
-        else if(pick && pick.label) sl.textContent="No workouts yet — today's starting line is "+pick.label+". "+(COACH_CALL_BENEFIT[pick.key]||"")+" Do that one and this line starts reading off what you actually did.";
-        else sl.textContent="No workouts yet — finish your first one and this line starts reading off what you actually did, every day.";
+        var fSeed=0; try{ fSeed=coachSaysSeed({hist:[], last:null, streak:0}, goals); }catch(e){}
+        var fNick=""; try{ fNick=userNickname(); }catch(e){}
+        if(pick && pick.isRest){
+          var frV={
+            chill:["Welcome in — no workouts yet, and today's a rest day anyway, so steps only.", "Nothing logged yet and today is rest — steps, food, sleep, and we start moving on a training day."],
+            normal:["Welcome — no workouts yet, and today is a rest day: steps only, nothing assigned.", "Starting fresh, and today is a rest day — steps count, and your first session lands on a training day."],
+            fierce:["No workouts yet — today is a rest day, steps only, and your first session comes on a training day.", "Clean slate, rest day today — nothing assigned, so be ready when the first session lands."],
+            goggins:["Zero workouts in the books — today is rest, steps only, and the work starts on a training day.", "Nothing logged yet and today you rest — that's the plan, and the first session is coming."],
+            chillJade:["Welcome in — no workouts yet, and today's a rest day anyway, so steps only for you.", "Nothing logged yet and today is rest — steps, food, sleep, and we start moving together on a training day."],
+            normalJade:["Welcome — no workouts yet, and today is a rest day: steps only, nothing assigned from me.", "Starting fresh, and today is a rest day — steps count, and your first session lands on a training day, together."],
+            fierceJade:["No workouts yet — today is a rest day, steps only, and your first session comes on a training day, ready.", "Clean slate, rest day today — nothing assigned, so be ready when your first session lands, all in."],
+            gogginsJade:["Zero workouts in the books — today is rest, steps only, and the work starts on a training day, understood.", "Nothing logged yet and today you rest — that's the plan, and your first session is coming."]};
+          if(pick.altLabel){
+            frV.chill.push("No workouts yet — today is rest, steps only, and your first session up is "+pick.altLabel+".");
+            frV.normal.push("No workouts yet — today is a rest day, and your first session up next is "+pick.altLabel+".");
+            frV.fierce.push("No workouts yet — rest today, steps only, and first up is "+pick.altLabel+".");
+            frV.goggins.push("Zero in the books — rest today, and your first session is "+pick.altLabel+", so be ready.");
+            frV.chillJade.push("No workouts yet — today is rest, steps only, and your first session up is "+pick.altLabel+" — we'll be ready.");
+            frV.normalJade.push("No workouts yet — today is a rest day, and your first session up next is "+pick.altLabel+" for you.");
+            frV.fierceJade.push("No workouts yet — rest today, steps only, and first up for you is "+pick.altLabel+".");
+            frV.gogginsJade.push("Zero in the books — rest today, and your first session is "+pick.altLabel+", so be ready for it.");
+          }
+          sl.textContent=tonePick(goals, frV, fSeed);
+        }
+        else if(pick && pick.isRecovery){
+          sl.textContent=tonePick(goals,{
+            chill:["Welcome in — nothing logged yet, and today's first call is recovery: "+pick.label+".", "Fresh start, gentle first call: "+pick.label+" — do that one and we build from there."],
+            normal:["No workouts yet — today's first call is recovery: "+pick.label+".", "Welcome — your starting call is "+pick.label+", so do that one and we build from there."],
+            fierce:["No workouts yet — first call: "+pick.label+", recovery, so do it properly.", "Clean slate — today: "+pick.label+", because recovery done right is a real session."],
+            goggins:["Zero in the books — first order: "+pick.label+", recovery, so do all of it.", "Nothing logged yet — today you do "+pick.label+", easy work done completely, because that's how it begins."],
+            chillJade:["Welcome in — nothing logged yet, and today's first call is recovery: "+pick.label+", just for you.", "Fresh start, gentle first call: "+pick.label+" — do that one and we'll build from there."],
+            normalJade:["No workouts yet — today's first call from me is recovery: "+pick.label+".", "Welcome — your starting call is "+pick.label+", so do that one and we'll build from there."],
+            fierceJade:["No workouts yet — first call: "+pick.label+", recovery, so do all of it properly.", "Clean slate — today: "+pick.label+", because recovery done right is a real session, understood."],
+            gogginsJade:["Zero in the books — first order: "+pick.label+", recovery, so do all of it, no skipping.", "Nothing logged yet — today you do "+pick.label+", easy work done completely, because that's how it begins with me."]}, fSeed);
+        }
+        else if(pick && pick.label){
+          var ftV={
+            chill:["Welcome in — nothing logged yet, and today's starting call is "+pick.label+", so no pressure, just give it a go.", "Fresh start — today's call: "+pick.label+", and finishing it starts your record."],
+            normal:["No workouts yet — today's starting line is "+pick.label+", so do that one and we build from there.", "Welcome — your first call is "+pick.label+", and we build from there day by day."],
+            fierce:["No workouts yet — first call: "+pick.label+", so show up and do it honestly.", "Clean slate — today: "+pick.label+", because first sessions set the standard."],
+            goggins:["Zero workouts in the books — that changes today: "+pick.label+", so show up and finish it.", "Nothing logged yet — first order: "+pick.label+", because everybody starts at zero and the ones who move, move today."],
+            chillJade:["Welcome in — nothing logged yet, and today's starting call is "+pick.label+", so no pressure, just give it a go for me.", "Fresh start — today's call: "+pick.label+", and finishing it starts your record beautifully."],
+            normalJade:["No workouts yet — today's starting line is "+pick.label+", so do that one and we'll build from there.", "Welcome — your first call from me is "+pick.label+", and we build from there day by day."],
+            fierceJade:["No workouts yet — first call: "+pick.label+", so show up and do all of it honestly.", "Clean slate — today: "+pick.label+", because first sessions set your standard."],
+            gogginsJade:["Zero workouts in the books — that changes today: "+pick.label+", so show up and finish all of it.", "Nothing logged yet — first order: "+pick.label+", because everybody starts at zero and the ones who move, move today, understood."]};
+          if(fNick){
+            ftV.chill.push("Welcome in, "+fNick+" — first call: "+pick.label+", no pressure.");
+            ftV.normal.push("Welcome, "+fNick+" — your first call is "+pick.label+".");
+            ftV.fierce.push(fNick+" — first call: "+pick.label+". Set the standard.");
+            ftV.goggins.push(fNick+" — zero in the books, and today that changes: "+pick.label+".");
+            ftV.chillJade.push("Welcome in, "+fNick+" — your first call: "+pick.label+", no pressure.");
+            ftV.normalJade.push("Welcome, "+fNick+" — your first call from me is "+pick.label+".");
+            ftV.fierceJade.push(fNick+" — first call: "+pick.label+". Set your standard.");
+            ftV.gogginsJade.push(fNick+" — zero in the books, and today that changes: "+pick.label+", all of it.");
+          }
+          sl.textContent=tonePick(goals, ftV, fSeed);
+        }
+        else sl.textContent=tonePick(goals,{
+          chill:["Welcome in — no workouts yet, so finish your first one and this line starts reading your real days.", "Fresh start — your first session in the plan below is the only assignment."],
+          normal:["No workouts yet — finish your first one and this line starts reading off what you actually did.", "Welcome — do your first session from the plan below and we build from there."],
+          fierce:["No workouts yet — the first session in the plan below is the assignment.", "Clean slate — do the first session below and this line starts working off your record."],
+          goggins:["Zero in the books — do the first session below today, because that's how everybody starts.", "Nothing logged yet — the first session's below, and no speech fixes that, doing it does."],
+          chillJade:["Welcome in — no workouts yet, so finish your first one and this line starts reading your real days for you.", "Fresh start — your first session in the plan below is your only assignment."],
+          normalJade:["No workouts yet — finish your first one and this line starts reading off what you actually did, together.", "Welcome — do your first session from the plan below and we'll build from there."],
+          fierceJade:["No workouts yet — the first session in the plan below is your assignment.", "Clean slate — do the first session below and this line starts working off your record, properly."],
+          gogginsJade:["Zero in the books — do the first session below today, because that's how everybody starts with me.", "Nothing logged yet — the first session's below, and no speech fixes that, doing it does, understood."]}, fSeed);
       }
       else sl.textContent="";
     }
@@ -16394,6 +16873,7 @@ document.querySelectorAll("#coachFocusChips [data-gfocus]").forEach(function(b){
 document.querySelectorAll("#coachEquipChips [data-equip]").forEach(function(b){
   b.addEventListener("click", function(){
     var g=coachGoals(), k=b.dataset.equip;
+    if(gymModeOn()){ toast("Gym mode is on — tap Gym to turn it off before changing equipment"); return; }
     if(k==="all"){
       if(g.equipment.length===EQUIP_LIST.length){ toast("Everything is already checked"); return; }
       g.equipment=EQUIP_LIST.map(function(e){ return e.id; });
@@ -16413,6 +16893,22 @@ document.querySelectorAll("#coachEquipChips [data-equip]").forEach(function(b){
     toast(k==="bodyweight" ? (i>=0 ? "Bodyweight off — no bodyweight work from your coach" : "Bodyweight on — bodyweight work is back in") : "Equipment saved");
   });
 });
+/* Gym button — flips the session-only flag, then re-renders
+   through the exact path a normal equipment change uses, so the
+   Coach's Plan, the builders and the Library all pick up the
+   effective equipment at once. The saved equipment is never
+   touched: coachGoals() only swaps the effective list in, and
+   saveCoachGoals() keeps writing the saved list underneath. */
+var coachGymBtnEl=$("coachGymBtn");
+if(coachGymBtnEl) coachGymBtnEl.addEventListener("click", function(){
+  var on=!gymModeOn();
+  gymSet(on);
+  aiCoachGoal="call"; renderAiCoach();
+  if(typeof renderOdEquip==="function") renderOdEquip();
+  if(typeof renderCrEquip==="function") renderCrEquip();
+  if(typeof renderLibEquipChips==="function") renderLibEquipChips();
+  toast(on ? "Gym mode on — all equipment until you close the app" : "Gym mode off — back to your saved equipment");
+});
 document.querySelectorAll("#coachToneChips [data-tone]").forEach(function(b){
   b.addEventListener("click", function(){
     var g=coachGoals(); g.tone=b.dataset.tone||"normal"; saveCoachGoals(g);
@@ -16425,6 +16921,17 @@ var coachStyleSelectEl=$("coachStyleSelect");
 if(coachStyleSelectEl) coachStyleSelectEl.addEventListener("change", function(){
   var g=coachGoals(); g.tone=coachToneNorm(coachStyleSelectEl.value); saveCoachGoals(g);
   aiCoachGoal="call"; renderAiCoach(); toast("Personality saved — "+coachToneLabel(g.tone));
+});
+/* Cam | Jade: the landing switch and the Coach Settings chips
+   write the SAME saved coach pick (goals.coach) — one stored
+   preference, two doors, kept in sync by renderAiCoach above.
+   It persists across restarts (it is a saved setting, not a
+   session flag like Gym mode). */
+document.querySelectorAll("[data-coachperson]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var g=coachGoals(); g.coach=coachPersonNorm(b.dataset.coachperson); saveCoachGoals(g);
+    aiCoachGoal="call"; renderAiCoach(); toast("Coach saved — "+coachPersonName(g.coach));
+  });
 });
 document.querySelectorAll("#coachDaysChips [data-days]").forEach(function(b){
   b.addEventListener("click", function(){
