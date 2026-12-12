@@ -1105,6 +1105,16 @@
   .ch-title{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:800;font-size:28px;letter-spacing:.04em;text-transform:uppercase;margin:0;line-height:1;color:var(--ink);}
   .ch-tag{margin-left:auto;flex:0 0 auto;background:linear-gradient(180deg,var(--grad-hi),var(--grad-lo));color:var(--accent-ink);font-family:"Barlow Condensed",sans-serif;font-weight:800;font-style:italic;font-size:14.5px;letter-spacing:.05em;text-transform:uppercase;padding:5px 13px;border-radius:6px;transform:skewX(-10deg);box-shadow:0 4px 12px var(--pglow2);}
   .ch-tag span{display:inline-block;transform:skewX(10deg);}
+  /* Equipment-needed icons (Coach pick hero + Home Your Stack
+     cards): solid glyphs in the theme accent with a tiny label
+     under each — fill reads --cyan so all five themes carry. */
+  .gearrow{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;}
+  .gearic{display:flex;flex-direction:column;align-items:center;gap:2px;}
+  .gearic svg{height:25px;width:auto;display:block;fill:var(--cyan);}
+  .callhero .gearic svg{height:26px;}
+  .gearic span{font-size:10px;line-height:1.15;font-weight:600;color:var(--muted);text-align:center;white-space:nowrap;}
+  .gearic.more b{height:25px;display:flex;align-items:center;font-size:14px;line-height:1;color:var(--cyan);}
+  .callhero .gearic.more b{height:26px;}
   @media (max-width:380px){ .ch-title{font-size:24px;} .ch-tag{font-size:13px;padding:5px 10px;} }
   .coachrows{margin:14px 0 4px;display:flex;flex-direction:column;gap:10px;}
   .coachrow{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:12px 14px;color:var(--ink);cursor:pointer;}
@@ -2127,6 +2137,7 @@ try{ if("audioSession" in navigator) navigator.audioSession.type="transient"; }c
             <p class="ch-name" id="callHeroName">—</p>
             <p class="ch-focus" id="callHeroFocus"></p>
             <p class="muted small" id="callHeroMeta" style="margin:4px 0 0;"></p>
+            <div id="callHeroGear" class="hidden"></div>
           </div>
         </div>
         <button class="ch-start" id="callHeroStart" type="button">▶ Start today&rsquo;s workout</button>
@@ -6281,7 +6292,7 @@ function renderStack(){
   selectedIds.map(findRoutine).filter(Boolean).forEach(function(r,idx){
     totalEx+=r.items.length; r.items.forEach(function(it){ totalSets+=it[2]; });
     var d=document.createElement("div"); d.className="stackitem"; d.draggable=true; d.dataset.dragid=r.id;
-    d.innerHTML='<span class="draghandle" title="Drag to reorder" aria-hidden="true">⠿</span><span class="stacknum">'+(idx+1)+'</span><div class="grow"><b>'+esc(r.name)+'</b><div class="muted small">'+esc(r.cat)+(r.level?" · "+esc(r.level):"")+' · '+r.items.length+' exercises · '+fmtEstMin(routineEstSecs(r))+(routineModeLabel(r)?' · '+routineModeLabel(r):"")+'</div></div>'+
+    d.innerHTML='<span class="draghandle" title="Drag to reorder" aria-hidden="true">⠿</span><span class="stacknum">'+(idx+1)+'</span><div class="grow"><b>'+esc(r.name)+'</b><div class="muted small">'+esc(r.cat)+(r.level?" · "+esc(r.level):"")+' · '+r.items.length+' exercises · '+fmtEstMin(routineEstSecs(r))+(routineModeLabel(r)?' · '+routineModeLabel(r):"")+'</div>'+(typeof gearRowHTML==="function" ? gearRowHTML(r) : "")+'</div>'+
       '<button class="iconbtn" data-up="'+r.id+'" aria-label="Move '+esc(r.name)+' up">↑</button>'+
       '<button class="iconbtn" data-down="'+r.id+'" aria-label="Move '+esc(r.name)+' down">↓</button>'+
       '<button class="iconbtn" data-rm="'+r.id+'" aria-label="Remove '+esc(r.name)+' from stack">×</button>';
@@ -11373,7 +11384,7 @@ function duckMusic(){
   try{ if("audioSession" in navigator && navigator.audioSession.type!=="transient") navigator.audioSession.type="transient"; }catch(e){}
 }
 duckMusic();
-function audio(){ duckMusic(); if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC&&AC.state==="suspended") AC.resume(); return AC; }
+function audio(){ duckMusic(); if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC&&AC.state!=="running"&&AC.state!=="closed"){ try{ var p=AC.resume(); if(p&&p.catch)p.catch(function(){}); }catch(e){} } return AC; }
 /* ---- Quiet mode ----
    One shared setting with two switches — Stack tab (optQuiet) and
    the workout screen (runQuiet) — kept in the normal saved memory
@@ -11513,7 +11524,11 @@ var waCtx=null, waBufCache={}, waPending={}, waSources=[], waSeqTimer=null;
 function waGetCtx(){
   duckMusic();
   if(!waCtx){ try{ waCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ waCtx=null; } }
-  if(waCtx && waCtx.state==="suspended"){ try{ waCtx.resume(); }catch(e){} }
+  /* Resume from ANY paused state, not just "suspended": iOS parks
+     the context in the non-standard "interrupted" state when the
+     page is backgrounded (tab out with music playing), and a
+     context left there swallows every clip scheduled on it. */
+  if(waCtx && waCtx.state!=="running" && waCtx.state!=="closed"){ try{ var p=waCtx.resume(); if(p&&p.catch)p.catch(function(){}); }catch(e){} }
   return waCtx;
 }
 function waLoad(path){
@@ -11563,22 +11578,43 @@ function playClipSeq(paths, onDone, onFail){
       else { failed=true; noteClipGap(paths[i]); }
     }
     if(!playable){ if(failed && onFail) onFail(); else if(onDone) onDone(); return; }
-    var t=ctx.currentTime+0.03;
-    for(i=0;i<bufs.length;i++){
-      b=bufs[i]; if(!b) continue;
-      var src=ctx.createBufferSource();
-      src.buffer=b; src.connect(ctx.destination);
-      try{ src.start(t+total); }catch(e){}
-      waSources.push(src);
-      total+=b.duration+0.04;
+    function schedule(){
+      var t=ctx.currentTime+0.03;
+      for(i=0;i<bufs.length;i++){
+        b=bufs[i]; if(!b) continue;
+        var src=ctx.createBufferSource();
+        src.buffer=b; src.connect(ctx.destination);
+        try{ src.start(t+total); }catch(e){}
+        waSources.push(src);
+        total+=b.duration+0.04;
+      }
+      total-=0.04;
+      waSeqTimer=setTimeout(function(){
+        waSeqTimer=null;
+        if(gen!==clipGen) return;
+        waSources=[];
+        if(failed && onFail) onFail(); else if(onDone) onDone();
+      }, Math.ceil((total+0.06)*1000));
     }
-    total-=0.04;
-    waSeqTimer=setTimeout(function(){
-      waSeqTimer=null;
+    if(ctx.state==="running"){ schedule(); return; }
+    /* Context paused — iOS "interrupted" after tabbing away with
+       music playing, or plain "suspended". resume() is async, so
+       wait for it to settle (briefly) before scheduling, or the
+       first announcement back is swallowed. If it still won't
+       run, the <audio> fallback speaks instead of scheduling
+       into silence. Playback only: the transient audio-session
+       type is untouched, so other apps' music keeps playing. */
+    var resumed=null;
+    try{ resumed=ctx.resume(); }catch(e){}
+    var wait=(resumed&&resumed.then)
+      ? Promise.race([resumed.catch(function(){}), new Promise(function(r){ setTimeout(r,600); })])
+      : Promise.resolve();
+    wait.then(function(){
       if(gen!==clipGen) return;
-      waSources=[];
-      if(failed && onFail) onFail(); else if(onDone) onDone();
-    }, Math.ceil((total+0.06)*1000));
+      if(!clipGate()){ if(onDone) onDone(); return; }
+      if(ctx.state==="running") schedule();
+      else playClipSeqLegacy(paths, onDone, onFail);
+    });
   });
 }
 /* Fallback player: the original <audio>-element chaining, used
@@ -14966,6 +15002,58 @@ function coachRoutineGear(r){
   if(r.cat==="Dumbbells" && out.indexOf("dumbbell")<0) out.push("dumbbell");
   return out;
 }
+/* Equipment-needed icons: solid glyphs shown on the Coach pick
+   hero card and each Home Your Stack card, so the gear a workout
+   needs is visible before Start. The set is derived from the
+   routine alone via coachRoutineGear — warm-up/cool-down bookend
+   moves never add gear. The bodyweight push-up glyph is the
+   "you need nothing" signal: it shows only when the gear list
+   is empty (a mixed workout shows just its gear). Icons render
+   in EQUIP_LIST order with running last, capped at five plus a
+   "+N" overflow. Fill comes from the .gearic CSS (theme accent
+   variable), so every theme carries; hub/window cutouts use
+   fill-rule evenodd, never a hard-coded background color. */
+var GEAR_ICONS={
+  bodyweight:{vb:"0 0 64 44", label:"Bodyweight", svg:'<circle cx="12" cy="12" r="6.5"/><path d="M14 14 L45 24 l12 9 -3.5 5 -11-8.5 -27-7z"/><path d="M17 19 L13 38 h8 L24 23z"/><path d="M6 38h17v4.5H6z"/>'},
+  dumbbell:{vb:"0 0 48 48", label:"Dumbbells", svg:'<rect x="16" y="21" width="16" height="6" rx="3"/><rect x="10" y="12" width="7" height="24" rx="3"/><rect x="31" y="12" width="7" height="24" rx="3"/><rect x="3" y="17" width="6" height="14" rx="3"/><rect x="39" y="17" width="6" height="14" rx="3"/>'},
+  kettlebell:{vb:"0 0 48 48", label:"Kettlebell", svg:'<path d="M12 25a12 12 0 0 1 24 0l-5.5 0a6.5 6.5 0 0 0-13 0z"/><path d="M12 33a12 12 0 0 0 24 0c0-6-5-9-12-9s-12 3-12 9z"/>'},
+  pullup:{vb:"0 0 48 48", label:"Pull-up bar", svg:'<rect x="3" y="7" width="42" height="5.5" rx="2.75"/><circle cx="24" cy="24" r="5"/><path d="M17 12l4 7h6l4-7h4.5L28 25l2.5 17h-5L24 31l-1.5 11h-5L20 25l-7.5-13z"/>'},
+  bench:{vb:"0 0 48 48", label:"Bench", svg:'<rect x="4" y="19" width="40" height="7" rx="3.5"/><path d="M11 26h6l-2 12h-5zM31 26h6l2 12h-5z"/><rect x="6" y="38" width="14" height="4" rx="2"/><rect x="28" y="38" width="14" height="4" rx="2"/>'},
+  bands:{vb:"0 0 48 48", label:"Bands", svg:'<rect x="6" y="8" width="7" height="12" rx="3.5"/><rect x="35" y="8" width="7" height="12" rx="3.5"/><path d="M9.5 18c0 18 29 18 29 0l-5.5 0c0 11-18 11-18 0z"/>'},
+  jumprope:{vb:"0 0 48 48", label:"Jump rope", svg:'<rect x="8" y="5" width="6" height="11" rx="3"/><rect x="34" y="5" width="6" height="11" rx="3"/><path d="M11 14c0 20 26 20 26 0l-5 0c0 13-16 13-16 0z"/>'},
+  barbell:{vb:"0 0 48 48", label:"Barbell", svg:'<rect x="3" y="21" width="42" height="6" rx="3"/><rect x="9" y="13" width="6" height="22" rx="2"/><rect x="33" y="13" width="6" height="22" rx="2"/><rect x="16" y="16" width="4" height="16" rx="2"/><rect x="28" y="16" width="4" height="16" rx="2"/>'},
+  cable:{vb:"0 0 48 48", label:"Cable", svg:'<rect x="9" y="4" width="6" height="40" rx="2"/><rect x="9" y="4" width="22" height="6" rx="2"/><circle cx="33" cy="15" r="6"/><rect x="30.5" y="19" width="5" height="9"/><rect x="23" y="28" width="20" height="5" rx="2.5"/>'},
+  latpulldown:{vb:"0 0 48 48", label:"Lat pulldown", svg:'<rect x="6" y="4" width="6" height="40" rx="2"/><rect x="3" y="42" width="16" height="4" rx="2"/><rect x="6" y="4" width="31" height="6" rx="2"/><rect x="32.5" y="10" width="3" height="8"/><rect x="19" y="18" width="28" height="5" rx="2.5"/><rect x="20" y="34" width="20" height="5" rx="2.5"/><rect x="28" y="39" width="5" height="5"/><rect x="23" y="42.5" width="15" height="3.5" rx="1.75"/>'},
+  seatedrow:{vb:"0 0 48 48", label:"Seated row", svg:'<rect x="4" y="6" width="11" height="36" rx="2"/><rect x="15" y="21" width="13" height="3.5"/><rect x="28" y="16.5" width="5" height="13" rx="2.5"/><rect x="33" y="33" width="13" height="5" rx="2.5"/><rect x="37" y="38" width="4.5" height="4"/><rect x="3" y="42" width="43" height="4" rx="2"/>'},
+  chestpress:{vb:"0 0 48 48", label:"Chest press", svg:'<rect x="10" y="10" width="7" height="24" rx="3"/><rect x="10" y="34" width="20" height="6" rx="3"/><rect x="15" y="40" width="5" height="4"/><rect x="7" y="43" width="26" height="4" rx="2"/><rect x="17" y="15" width="19" height="5" rx="2.5"/><rect x="33" y="11" width="5" height="15" rx="2.5"/>'},
+  legpress:{vb:"0 0 48 48", label:"Leg press", svg:'<path d="M36 4 L44 9 L36 24 L28 19 Z"/><path d="M14 36 L30 18 L34 21 L19 39 Z"/><path d="M4 35 L7 19 L13 20 L12 35 Z"/><rect x="5" y="34" width="16" height="6" rx="3"/><rect x="10" y="40" width="5" height="3"/><rect x="3" y="42" width="26" height="4" rx="2"/>'},
+  legcurl:{vb:"0 0 48 48", label:"Leg curl/ext", svg:'<rect x="4" y="26" width="26" height="6" rx="3"/><rect x="8" y="32" width="5" height="10"/><rect x="4" y="42" width="20" height="4" rx="2"/><circle cx="35" cy="29" r="5.5"/><path d="M35 29 L43 39 l-4.5 3.5 L31.5 33z"/><rect x="34" y="39" width="12" height="6.5" rx="3.25"/>'},
+  treadmill:{vb:"0 0 48 48", label:"Treadmill", svg:'<path d="M6 36h34l3 6H9z"/><path d="M35 36L29 12h5l6 24z"/><rect x="24" y="7" width="16" height="7" rx="3"/>'},
+  bike:{vb:"0 0 48 48", label:"Bike", svg:'<path fill-rule="evenodd" d="M3 33a10 10 0 1 0 20 0a10 10 0 1 0-20 0M9.5 33a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M27 33a10 10 0 1 0 20 0a10 10 0 1 0-20 0M33.5 33a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0"/><path d="M13 33l9-14h9l6 14h-5l-4-10h-7l-5 10z"/><rect x="17" y="13" width="11" height="4" rx="2"/><path d="M30 20l3-5h4l-3 5z"/><rect x="27" y="11" width="11" height="4" rx="2"/>'},
+  rower:{vb:"0 0 48 48", label:"Rower", svg:'<path fill-rule="evenodd" d="M25 29a11 11 0 1 0 22 0a11 11 0 1 0-22 0M32.5 29a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0"/><rect x="4" y="35" width="27" height="5" rx="2"/><rect x="11" y="29" width="12" height="6" rx="2.5"/><path d="M30 24L14 12l3-4 16 12z"/>'},
+  elliptical:{vb:"0 0 48 48", label:"Elliptical", svg:'<path fill-rule="evenodd" d="M2 35a10 10 0 1 0 20 0a10 10 0 1 0-20 0M8.5 35a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0"/><path d="M12 35 L34 28 l1.5 5 L14 40z"/><rect x="27" y="24" width="15" height="4.5" rx="2.25"/><path d="M36 32 L41 11 h5.5 L42 32z"/><path d="M41 13 L33 21 l3 3.5 L44 16.5z"/><rect x="34" y="5" width="14" height="6.5" rx="3"/>'},
+  stair:{vb:"0 0 48 48", label:"Stair climber", svg:'<path d="M5 44 V37 h9 V29 h9 V21 h9 V13 h11 v31z"/><path d="M7 29 L35 5 l3.5 4 L11 33z"/><rect x="35.5" y="8" width="4" height="5"/>'},
+  running:{vb:"0 0 48 48", label:"Running", svg:'<path d="M4 34c8 0 12-2 16-6l6-6c2 4 6 6 10 7l8 2v5H4z"/><rect x="4" y="38" width="40" height="5" rx="2.5"/>'}
+};
+function gearRowHTML(r){
+  if(!r) return "";
+  var gear=[];
+  coachRoutineGear(r).forEach(function(g){
+    if(g && g!=="bodyweight" && GEAR_ICONS[g] && gear.indexOf(g)<0) gear.push(g);
+  });
+  if(!gear.length) gear=["bodyweight"];
+  var order=EQUIP_LIST.map(function(e){ return e.id; }); order.push("running");
+  gear.sort(function(a,b){ return order.indexOf(a)-order.indexOf(b); });
+  var show=gear.slice(0,5), extra=gear.length-show.length;
+  var names=show.map(function(g){ return GEAR_ICONS[g].label; }).join(", ")+(extra>0 ? ", and "+extra+" more" : "");
+  var html='<div class="gearrow" role="img" aria-label="Equipment needed: '+names+'">';
+  show.forEach(function(g){
+    var ic=GEAR_ICONS[g];
+    html+='<div class="gearic" aria-hidden="true"><svg viewBox="'+ic.vb+'" focusable="false">'+ic.svg+'</svg><span>'+ic.label+'</span></div>';
+  });
+  if(extra>0) html+='<div class="gearic more" aria-hidden="true"><b>+'+extra+'</b><span>more</span></div>';
+  return html+'</div>';
+}
 function coachRoutineEligible(r, goals){
   if(!r) return false;
   var eq=equipNorm(goals && goals.equipment);
@@ -17466,14 +17554,19 @@ function renderAiCoach(){
      load-into-stack action as the Load button below. --- */
   var heroEl=$("callHero");
   if(heroEl){
-    var hName=$("callHeroName"), hFocus=$("callHeroFocus"), hMeta=$("callHeroMeta"), hImg=$("callHeroImg"), hStart=$("callHeroStart");
+    var hName=$("callHeroName"), hFocus=$("callHeroFocus"), hMeta=$("callHeroMeta"), hImg=$("callHeroImg"), hStart=$("callHeroStart"), hGearEl=$("callHeroGear");
     if(pick.isRest){
       if(hName) hName.textContent="Rest day";
       if(hFocus) hFocus.textContent=pick.pickedRest ? "Your picked rest day — steps only, nothing assigned." : "Planned rest — part of your training week.";
       if(hMeta) hMeta.textContent=pick.altLabel ? ("Next session: "+pick.altLabel) : "";
+      if(hGearEl){ hGearEl.innerHTML=""; hGearEl.classList.add("hidden"); }
       if(hImg) hImg.classList.add("hidden");
       if(hStart) hStart.classList.add("hidden");
     } else {
+      if(hGearEl){
+        if(r){ hGearEl.innerHTML=gearRowHTML(r); hGearEl.classList.remove("hidden"); }
+        else { hGearEl.innerHTML=""; hGearEl.classList.add("hidden"); }
+      }
       if(hName) hName.textContent=pick.label;
       if(hFocus) hFocus.textContent=pick.isRecovery ? "Recovery day" : (COACH_FOCUS_LABEL[pick.key] ? ("Focus: "+COACH_FOCUS_LABEL[pick.key]) : "");
       if(hMeta){
@@ -21527,7 +21620,7 @@ $("repPlus").addEventListener("click", function(){ if(!S||S.phase!=="work")retur
 $("repMinus").addEventListener("click", function(){ if(!S||S.phase!=="work")return; S.rep=Math.max(0,S.rep-1); $("repNow").textContent=S.rep; });
 $("restPlusRun").addEventListener("click", function(){ if(!S||S.phase!=="rest")return; S.restTotal=(S.restTotal||restSeconds)+15; if(S.paused){ S.remainMs+=15000; $("restClock").textContent=fmtClock(S.remainMs/1000); } else S.endAt+=15000; if(typeof syncRestRing==="function") syncRestRing(); });
 $("restMinusRun").addEventListener("click", function(){ if(!S||S.phase!=="rest")return; if(S.paused){ S.remainMs=Math.max(1000,S.remainMs-15000); $("restClock").textContent=fmtClock(S.remainMs/1000); } else S.endAt=Math.max(Date.now()+1000, S.endAt-15000); if(typeof syncRestRing==="function") syncRestRing(); });
-document.addEventListener("visibilitychange", function(){ if(!document.hidden) tick(); });
+document.addEventListener("visibilitychange", function(){ if(!document.hidden){ tick(); duckMusic(); waGetCtx(); audio(); } });
 
 /* ============ TIMER RINGS (rest sheet + main work timer) ============
    Both countdowns draw as rings, Hevy-style: the number is the
