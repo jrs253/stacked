@@ -1115,6 +1115,33 @@
   .gearic span{font-size:10px;line-height:1.15;font-weight:600;color:var(--muted);text-align:center;white-space:nowrap;}
   .gearic.more b{height:25px;display:flex;align-items:center;font-size:14px;line-height:1;color:var(--cyan);}
   .callhero .gearic.more b{height:26px;}
+  .gearrow[data-gear-routine]{cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  /* Per-workout gear legend + pre-workout "Grab your gear" sheet:
+     one row per piece of gear this workout needs — glyph, name,
+     the moves that need it, and (grab sheet, weighted gear only)
+     a weight stepper. Theme variables throughout. */
+  .gearlegend-row{display:flex;gap:14px;align-items:center;padding:12px 2px;border-top:1px solid var(--line);}
+  .gearlegend-row:first-child{border-top:0;}
+  .gearlegend-ic{flex:0 0 44px;display:flex;justify-content:center;}
+  .gearlegend-ic svg{height:34px;width:auto;display:block;fill:var(--cyan);}
+  .gearlegend-main{flex:1;min-width:0;}
+  .gearlegend-main b{font-size:17px;display:block;line-height:1.2;}
+  .gearlegend-main span{font-size:13.5px;color:var(--muted);display:block;margin-top:2px;line-height:1.4;}
+  .grab-stepper{flex:0 0 auto;display:flex;align-items:center;gap:6px;}
+  .grab-stepper .iconbtn{width:42px;height:42px;min-height:42px;font-size:20px;}
+  .grab-stepper .winput{width:66px !important;min-height:42px;padding:6px;text-align:center;font-weight:700;font-size:17px !important;}
+  .grab-lb{font-size:13px;font-weight:700;color:var(--muted);}
+  .grab-actions{display:flex;gap:10px;margin-top:16px;}
+  .grab-actions .btn{min-height:56px;}
+  .grab-actions .grab-go{flex:1;font-family:"Barlow Condensed",sans-serif;font-size:23px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;}
+  @media (max-width:430px){
+    .gearlegend-row{gap:10px;}
+    .gearlegend-ic{flex-basis:34px;}
+    .gearlegend-ic svg{height:28px;}
+    .grab-stepper{gap:4px;}
+    .grab-stepper .iconbtn{width:38px;height:42px;}
+    .grab-stepper .winput{width:56px !important;}
+  }
   @media (max-width:380px){ .ch-title{font-size:24px;} .ch-tag{font-size:13px;padding:5px 10px;} }
   .coachrows{margin:14px 0 4px;display:flex;flex-direction:column;gap:10px;}
   .coachrow{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:12px 14px;color:var(--ink);cursor:pointer;}
@@ -3381,6 +3408,36 @@ try{ if("audioSession" in navigator) navigator.audioSession.type="transient"; }c
     </div>
   </section>
 </main>
+
+<!-- Per-workout gear legend: tapping a gear icon row lists only
+     that workout's equipment and the moves that need it. -->
+<div id="gearLegendSheet" class="runsheet hidden" role="dialog" aria-modal="true" aria-label="Equipment for this workout">
+  <div class="runsheet-in">
+    <div class="row between">
+      <h3 class="runsheet-title">What you need</h3>
+      <button class="iconbtn" id="gearLegendClose" type="button" aria-label="Close equipment list">&times;</button>
+    </div>
+    <p class="muted small" id="gearLegendSub" style="margin:4px 0 6px;"></p>
+    <div id="gearLegendBody"></div>
+  </div>
+</div>
+
+<!-- Grab your gear: pre-workout weight screen, shown after Start
+     and before the warm-up when the workout uses weighted gear. -->
+<div id="grabGearSheet" class="runsheet hidden" role="dialog" aria-modal="true" aria-label="Grab your gear">
+  <div class="runsheet-in">
+    <div class="row between">
+      <h3 class="runsheet-title">Grab your gear</h3>
+      <button class="iconbtn" id="grabGearClose" type="button" aria-label="Back, do not start yet">&times;</button>
+    </div>
+    <p class="muted small" style="margin:4px 0 6px;">Set your weights now and they carry through the whole workout. Last time&rsquo;s weights are already filled in.</p>
+    <div id="grabGearBody"></div>
+    <div class="grab-actions">
+      <button class="btn" id="grabGearBack" type="button">Back</button>
+      <button class="btn primary grab-go" id="grabGearGo" type="button">Let&rsquo;s go</button>
+    </div>
+  </div>
+</div>
 
 <nav id="mainNav">
   <button data-view="today" class="active"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.2 12 3.5l8.5 7.7"/><path d="M5.8 9.8V20h12.4V9.8"/><path d="M9.8 20v-5.8h4.4V20"/></svg></span>Home</button>
@@ -12116,10 +12173,6 @@ function startWorkout(){
     return;
   }
   $("startHint").classList.add("hidden");
-  /* Running a Coach-composed workout is what saves it: any
-     ephemeral Coach routine in the stack is promoted to a real
-     Coach-built routine now (fitted preset copies never are). */
-  if(typeof promoteStackedCoachRoutines==="function") promoteStackedCoachRoutines();
   waGetCtx(); // unlock the one audio context on the tap
   /* A running session at the top of the stack runs on the run
      screen (lap timer + mile times; distance added at the end),
@@ -12127,8 +12180,26 @@ function startWorkout(){
      the stack. */
   var firstR=selectedIds.length ? findRoutine(selectedIds[0]) : null;
   if(firstR && firstR.runSession){ discardAdj(firstR.id); startRunSession(firstR); return; }
+  /* Grab your gear: when the stack uses weighted gear, one quick
+     pre-workout screen sets the weight per piece of gear before
+     the warm-up, so it is never forgotten mid-set. Bodyweight /
+     no-weighted-gear stacks (yoga included — its gear list is
+     empty) skip straight to the session. Backing out of the
+     sheet starts nothing: no session, no promotion, no save. */
+  if(typeof maybeGrabGear==="function" && maybeGrabGear(function(weights){ beginWorkout(weights); })) return;
+  beginWorkout(null);
+}
+function beginWorkout(grabWeights){
+  /* Running a Coach-composed workout is what saves it: any
+     ephemeral Coach routine in the stack is promoted to a real
+     Coach-built routine now (fitted preset copies never are). */
+  if(typeof promoteStackedCoachRoutines==="function") promoteStackedCoachRoutines();
   var lp0=$("runLapPane"); if(lp0) lp0.classList.add("hidden");
   resetSessionWeights();
+  /* Weights set on the Grab your gear screen seed the session
+     carry: every step on that gear prefills from byEquip, and
+     the per-move pill still wins if it is changed mid-workout. */
+  if(grabWeights){ for(var gk in grabWeights){ if(grabWeights[gk]>0) sessionWeights.byEquip[gk]=String(grabWeights[gk]); } }
   S={ steps:buildSteps(), i:0, phase:"work", endAt:0, remainMs:0, paused:false, pauseStart:0, pausedAccum:0,
       rep:0, done:0, skipped:0, startAt:Date.now(), lastCredit:false, lastBeep:null, names:selectedIds.map(findRoutine).filter(Boolean).map(function(r){return r.name;}) };
   /* This run's voice, fixed at the Start tap: Shanti for a pure
@@ -12828,7 +12899,7 @@ if(runDoneSkipBtn) runDoneSkipBtn.addEventListener("click", function(){
    this. Every storage access is wrapped, so a browser that blocks it
    just falls back to remembering for this visit only. */
 var MEM_KEY="stacked.memory.v1";
-var memFallback={history:[],weights:{},goals:null,voice:"",quiet:false,listen:false,alwaysOn:true,lastPerf:{},onboardDismissed:false,nickname:"",nicknameAsked:false,perfLog:[],readiness:null,planner:{rest:{},swaps:{},choice:null},autoStack:{ids:[],sig:null,doneDate:null,doneCount:0},askDirectives:[],askSore:null,coverageTarget:10,cardioTarget:90,shantiMins:20,shantiType:"Full Body",shantiFlowMins:15,shantiFlowTags:[],shantiFlows:[],shantiPickLevel:"Any",shantiBuildLevel:"Any",shantiFlowDiff:"Any"};
+var memFallback={history:[],weights:{},gearWeights:{},goals:null,voice:"",quiet:false,listen:false,alwaysOn:true,lastPerf:{},onboardDismissed:false,nickname:"",nicknameAsked:false,perfLog:[],readiness:null,planner:{rest:{},swaps:{},choice:null},autoStack:{ids:[],sig:null,doneDate:null,doneCount:0},askDirectives:[],askSore:null,coverageTarget:10,cardioTarget:90,shantiMins:20,shantiType:"Full Body",shantiFlowMins:15,shantiFlowTags:[],shantiFlows:[],shantiPickLevel:"Any",shantiBuildLevel:"Any",shantiFlowDiff:"Any"};
 var memCache=null;
 /* Muscle Coverage weekly target (sets per week), set with the
    slider in the Muscle Coverage panel: 6 to 25, stepping by 1
@@ -12869,9 +12940,22 @@ function shantiLvlNorm(v){ return ["Beginner","Intermediate","Advanced"].indexOf
    or skipped, so it is asked once and never nags again. */
 function nicknameNorm(v){ return (typeof v==="string") ? v.trim().slice(0,24) : ""; }
 function userNickname(){ try{ return nicknameNorm(memLoad().nickname); }catch(e){ return ""; } }
+/* Last-used weight per piece of weighted gear (lb), set on the
+   pre-workout Grab your gear screen and prefilled there next
+   time. Stored additively in the same on-device memory — older
+   saves and backups without the field simply read as no weights
+   set yet. Only sane positive numbers survive. */
+function gearWeightsNorm(v){
+  var out={};
+  if(v && typeof v==="object"){
+    for(var k in v){ var n=Number(v[k]); if(isFinite(n) && n>0 && n<=2000) out[k]=Math.round(n*10)/10; }
+  }
+  return out;
+}
 function memNormalize(p){
   return {history:Array.isArray(p.history) ? p.history : [],
           weights:(p.weights && typeof p.weights==="object") ? p.weights : {},
+          gearWeights:gearWeightsNorm(p.gearWeights),
           goals:(p.goals && typeof p.goals==="object") ? p.goals : null,
           voice:(typeof p.voice==="string" ? p.voice : ""),
           quiet:!!p.quiet,
@@ -13372,8 +13456,43 @@ function renderMemory(){
 var sessionWeights={byEx:{}, byEquip:{}};
 var wEdited=false;
 function resetSessionWeights(){ sessionWeights={byEx:{}, byEquip:{}}; wEdited=false; }
-function equipKeyFor(name){
-  try{ var e=exByName(name); if(e && e.equipment) return e.equipment; }catch(err){}
+/* The weighted gear a move's how-to plainly calls for, or null.
+   Plain-named moves in geared routines ("Renegade Row" — a hand on
+   each dumbbell) carry their gear in the instructions, not the
+   name; the first gear mentioned is the one being used. */
+function gearFromHowTo(how){
+  var low=String(how||"").toLowerCase();
+  var pats=[[ /\bdumbbells?\b/, "dumbbell"],[ /\bkettlebell\b/, "kettlebell"],[ /\bbarbell\b/, "barbell"],
+            [ /lat pulldown/, "latpulldown"],[ /seated row machine/, "seatedrow"],[ /chest press machine/, "chestpress"],
+            [ /leg press/, "legpress"],[ /leg (curl|extension)/, "legcurl"],[ /cable machine/, "cable"]];
+  var best=null, bestAt=Infinity;
+  pats.forEach(function(pr){ var m=low.match(pr[0]); if(m && m.index<bestAt){ bestAt=m.index; best=pr[1]; } });
+  return best;
+}
+function equipKeyFor(name, routine, how){
+  /* coachMoveGear reads the name in routine context (a goblet
+     squat is dumbbell work inside a dumbbell routine, kettlebell
+     work elsewhere) — the same gear ids the Grab your gear
+     screen seeds, so its weights preset this move's pill. */
+  try{
+    if(typeof coachMoveGear==="function"){
+      var g=coachMoveGear(name, routine||null);
+      if(g && g!=="bodyweight") return g;
+      /* Name reads bodyweight: trust the how-to only when that
+         gear is already part of this workout (the routine's gear
+         list, or a weight set for it on the Grab screen) — an
+         optional-equipment mention in a bodyweight routine
+         never re-keys the move. */
+      var hg=gearFromHowTo(how);
+      if(hg){
+        var inRoutine=false;
+        try{ inRoutine=!!routine && typeof coachRoutineGear==="function" && coachRoutineGear(routine).indexOf(hg)>=0; }catch(e2){}
+        if(inRoutine || sessionWeights.byEquip[hg]!=null) return hg;
+      }
+      return g || "other";
+    }
+  }catch(err){}
+  try{ var e=exByName(name); if(e && e.equipment) return e.equipment; }catch(err2){}
   return "other";
 }
 var EQUIP_WORD={dumbbell:"dumbbell",kettlebell:"kettlebell",barbell:"barbell",cable:"cable-machine",bands:"resistance-band",bench:"bench",pullup:"pull-up bar",jumprope:"jump-rope",legpress:"leg-press",latpulldown:"lat-pulldown",seatedrow:"seated-row",chestpress:"chest-press",legcurl:"leg-machine",bodyweight:"bodyweight",other:"weighted"};
@@ -13388,13 +13507,14 @@ function updateWeightRow(st){
   if(!st || st.warm || st.cool){ box.classList.add("hidden"); if(ltBox) ltBox.classList.add("hidden"); return; }
   box.classList.remove("hidden");
   wEdited=false;
-  var eqKey=equipKeyFor(st.name);
+  var _wRoutine=(st.rIdx>=0 && selectedIds[st.rIdx]) ? findRoutine(selectedIds[st.rIdx]) : null;
+  var eqKey=equipKeyFor(st.name, _wRoutine, st.how);
   var sessEx=sessionWeights.byEx[st.name];
   var sessEq=(sessEx==null) ? sessionWeights.byEquip[eqKey] : null;
   var last=lastWeightFor(st.name);
   var val, note;
   if(sessEx!=null){ val=sessEx; note="The "+sessEx+" lb you set earlier in this workout."; }
-  else if(sessEq!=null){ val=sessEq; note="Carried over: the "+sessEq+" lb you set for "+equipWord(eqKey)+" work earlier in this workout. Change it and the new weight carries."; }
+  else if(sessEq!=null){ val=sessEq; note="Carried over: the "+sessEq+" lb set for "+equipWord(eqKey)+" work this workout. Change it and the new weight carries."; }
   else if(last!=null){ val=last; note="Last time: "+last+" lb"; }
   else { val=""; note="First time logging this move — set a weight and it carries to the rest of this workout."; }
   $("wInput").value = val;
@@ -13405,6 +13525,7 @@ function updateWeightRow(st){
   var _wp=$("weightPill"); if(_wp) _wp.setAttribute("aria-expanded","false");
   if(typeof syncWeightPill==="function") syncWeightPill();
   box.dataset.exname=st.name;
+  box.dataset.eqkey=eqKey;
   /* "Last time" target, right on the exercise step: last weight and
      reps for THIS move, with a quiet beat-it nudge. */
   if(ltBox && ltText){
@@ -13433,7 +13554,7 @@ function commitWeight(raw){
   var box=$("weightBox"); if(!box || !box.dataset.exname) return;
   var v=String(raw==null?"":raw).trim();
   var edited=wEdited; wEdited=false;
-  var eqKey=equipKeyFor(box.dataset.exname);
+  var eqKey=box.dataset.eqkey || equipKeyFor(box.dataset.exname);
   if(v===""){ saveWeightFor(box.dataset.exname, ""); saveLastPerf(box.dataset.exname, null, null); if(edited){ delete sessionWeights.byEx[box.dataset.exname]; delete sessionWeights.byEquip[eqKey]; } $("wLast").textContent="First time logging this move."; syncWeightPill(); return; }
   var n=Number(v); if(isNaN(n)||n<0) return;
   saveWeightFor(box.dataset.exname, String(n));
@@ -13505,7 +13626,7 @@ function buildBackupObject(){
   var m=memLoad();
   var plan=null; try{ plan=coachPlan || JSON.parse(localStorage.getItem(COACH_KEY)||"null"); }catch(e){}
   return {app:"Stacked", kind:"stacked-backup", v:1, exportedAt:new Date().toISOString(),
-          memory:{history:m.history, weights:m.weights, goals:m.goals, voice:m.voice||"", quiet:!!m.quiet, listen:!!m.listen, alwaysOn:m.alwaysOn!==false, lastPerf:m.lastPerf||{}, onboardDismissed:!!m.onboardDismissed, nickname:m.nickname||"", nicknameAsked:!!m.nicknameAsked, perfLog:m.perfLog||[], readiness:m.readiness||null, planner:m.planner||{rest:{},swaps:{}}, autoStack:(m.autoStack && typeof m.autoStack==="object") ? m.autoStack : {ids:[],sig:null}, myStacksSort:m.myStacksSort||"newest", myStacksOpen:m.myStacksOpen!==false, askDirectives:m.askDirectives||[], askSore:m.askSore||null, coverageTarget:m.coverageTarget, cardioTarget:m.cardioTarget, coachBuilt:m.coachBuilt||[], customRoutines:m.customRoutines||[], profile:m.profile||null},
+          memory:{history:m.history, weights:m.weights, gearWeights:m.gearWeights||{}, goals:m.goals, voice:m.voice||"", quiet:!!m.quiet, listen:!!m.listen, alwaysOn:m.alwaysOn!==false, lastPerf:m.lastPerf||{}, onboardDismissed:!!m.onboardDismissed, nickname:m.nickname||"", nicknameAsked:!!m.nicknameAsked, perfLog:m.perfLog||[], readiness:m.readiness||null, planner:m.planner||{rest:{},swaps:{}}, autoStack:(m.autoStack && typeof m.autoStack==="object") ? m.autoStack : {ids:[],sig:null}, myStacksSort:m.myStacksSort||"newest", myStacksOpen:m.myStacksOpen!==false, askDirectives:m.askDirectives||[], askSore:m.askSore||null, coverageTarget:m.coverageTarget, cardioTarget:m.cardioTarget, coachBuilt:m.coachBuilt||[], customRoutines:m.customRoutines||[], profile:m.profile||null},
           coachPlan:plan};
 }
 function backupCode(obj){
@@ -15085,16 +15206,17 @@ var GEAR_ICONS={
 };
 function gearRowHTML(r){
   if(!r) return "";
-  var gear=[];
-  coachRoutineGear(r).forEach(function(g){
-    if(g && g!=="bodyweight" && GEAR_ICONS[g] && gear.indexOf(g)<0) gear.push(g);
-  });
+  /* Same gear list the legend sheet and Grab your gear screen
+     use (routineGearMoves unions the routine tag with the gear
+     its moves call for), so the icons never disagree with the
+     sheet they open. */
+  var gear=routineGearMoves(r).map(function(row){ return row.gear; });
   if(!gear.length) gear=["bodyweight"];
   var order=EQUIP_LIST.map(function(e){ return e.id; }); order.push("running");
   gear.sort(function(a,b){ return order.indexOf(a)-order.indexOf(b); });
   var show=gear.slice(0,5), extra=gear.length-show.length;
   var names=show.map(function(g){ return GEAR_ICONS[g].label; }).join(", ")+(extra>0 ? ", and "+extra+" more" : "");
-  var html='<div class="gearrow" role="img" aria-label="Equipment needed: '+names+'">';
+  var html='<div class="gearrow" data-gear-routine="'+esc(r.id)+'" role="button" tabindex="0" aria-label="Equipment needed: '+names+'. Tap to see which moves need it.">';
   show.forEach(function(g){
     var ic=GEAR_ICONS[g];
     html+='<div class="gearic" aria-hidden="true"><svg viewBox="'+ic.vb+'" focusable="false">'+ic.svg+'</svg><span>'+ic.label+'</span></div>';
@@ -15102,6 +15224,202 @@ function gearRowHTML(r){
   if(extra>0) html+='<div class="gearic more" aria-hidden="true"><b>+'+extra+'</b><span>more</span></div>';
   return html+'</div>';
 }
+/* ============ GEAR LEGEND + GRAB YOUR GEAR ============
+   Tapping a gear icon row opens a sheet listing only THAT
+   workout's equipment — glyph, name, and the moves that need
+   it. The same per-gear move mapping feeds the pre-workout
+   Grab your gear screen, which sets one weight per piece of
+   weighted gear before the warm-up. Gear comes from
+   coachRoutineGear (the routine alone — warm-up/cool-down
+   bookends never add gear); a move counts for a piece of gear
+   when coachMoveGear says so, or when the move plainly names
+   secondary gear (a bench under a dumbbell press, the bar in
+   a hang, the machine in a cardio step). */
+var WEIGHTED_GEAR={dumbbell:1,kettlebell:1,barbell:1,cable:1,latpulldown:1,seatedrow:1,chestpress:1,legpress:1,legcurl:1};
+function gearOrderSort(gear){
+  var order=EQUIP_LIST.map(function(e){ return e.id; }); order.push("running");
+  return gear.slice().sort(function(a,b){ return order.indexOf(a)-order.indexOf(b); });
+}
+function moveNamesGear(name, gear){
+  var low=String(name||"").toLowerCase();
+  if(gear==="bench") return low.indexOf("bench")>=0;
+  if(gear==="pullup") return /pull-?up|chin-?up|dead hang|hanging/.test(low);
+  if(gear==="bands") return low.indexOf("band")>=0;
+  if(gear==="jumprope") return /jump rope|skipping/.test(low);
+  if(gear==="treadmill") return low.indexOf("treadmill")>=0;
+  if(gear==="bike") return /\bbike\b|cycling/.test(low);
+  if(gear==="rower") return /\brower\b|rowing machine/.test(low);
+  if(gear==="elliptical") return low.indexOf("elliptical")>=0;
+  if(gear==="stair") return /stair/.test(low);
+  if(gear==="running") return /\brun\b|running|jog/.test(low);
+  return false;
+}
+/* [{gear, moves:[unique move names]}] for one routine, in
+   EQUIP_LIST order (running last). Empty when the workout
+   needs no equipment. */
+function routineGearMoves(r){
+  if(!r || r.cat==="Yoga") return [];
+  var gear=[];
+  coachRoutineGear(r).forEach(function(g){
+    if(g && g!=="bodyweight" && GEAR_ICONS[g] && gear.indexOf(g)<0) gear.push(g);
+  });
+  /* Union with the gear the moves themselves call for: a routine
+     override tag can name only part of the kit (Bench Press Day
+     is tagged bench, but its presses are dumbbell work) and the
+     legend / weight screen must tell the whole truth. */
+  (r.items||[]).forEach(function(it){
+    var nm=(typeof it==="string") ? it : (it && it[0]);
+    if(!nm) return;
+    var g=coachMoveGear(nm, r);
+    if(g && g!=="bodyweight" && GEAR_ICONS[g] && gear.indexOf(g)<0) gear.push(g);
+  });
+  gear=gearOrderSort(gear);
+  return gear.map(function(g){
+    var moves=[];
+    (r.items||[]).forEach(function(it){
+      var nm=(typeof it==="string") ? it : (it && it[0]);
+      if(!nm) return;
+      var how=(typeof it==="string") ? "" : (it && it[1]);
+      /* How-to attribution only for plain-named moves whose name
+         reads bodyweight — a move already keyed to one piece of
+         gear never double-lists under another. */
+      var howGear=(coachMoveGear(nm, r)==="bodyweight" && typeof gearFromHowTo==="function") ? gearFromHowTo(how) : null;
+      if((coachMoveGear(nm, r)===g || moveNamesGear(nm, g) || howGear===g) && moves.indexOf(nm)<0) moves.push(nm);
+    });
+    return {gear:g, moves:moves};
+  });
+}
+/* Same, aggregated across every routine in the stack — what
+   the Grab your gear screen lists. */
+function stackGearMoves(routines){
+  var byGear={}, order=[];
+  (routines||[]).forEach(function(r){
+    routineGearMoves(r).forEach(function(row){
+      if(!byGear[row.gear]){ byGear[row.gear]={gear:row.gear, moves:[]}; order.push(row.gear); }
+      row.moves.forEach(function(m){ if(byGear[row.gear].moves.indexOf(m)<0) byGear[row.gear].moves.push(m); });
+    });
+  });
+  return gearOrderSort(order).map(function(g){ return byGear[g]; });
+}
+function gearLegendRowHTML(row){
+  var ic=GEAR_ICONS[row.gear]; if(!ic) return "";
+  var moves=row.moves && row.moves.length ? row.moves.join(", ") : "Used in this workout";
+  return '<div class="gearlegend-row"><div class="gearlegend-ic" aria-hidden="true"><svg viewBox="'+ic.vb+'" focusable="false">'+ic.svg+'</svg></div>'+
+    '<div class="gearlegend-main"><b>'+esc(ic.label)+'</b><span>'+esc(moves)+'</span></div></div>';
+}
+function openGearLegend(r){
+  var sheet=$("gearLegendSheet"), body=$("gearLegendBody"), sub=$("gearLegendSub");
+  if(!sheet || !body || !r) return;
+  if(sub) sub.textContent=r.name;
+  var rows=routineGearMoves(r);
+  if(!rows.length){
+    var bw=GEAR_ICONS.bodyweight;
+    body.innerHTML='<div class="gearlegend-row"><div class="gearlegend-ic" aria-hidden="true"><svg viewBox="'+bw.vb+'" focusable="false">'+bw.svg+'</svg></div>'+
+      '<div class="gearlegend-main"><b>Bodyweight</b><span>No equipment — just you.</span></div></div>';
+  } else {
+    body.innerHTML=rows.map(gearLegendRowHTML).join("");
+  }
+  sheet.classList.remove("hidden");
+}
+function closeGearLegend(){ var sh=$("gearLegendSheet"); if(sh) sh.classList.add("hidden"); }
+document.addEventListener("click", function(e){
+  var row=e.target && e.target.closest ? e.target.closest(".gearrow[data-gear-routine]") : null;
+  if(!row) return;
+  e.preventDefault(); e.stopPropagation();
+  var r=findRoutine(row.getAttribute("data-gear-routine"));
+  if(r) openGearLegend(r);
+});
+document.addEventListener("keydown", function(e){
+  if(e.key!=="Enter" && e.key!==" ") return;
+  var row=e.target && e.target.closest ? e.target.closest(".gearrow[data-gear-routine]") : null;
+  if(!row) return;
+  e.preventDefault();
+  var r=findRoutine(row.getAttribute("data-gear-routine"));
+  if(r) openGearLegend(r);
+});
+document.addEventListener("dragstart", function(e){
+  if(e.target && e.target.closest && e.target.closest(".gearrow[data-gear-routine]")) e.preventDefault();
+});
+document.addEventListener("keydown", function(e){
+  if(e.key!=="Escape") return;
+  closeGearLegend();
+  if(typeof closeGrabGear==="function") closeGrabGear();
+});
+var _gearLegendClose=$("gearLegendClose");
+if(_gearLegendClose) _gearLegendClose.addEventListener("click", closeGearLegend);
+var _gearLegendSheet=$("gearLegendSheet");
+if(_gearLegendSheet) _gearLegendSheet.addEventListener("click", function(e){ if(e.target===this) closeGearLegend(); });
+
+/* Grab your gear: returns true when the sheet took over the
+   start (weighted gear present), false to start right away.
+   Confirm saves last-used weights and hands them to proceed();
+   Back / close / backdrop cancels — nothing starts. */
+var _grabProceed=null;
+function maybeGrabGear(proceed){
+  var routines=selectedIds.map(findRoutine).filter(Boolean);
+  var rows=stackGearMoves(routines);
+  var weighted=rows.filter(function(row){ return WEIGHTED_GEAR[row.gear]; });
+  if(!weighted.length) return false;
+  var sheet=$("grabGearSheet"), body=$("grabGearBody");
+  if(!sheet || !body) return false;
+  var saved={};
+  try{ saved=memLoad().gearWeights||{}; }catch(e){}
+  body.innerHTML=rows.map(function(row){
+    var ic=GEAR_ICONS[row.gear];
+    var moves=row.moves && row.moves.length ? row.moves.join(", ") : "Used in this workout";
+    var html='<div class="gearlegend-row"><div class="gearlegend-ic" aria-hidden="true"><svg viewBox="'+ic.vb+'" focusable="false">'+ic.svg+'</svg></div>'+
+      '<div class="gearlegend-main"><b>'+esc(ic.label)+'</b><span>'+esc(moves)+'</span></div>';
+    if(WEIGHTED_GEAR[row.gear]){
+      var v=(saved[row.gear]>0) ? saved[row.gear] : "";
+      html+='<div class="grab-stepper">'+
+        '<button class="iconbtn" type="button" data-grab-step="-2.5" data-gear="'+row.gear+'" aria-label="Less weight for '+esc(ic.label)+'">\u2212</button>'+
+        '<input type="text" inputmode="decimal" class="winput" data-grab-weight="'+row.gear+'" value="'+v+'" placeholder="—" aria-label="Weight in pounds for '+esc(ic.label)+'" />'+
+        '<span class="grab-lb">lb</span>'+
+        '<button class="iconbtn" type="button" data-grab-step="2.5" data-gear="'+row.gear+'" aria-label="More weight for '+esc(ic.label)+'">+</button></div>';
+    }
+    return html+'</div>';
+  }).join("");
+  _grabProceed=proceed;
+  sheet.classList.remove("hidden");
+  return true;
+}
+function closeGrabGear(){
+  var sh=$("grabGearSheet"); if(sh) sh.classList.add("hidden");
+  _grabProceed=null;
+}
+function confirmGrabGear(){
+  var weights={};
+  document.querySelectorAll("[data-grab-weight]").forEach(function(inp){
+    var n=Number(String(inp.value||"").trim());
+    if(isFinite(n) && n>0) weights[inp.getAttribute("data-grab-weight")]=Math.round(n*10)/10;
+  });
+  try{
+    var m=memLoad(); if(!m.gearWeights) m.gearWeights={};
+    document.querySelectorAll("[data-grab-weight]").forEach(function(inp){
+      var g=inp.getAttribute("data-grab-weight");
+      if(weights[g]>0) m.gearWeights[g]=weights[g]; else delete m.gearWeights[g];
+    });
+    memSave();
+  }catch(e){}
+  var proceed=_grabProceed;
+  closeGrabGear();
+  if(proceed) proceed(weights);
+}
+var _grabBody=$("grabGearBody");
+if(_grabBody) _grabBody.addEventListener("click", function(e){
+  var btn=e.target && e.target.closest ? e.target.closest("[data-grab-step]") : null;
+  if(!btn) return;
+  var inp=_grabBody.querySelector('[data-grab-weight="'+btn.getAttribute("data-gear")+'"]');
+  if(!inp) return;
+  var n=(Number(String(inp.value||"").trim())||0)+Number(btn.getAttribute("data-grab-step"));
+  n=Math.max(0, Math.round(n*10)/10);
+  inp.value=n>0 ? n : "";
+});
+var _grabGo=$("grabGearGo"); if(_grabGo) _grabGo.addEventListener("click", confirmGrabGear);
+var _grabBack=$("grabGearBack"); if(_grabBack) _grabBack.addEventListener("click", closeGrabGear);
+var _grabClose=$("grabGearClose"); if(_grabClose) _grabClose.addEventListener("click", closeGrabGear);
+var _grabSheet=$("grabGearSheet");
+if(_grabSheet) _grabSheet.addEventListener("click", function(e){ if(e.target===this) closeGrabGear(); });
 function coachRoutineEligible(r, goals){
   if(!r) return false;
   var eq=equipNorm(goals && goals.equipment);
