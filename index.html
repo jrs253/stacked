@@ -2345,7 +2345,7 @@ try{ if("audioSession" in navigator) navigator.audioSession.type="transient"; }c
       <div id="coachSettingsWrap">
       <button type="button" class="expbtn" id="profileToggle" aria-expanded="true" aria-controls="profileBody" style="margin-top:2px;font-size:15px;">About you — optional, skip anything you like <span class="expchev" aria-hidden="true">▾</span></button>
       <div id="profileBody">
-      <p class="muted small" style="margin:0 0 4px;">All optional. Your Coach uses this only to calibrate starting points before you have workout history — once your own history and effort ratings exist, they take over. Blank changes nothing.</p>
+      <p class="muted small" style="margin:0 0 4px;">All optional; blank changes nothing. Your experience slider is a continuing ceiling — Coach always builds at or under it. Move it when you want harder work.</p>
       <div style="max-width:320px;">
         <label class="flabel" for="profileName" style="margin-top:10px;">Name</label>
         <input type="text" id="profileName" placeholder="What Stacked calls you" autocomplete="off" maxlength="24" />
@@ -2372,9 +2372,9 @@ try{ if("audioSession" in navigator) navigator.audioSession.type="transient"; }c
           </select>
         </div>
       </div>
-      <label class="flabel" for="profileExp" style="margin-top:16px;">Workout experience</label>
+      <label class="flabel" for="profileExp" style="margin-top:16px;">Workout experience — your ceiling</label>
       <div class="exp-slider-wrap">
-        <input type="range" id="profileExp" min="0" max="4" step="1" value="0" aria-label="Workout experience — five stops from Beginner to Advanced" />
+        <input type="range" id="profileExp" min="0" max="4" step="1" value="0" aria-label="Workout experience ceiling — five stops from Beginner to Advanced; Coach builds at or under it" />
         <span class="exp-tick" style="left:25%;" aria-hidden="true"></span>
         <span class="exp-tick" style="left:75%;" aria-hidden="true"></span>
       </div>
@@ -3009,8 +3009,8 @@ try{ if("audioSession" in navigator) navigator.audioSession.type="transient"; }c
     <div class="panel" id="shantiBuilderPanel">
       <h2>Sessions by Shanti</h2>
       <p class="muted" style="margin:6px 0 0;">Shanti puts whole practices together to fit your time.</p>
-      <p class="muted small" style="margin:12px 0 6px;font-weight:700;">Body part</p>
-      <div class="chips" id="shantiBodyTypeChips" role="group" aria-label="Body part for the session"></div>
+      <p class="muted small" style="margin:12px 0 6px;font-weight:700;">Body parts — tap all that apply</p>
+      <div class="chips" id="shantiBodyTypeChips" role="group" aria-label="Body parts for the session"></div>
       <p class="muted small" style="margin:12px 0 6px;font-weight:700;">Focus</p>
       <div class="chips" id="shantiTypeChips" role="group" aria-label="Focus of the session"></div>
       <p class="muted small" style="margin:12px 0 6px;font-weight:700;">Difficulty</p>
@@ -3038,7 +3038,7 @@ try{ if("audioSession" in navigator) navigator.audioSession.type="transient"; }c
       <p class="muted" style="margin:6px 0 0;">Shanti builds a flow from individual poses.</p>
       <p class="muted small" style="margin:12px 0 6px;font-weight:700;">Body parts — tap all that apply</p>
       <div class="chips" id="shantiFlowBodyChips" role="group" aria-label="Body parts to work"></div>
-      <p class="muted small" style="margin:12px 0 6px;font-weight:700;">Focus — tap all that apply</p>
+      <p class="muted small" style="margin:12px 0 6px;font-weight:700;">Focus</p>
       <div class="chips" id="shantiFlowFocusChips" role="group" aria-label="Focus for the flow"></div>
       <p class="muted small" style="margin:12px 0 6px;font-weight:700;">Difficulty</p>
       <div class="chips" id="shantiFlowDiffChips" role="group" aria-label="Difficulty for the flow"></div>
@@ -6566,7 +6566,7 @@ function exEntryByName(name){
   return _exEntryMap[poseKey(name)]||null;
 }
 function passesFilter(r){
-  if(levelFilter!=="All" && r.level!==levelFilter && r.cat!=="Custom" && r.cat!=="Coach") return false;
+  if(levelFilter!=="All" && r.level!==levelFilter && r.cat!=="Custom") return false;
   if(!libQuery) return true;
   var hay=(r.name+" "+r.desc+" "+r.cat+" "+r.items.map(function(x){return x[0];}).join(" ")).toLowerCase();
   return hay.indexOf(libQuery)>=0;
@@ -6643,7 +6643,7 @@ function renderLibBodyChips(){
   var box=$("libBodyChips"); if(!box) return; box.innerHTML="";
   var all=document.createElement("button"); all.type="button";
   all.className="chip"+(!libCats.length && !libWcMode && !libMuscle && !libFigGroup && !libMuscles.length && !libStyle && !libEquipActive()?" on":"");
-  all.textContent="All workouts ("+allRoutines().length+")";
+  all.textContent="All workouts ("+libRoutines().length+")";
   all.addEventListener("click", function(){ clearLibFilters(); renderLibrary(); });
   box.appendChild(all);
   CAT_ORDER.forEach(function(c){
@@ -6663,7 +6663,7 @@ function renderLibBodyChips(){
        the Equipment selector below the figures — no equipment
        chips appear in this top row at all. */
     if(c==="Kettlebell" || c==="Dumbbells") return;
-    var n=allRoutines().filter(function(r){ return libCatMatch(r,[c]); }).length;
+    var n=libRoutines().filter(function(r){ return libCatMatch(r,[c]); }).length;
     if(!n) return;
     var b=document.createElement("button"); b.type="button";
     b.className="chip"+(libCats.indexOf(c)>=0?" on":"");
@@ -6754,7 +6754,13 @@ var libFilterRetry=false;  /* gear machinery (EQUIP_LIST, coachRoutineGear) load
 /* Categories whose one chip home is the Style row (below) — the
    category row skips them so each kind appears exactly once. */
 var LIB_STYLE_CATS=["HIIT","EMOM","Calisthenics","Running","Weight Training"];
-function libUniverse(){ return allRoutines().filter(function(r){ return CAT_ORDER.indexOf(r.cat)>=0; }); }
+/* The routines Library lists real routines only: presets, user
+   stacks and SAVED Coach-built sessions (cat "Coach", tagged
+   Coach-built on the card). Ephemeral working copies — fitted
+   preset copies, unserved compositions, finisher variants —
+   never list here. */
+function libRoutines(){ return allRoutines().filter(function(r){ return !r.ephemeral; }); }
+function libUniverse(){ return libRoutines().filter(function(r){ return CAT_ORDER.indexOf(r.cat)>=0; }); }
 function clearLibFilters(){ libCats=[]; libWcMode=null; libMuscle=null; libFigGroup=null; libMuscles=[]; libStyle=null; libEquipSel=null; libEquipExpanded=false; }
 function libGearReady(){ return typeof EQUIP_LIST!=="undefined" && typeof coachRoutineGear==="function" && typeof equipLabel==="function" && typeof equipKnown==="function" && typeof equipNorm==="function" && typeof coachGoals==="function"; }
 function libGearRetry(){ if(!libFilterRetry){ libFilterRetry=true; setTimeout(function(){ libFilterRetry=false; renderLibrary(); },80); } }
@@ -7078,7 +7084,7 @@ function renderLibrary(){
     : "";
   html+=settingsHit;
   CAT_ORDER.forEach(function(c){
-    var inCat=allRoutines().filter(function(r){ return r.cat===c; });
+    var inCat=libRoutines().filter(function(r){ return r.cat===c; });
     if(!inCat.length) return;
     var matched=inCat.filter(function(r){ return libCatMatch(r,libCats); });
     if(libMuscle) matched=matched.filter(function(r){ return routineMuscleMatch(r,libMuscle); });
@@ -7105,8 +7111,8 @@ function renderLibrary(){
   }
   var sh=$("libShowing");
   if(sh) sh.textContent = filtering
-    ? "Showing "+shownTotal+" of "+allRoutines().length+" workouts — "+libFilterDesc()+" only. Tap a lit chip to turn it off, or ← Show all workouts to clear."
-    : "Showing all "+allRoutines().length+" workouts — tap a figure above to narrow it down.";
+    ? "Showing "+shownTotal+" of "+libRoutines().length+" workouts — "+libFilterDesc()+" only. Tap a lit chip to turn it off, or ← Show all workouts to clear."
+    : "Showing all "+libRoutines().length+" workouts — tap a figure above to narrow it down.";
   var bk=$("libBack");
   if(bk) bk.addEventListener("click", function(){ clearLibFilters(); renderLibrary(); var t=$("libBodyChips"); if(t) t.scrollIntoView({behavior:"smooth",block:"start"}); });
   var rrBtn=$("libRunsRecord");
@@ -8369,41 +8375,69 @@ function isSavedFlow(r){ return !!r && typeof r.id==="string" && r.id.indexOf("s
    flow's own hold-time total, not the rest-inflated estimate. */
 function shantiCandSecs(r){ return (r && r.flowMins) ? r.flowMins*60 : routineEstSecs(r); }
 function shantiType(){ var t=memLoad().shantiType; if(t==="Any") t="Full Body"; return SHANTI_TYPES.indexOf(t)>=0 ? t : "Full Body"; }
-function shantiSetType(t){
-  if(t==="Any") t="Full Body";
-  if(SHANTI_TYPES.indexOf(t)<0) t="Full Body";
-  var m=memLoad(); m.shantiType=t; memSave();
+/* Body parts and Focus are INDEPENDENT picks (the Coach builder's
+   pattern: a multi-select body-part list beside its own type
+   pick). Body parts toggle freely — tap all that apply; an empty
+   list is Full Body. Focus is one pick at a time, tapping it
+   again clears it, and it never touches the body parts. The old
+   single shantiType pick migrates on read: a saved body part
+   becomes a one-part list, a saved focus becomes the focus. */
+var SHANTI_FOCUS_TYPES=["Flexibility","Mobility","Flow","Recovery","Balance","Strength"];
+function shantiBodyParts(){
+  var m=memLoad();
+  if(Array.isArray(m.shantiBodyParts)) return m.shantiBodyParts.filter(function(t){ return YOGA_BODY_ORDER.indexOf(t)>=0 && t!=="Full Body"; });
+  var t=shantiType();
+  return (YOGA_BODY_ORDER.indexOf(t)>=0 && t!=="Full Body") ? [t] : [];
+}
+function shantiFocus(){
+  var m=memLoad();
+  if(typeof m.shantiFocus==="string") return SHANTI_FOCUS_TYPES.indexOf(m.shantiFocus)>=0 ? m.shantiFocus : "";
+  var t=shantiType();
+  return SHANTI_FOCUS_TYPES.indexOf(t)>=0 ? t : "";
+}
+function shantiPersistPicks(body, focus){
+  var m=memLoad();
+  m.shantiBodyParts=body.slice();
+  m.shantiFocus=focus;
+  m.shantiType=focus || body[0] || "Full Body";   /* legacy single pick stays in step for older saves */
+  memSave();
   shantiShuffle=0; renderShantiBuilder();
 }
-function shantiPool(){
-  /* Saved flows compose alongside the built-ins: a type matches
-     a flow when the type name is one of its tags (Strength
-     included). The difficulty pick filters last and has no
-     fallback — an empty pool at a chosen level is reported,
-     never quietly filled with another level. */
-  var type=shantiType();
-  var flows=savedShantiFlows();
-  var pool;
-  if(type==="Full Body" || type==="Any") pool=YOGA.concat(flows);
-  else if(type==="Strength"){
-    pool=YOGA.filter(function(r){ return !!YOGA_STRENGTH[r.id]; })
-      .concat(flows.filter(function(r){ return (r.flowTags||[]).indexOf("Strength")>=0; }));
-  } else if(YOGA_BODY_ORDER.indexOf(type)>=0){
-    /* Body-part picks (they live in the Body part row — the full
-       YOGA_BODY_ORDER vocabulary, Hips and Shoulders and the rest
-       alongside Core and Back) pool by the audited body tags: a
-       practice serves the pick when its own content works that
-       part. Its focus name counts too — a Back-focus practice is
-       back work by construction. An empty pool is reported by
-       the caller, never quietly filled with the whole library
-       (the old YOGA.slice() fallback served off-pick practices
-       in silence). */
-    pool=YOGA.filter(function(r){ return r.focus===type || yogaBodyTags(r).indexOf(type)>=0; })
-      .concat(flows.filter(function(r){ return (r.flowTags||[]).indexOf(type)>=0; }));
-  } else {
-    pool=YOGA.filter(function(r){ return r.focus===type; })
-      .concat(flows.filter(function(r){ return (r.flowTags||[]).indexOf(type)>=0; }));
+function shantiToggleBodyPart(t){
+  var body=shantiBodyParts(), focus=shantiFocus();
+  if(t==="Full Body") body=[];
+  else {
+    var i=body.indexOf(t);
+    if(i>=0) body.splice(i,1); else body.push(t);
   }
+  shantiPersistPicks(body, focus);
+}
+function shantiSetFocus(t){
+  shantiPersistPicks(shantiBodyParts(), shantiFocus()===t ? "" : t);
+}
+function shantiPool(){
+  /* Saved flows compose alongside the built-ins: a pick matches
+     a flow when the pick name is one of its tags (Strength
+     included). Body parts and focus both gate the pool — a
+     practice must work at least one picked part (or none are
+     picked) and carry the picked focus (or none is picked).
+     The difficulty pick filters last and has no fallback — an
+     empty pool at a chosen level is reported, never quietly
+     filled with another level. */
+  var body=shantiBodyParts(), focus=shantiFocus();
+  var flows=savedShantiFlows();
+  function bodyOK(r, isFlow){
+    if(!body.length) return true;
+    var tags=isFlow ? (r.flowTags||[]) : yogaBodyTags(r);
+    return body.some(function(t){ return r.focus===t || tags.indexOf(t)>=0; });
+  }
+  function focusOK(r, isFlow){
+    if(!focus) return true;
+    if(focus==="Strength") return isFlow ? (r.flowTags||[]).indexOf("Strength")>=0 : !!YOGA_STRENGTH[r.id];
+    return r.focus===focus || (isFlow && (r.flowTags||[]).indexOf(focus)>=0);
+  }
+  var pool=YOGA.filter(function(r){ return bodyOK(r, false) && focusOK(r, false); })
+    .concat(flows.filter(function(r){ return bodyOK(r, true) && focusOK(r, true); }));
   var lvl=shantiBuildLevel();
   if(lvl!=="Any") pool=pool.filter(function(r){ return r.level===lvl; });
   return pool;
@@ -8416,10 +8450,15 @@ function shantiCompose(){
   var lastIdx={};
   hist.forEach(function(h, idx){ (h.names||[]).forEach(function(n){ lastIdx[n]=idx; }); });
   var items=pool.map(function(r){ return {r:r, secs:shantiCandSecs(r), seen:(r.name in lastIdx) ? lastIdx[r.name] : -1}; });
+  var pickedBody=shantiBodyParts();
   function combo(list){
-    var total=0, seenSum=0, foci={};
-    list.forEach(function(x){ total+=x.secs; seenSum+=(x.seen<0 ? -100 : x.seen); foci[x.r.focus]=true; });
-    return {list:list, total:total, diff:Math.abs(total-target), seenSum:seenSum, foci:Object.keys(foci).length};
+    var total=0, seenSum=0, foci={}, covered={};
+    list.forEach(function(x){
+      total+=x.secs; seenSum+=(x.seen<0 ? -100 : x.seen); foci[x.r.focus]=true;
+      var tags=isSavedFlow(x.r) ? (x.r.flowTags||[]) : yogaBodyTags(x.r);
+      pickedBody.forEach(function(t){ if(x.r.focus===t || tags.indexOf(t)>=0) covered[t]=true; });
+    });
+    return {list:list, total:total, diff:Math.abs(total-target), seenSum:seenSum, foci:Object.keys(foci).length, cover:Object.keys(covered).length};
   }
   var singles=items.map(function(x){ return combo([x]); });
   var pairs=[], triples=[];
@@ -8427,7 +8466,7 @@ function shantiCompose(){
     pairs.push(combo([items[i],items[j]]));
     for(var k=j+1;k<items.length;k++) triples.push(combo([items[i],items[j],items[k]]));
   }
-  function byFit(a,b){ if(a.diff!==b.diff) return a.diff-b.diff; if(a.seenSum!==b.seenSum) return a.seenSum-b.seenSum; return b.foci-a.foci; }
+  function byFit(a,b){ if(a.diff!==b.diff) return a.diff-b.diff; if(a.cover!==b.cover) return b.cover-a.cover; if(a.seenSum!==b.seenSum) return a.seenSum-b.seenSum; return b.foci-a.foci; }
   singles.sort(byFit); pairs.sort(byFit); triples.sort(byFit);
   var cands=null;
   if(singles.length && singles[0].diff<=tol) cands=singles.filter(function(c){ return c.diff<=tol; });
@@ -8553,34 +8592,38 @@ function renderShantiBuilder(){
   var mins=shantiMins();
   var range=$("shantiMinsRange"); if(range && Number(range.value)!==mins) range.value=mins;
   var val=$("shantiMinsVal"); if(val) val.textContent=mins+" min";
-  /* One pick, two rows (Jeremy's ruling): body parts live in the
-     Body part row — the full YOGA_BODY_ORDER vocabulary,
-     so Hips, Legs, Shoulders and every other part Shanti can
-     build for sits alongside Core and Back; Full Body is the
-     row's default and pools from everything (what Any used to
-     mean — there is no Any chip in this row); the Focus row holds
-     only focus types. Together the two rows are exactly
-     SHANTI_TYPES — no chip lost, none in both rows — and both rows
-     write the same single shantiType pick, so a Back pick still
-     composes back practices exactly as it did from the old row. */
-  var curType=shantiType();
-  function shantiTypeChip(t){
+  /* Two independent rows: body parts multi-select (tap all that
+     apply — Full Body shows picked when none are, and tapping it
+     clears just the body parts), Focus single-select beside it.
+     Picking a focus never clears a body part, and body parts
+     never clear the focus. */
+  var curBody=shantiBodyParts(), curFocus=shantiFocus();
+  function shantiBodyChip(t){
+    var on=(t==="Full Body") ? !curBody.length : curBody.indexOf(t)>=0;
     var b=document.createElement("button"); b.type="button";
-    b.className="chip"+(t===curType ? " on" : "");
+    b.className="chip"+(on ? " on" : "");
     b.textContent=t;
-    b.setAttribute("aria-pressed", t===curType ? "true" : "false");
-    b.addEventListener("click", function(){ shantiSetType(t); });
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.addEventListener("click", function(){ shantiToggleBodyPart(t); });
+    return b;
+  }
+  function shantiFocusChip(t){
+    var b=document.createElement("button"); b.type="button";
+    b.className="chip"+(t===curFocus ? " on" : "");
+    b.textContent=t;
+    b.setAttribute("aria-pressed", t===curFocus ? "true" : "false");
+    b.addEventListener("click", function(){ shantiSetFocus(t); });
     return b;
   }
   var bodyChipBox=$("shantiBodyTypeChips");
   if(bodyChipBox){
     bodyChipBox.innerHTML="";
-    YOGA_BODY_ORDER.forEach(function(t){ bodyChipBox.appendChild(shantiTypeChip(t)); });
+    YOGA_BODY_ORDER.forEach(function(t){ bodyChipBox.appendChild(shantiBodyChip(t)); });
   }
   var chipBox=$("shantiTypeChips");
   if(chipBox){
     chipBox.innerHTML="";
-    ["Flexibility","Mobility","Flow","Recovery","Balance","Strength"].forEach(function(t){ chipBox.appendChild(shantiTypeChip(t)); });
+    SHANTI_FOCUS_TYPES.forEach(function(t){ chipBox.appendChild(shantiFocusChip(t)); });
   }
   renderDiffChips("shantiDiffChips", shantiBuildLevel(), function(L){
     shantiSetLevel("shantiBuildLevel", L); shantiShuffle=0; renderShantiBuilder();
@@ -8988,8 +9031,33 @@ function flowTagsSel(){
   var opts=flowTagOptions();
   /* Full Body covers what Any meant here too: a saved "Full Body"
      (or legacy "Any") tag is not a filter — it pools from
-     everything, so it never narrows the effective selection. */
-  return t.filter(function(x){ return x!=="Full Body" && x!=="Any" && opts.indexOf(x)>=0; });
+     everything, so it never narrows the effective selection.
+     Focus is ONE pick: a save carrying several focus tags (from
+     when the row multi-selected) reads as its first focus only.
+     Body-part tags stay multi-select. */
+  var focusSeen=false;
+  return t.filter(function(x){
+    if(x==="Full Body" || x==="Any" || opts.indexOf(x)<0) return false;
+    if(YOGA_BODY_ORDER.indexOf(x)<0){
+      if(focusSeen) return false;
+      focusSeen=true;
+    }
+    return true;
+  });
+}
+function flowToggleTag(t){
+  var m=memLoad();
+  var cur=Array.isArray(m.shantiFlowTags) ? m.shantiFlowTags.filter(function(x){ return x!=="Full Body" && x!=="Any"; }) : [];
+  if(t==="Full Body"){
+    cur=cur.filter(function(x){ return YOGA_BODY_ORDER.indexOf(x)<0; });   /* clears body parts only — the focus pick stands */
+  } else if(YOGA_BODY_ORDER.indexOf(t)>=0){
+    var i=cur.indexOf(t); if(i>=0) cur.splice(i,1); else cur.push(t);
+  } else {
+    var wasOn=cur.indexOf(t)>=0;
+    cur=cur.filter(function(x){ return YOGA_BODY_ORDER.indexOf(x)>=0; });   /* one focus at a time */
+    if(!wasOn) cur.push(t);
+  }
+  m.shantiFlowTags=cur; memSave(); flowShuffle++; renderShantiFlow();
 }
 var flowShuffle=0;
 var flowSeeded=false;
@@ -9089,17 +9157,15 @@ function renderShantiFlow(){
   var mins=flowMins();
   var range=$("shantiFlowMinsRange"); if(range && Number(range.value)!==mins) range.value=mins;
   var val=$("shantiFlowMinsVal"); if(val) val.textContent=mins+" min";
-  /* One pick list, two rows (Jeremy's ruling): the tags split by
-     kind — YOGA_BODY_ORDER tags (Back and Core among them) in the
-     Body parts row, the rest (the focus types: Flexibility,
-     Mobility, Flow, Recovery, Balance, Strength) in the Focus row.
-     Every tag flowTagOptions offers lands in exactly one row, and
-     both rows write the same shantiFlowTags list, so a Back or
-     Core pick steers the flow exactly as it did from the old
-     single row. There is no Any chip: Full Body in the Body
-     parts row is the default — it shows as picked when nothing
-     specific is picked, tapping it clears all, and it pools
-     from everything (exactly as the old Any pick behaved). */
+  /* One pick list, two rows: the tags split by kind —
+     YOGA_BODY_ORDER tags (Back and Core among them) in the Body
+     parts row, the rest (the focus types: Flexibility, Mobility,
+     Flow, Recovery, Balance, Strength) in the Focus row. Body
+     parts multi-select; Focus is one pick at a time and never
+     clears a body part (flowToggleTag). There is no Any chip:
+     Full Body in the Body parts row is the default — it shows as
+     picked when no body part is, tapping it clears the body
+     parts only, and it pools from everything. */
   var flowBodyBox=$("shantiFlowBodyChips"), flowFocusBox=$("shantiFlowFocusChips");
   if(flowBodyBox && flowFocusBox){
     var sel=flowTagsSel();
@@ -9108,11 +9174,11 @@ function renderShantiFlow(){
     flowTagOptions().forEach(function(t){
       if(t==="Full Body"){
         sawFullBody=true;
-        var fbOn=!sel.length;
+        var fbOn=!sel.some(function(x){ return YOGA_BODY_ORDER.indexOf(x)>=0 && x!=="Full Body"; });
         var fb=document.createElement("button"); fb.type="button";
         fb.className="chip"+(fbOn ? " on" : ""); fb.textContent="Full Body";
         fb.setAttribute("aria-pressed", fbOn ? "true" : "false");
-        fb.addEventListener("click", function(){ var m=memLoad(); m.shantiFlowTags=[]; memSave(); flowShuffle++; renderShantiFlow(); });
+        fb.addEventListener("click", function(){ flowToggleTag("Full Body"); });
         flowBodyBox.appendChild(fb);
         return;
       }
@@ -9120,19 +9186,15 @@ function renderShantiFlow(){
       var b=document.createElement("button"); b.type="button";
       b.className="chip"+(on ? " on" : ""); b.textContent=t;
       b.setAttribute("aria-pressed", on ? "true" : "false");
-      b.addEventListener("click", function(){
-        var m=memLoad(); var cur=Array.isArray(m.shantiFlowTags) ? m.shantiFlowTags.filter(function(x){ return x!=="Full Body" && x!=="Any"; }) : [];
-        var i=cur.indexOf(t); if(i>=0) cur.splice(i,1); else cur.push(t);
-        m.shantiFlowTags=cur; memSave(); flowShuffle++; renderShantiFlow();
-      });
+      b.addEventListener("click", function(){ flowToggleTag(t); });
       (YOGA_BODY_ORDER.indexOf(t)>=0 ? flowBodyBox : flowFocusBox).appendChild(b);
     });
     if(!sawFullBody){
-      var fb2On=!sel.length;
+      var fb2On=!sel.some(function(x){ return YOGA_BODY_ORDER.indexOf(x)>=0 && x!=="Full Body"; });
       var fb2=document.createElement("button"); fb2.type="button";
       fb2.className="chip"+(fb2On ? " on" : ""); fb2.textContent="Full Body";
       fb2.setAttribute("aria-pressed", fb2On ? "true" : "false");
-      fb2.addEventListener("click", function(){ var m=memLoad(); m.shantiFlowTags=[]; memSave(); flowShuffle++; renderShantiFlow(); });
+      fb2.addEventListener("click", function(){ flowToggleTag("Full Body"); });
       flowBodyBox.appendChild(fb2);
     }
   }
@@ -13217,7 +13279,7 @@ if(runDoneSkipBtn) runDoneSkipBtn.addEventListener("click", function(){
    this. Every storage access is wrapped, so a browser that blocks it
    just falls back to remembering for this visit only. */
 var MEM_KEY="stacked.memory.v1";
-var memFallback={history:[],weights:{},gearWeights:{},goals:null,voice:"",quiet:false,listen:false,alwaysOn:true,lastPerf:{},onboardDismissed:false,nickname:"",nicknameAsked:false,perfLog:[],readiness:null,planner:{rest:{},swaps:{},choice:null},autoStack:{ids:[],sig:null,doneDate:null,doneCount:0},askDirectives:[],askSore:null,coverageTarget:10,cardioTarget:90,shantiMins:20,shantiType:"Full Body",shantiFlowMins:15,shantiFlowTags:[],shantiFlows:[],shantiPickLevel:"Any",shantiBuildLevel:"Any",shantiFlowDiff:"Any"};
+var memFallback={history:[],weights:{},gearWeights:{},goals:null,voice:"",quiet:false,listen:false,alwaysOn:true,lastPerf:{},onboardDismissed:false,nickname:"",nicknameAsked:false,perfLog:[],readiness:null,planner:{rest:{},swaps:{},choice:null},autoStack:{ids:[],sig:null,doneDate:null,doneCount:0},askDirectives:[],askSore:null,coverageTarget:10,cardioTarget:90,shantiMins:20,shantiType:"Full Body",shantiBodyParts:null,shantiFocus:null,shantiFlowMins:15,shantiFlowTags:[],shantiFlows:[],shantiPickLevel:"Any",shantiBuildLevel:"Any",shantiFlowDiff:"Any"};
 var memCache=null;
 /* Muscle Coverage weekly target (sets per week), set with the
    slider in the Muscle Coverage panel: 6 to 25, stepping by 1
@@ -13295,6 +13357,8 @@ function memNormalize(p){
           cardioTarget:mcCardioTargetNorm(p.cardioTarget),
           shantiMins:shantiMinsNorm(p.shantiMins),
           shantiType:(typeof p.shantiType==="string" ? (p.shantiType==="Any" ? "Full Body" : p.shantiType) : "Full Body"),
+          shantiBodyParts:(Array.isArray(p.shantiBodyParts) ? p.shantiBodyParts.filter(function(x){ return typeof x==="string"; }).slice(0,20) : null),
+          shantiFocus:(typeof p.shantiFocus==="string" ? p.shantiFocus : null),
           shantiFlowMins:flowMinsNorm(p.shantiFlowMins),
           shantiFlowTags:(Array.isArray(p.shantiFlowTags) ? p.shantiFlowTags.filter(function(x){ return typeof x==="string"; }).slice(0,20) : []),
           shantiPickLevel:shantiLvlNorm(p.shantiPickLevel),
@@ -13542,13 +13606,13 @@ function coachGoals(){
 }
 function saveCoachGoals(g){ var m=memLoad(); m.goals={types:goalTypesNorm(g), focus:g.focus.slice(0,8), limits:String(g.limits||"").slice(0,LIMITS_TOTAL_MAX), tone:coachToneNorm(g.tone), coach:coachPersonNorm(g.coach), theme:appThemeNorm(typeof g.theme==="string" ? g.theme : (m.goals && m.goals.theme)), days:(Number(g.days)>=1 && Number(g.days)<=7) ? Math.round(Number(g.days)) : null, mins:coachMinsNorm(g.mins), extraMins:coachMinsNorm(g.extraMins), restDays:coachRestDaysNorm(g.restDays), equipment:(gymModeOn() ? (m.goals && typeof m.goals==="object" ? equipNorm(m.goals.equipment) : ["bodyweight"]) : equipNorm(g.equipment))}; memSave(); }
 /* About you (Additions C + D) — optional profile fields, stored in
-   the same on-device memory and backup. Calibration ONLY: the
-   Coach reads these solely where it cannot otherwise calibrate —
-   the experience value sets the starting ladder rung for a user
-   with NO logged history, and the rest informs first-day pacing
-   judgment. Once history/effort ratings exist they are the
-   primary signals and the profile never overrides them; blank
-   fields change nothing at all. */
+   the same on-device memory and backup. The experience value is
+   the Coach's CEILING (Phase 1.8): once set, the Coach never
+   serves work above it — history and effort ratings steer inside
+   the ceiling, and progression there is load and reps until the
+   user moves the slider. Unset, the ladder runs exactly as it
+   always has. The other fields inform first-day pacing only;
+   blank fields change nothing at all. */
 function coachProfile(){
   var p=null; try{ p=memLoad().profile; }catch(e){}
   if(!p || typeof p!=="object") return {height:"", age:"", weight:"", gender:"", exp:null};
@@ -13568,14 +13632,55 @@ function coachProfile(){
   return {height:(typeof p.height==="string" ? p.height : ""), age:(typeof p.age==="string" ? p.age : ""), weight:(typeof p.weight==="string" ? p.weight : ""), gender:(p.gender==="female" || p.gender==="male") ? p.gender : "", exp:exp};
 }
 function saveCoachProfile(p){ var m=memLoad(); m.profile={height:String(p.height||"").slice(0,16), age:String(p.age||"").slice(0,3), weight:String(p.weight||"").slice(0,16), gender:(["female","male"].indexOf(p.gender)>=0 ? p.gender : ""), exp:((typeof p.exp==="number" && isFinite(p.exp) && Math.round(p.exp)>=0 && Math.round(p.exp)<=4) ? Math.round(p.exp) : null), expV:2}; memSave(); }
-/* The Coach's starting band for a history-free user: the five-stop
-   scale halved — named stops land on bands 0 / 1 / 2, in-between
-   stops land between bands (0.5 / 1.5), a finer starting point.
-   The ladder pick's rung-widening reads a fractional band as
-   "either neighbouring rung"; composed sessions round to the
-   nearer rung. History and effort ratings outrank this entirely,
-   exactly as before. */
+/* The experience ceiling: the five-stop scale halved — named stops
+   land on bands 0 / 1 / 2 (Beginner / Intermediate / Advanced),
+   in-between stops land between bands (0.5 / 1.5). Null when the
+   slider was never set: no ceiling, current behavior. When set:
+   presets are capped at floor(ceiling), and a composed session at
+   an in-between stop is mostly floor-band work with at most ONE
+   stretch move from the next rank. The ladder still climbs and
+   rebuilds with history and effort — it just never climbs past
+   this. */
 function coachProfileBand(){ var p=coachProfile(); return (p.exp===null) ? null : p.exp/2; }
+function coachExperienceCeiling(){ return coachProfileBand(); }
+function coachCeilingFloor(){ var c=coachExperienceCeiling(); return c===null ? null : Math.floor(c); }
+function coachBandCapped(band){
+  var c=coachExperienceCeiling();
+  return (c===null || typeof band!=="number") ? band : Math.min(band, c);
+}
+/* A hardcoded fallback band, held at the ceiling: band:1 fallbacks
+   read min(1, ceiling) so a Beginner-ceiling user is never handed
+   an Intermediate fallback. */
+function coachFallbackBand(band){ return coachBandCapped(band); }
+function coachMoveRankByName(name){
+  try{
+    var e=(typeof exEntryByName==="function") ? exEntryByName(name) : null;
+    return e ? coachExLevelRank(e) : null;
+  }catch(err){ return null; }
+}
+/* Is a routine the Coach may serve under the ceiling? Its label
+   sits at or under floor(ceiling) and its moves do too — except
+   that at an in-between stop ONE stretch move from the next rank
+   may ride along (stretchAllowance 0 for finisher / stacked-block
+   additions, so a whole served bundle never carries two). Moves
+   with no library entry can't be ranked and don't block the
+   routine; its label still gates it. No ceiling = always true. */
+function coachRoutineWithinCeiling(r, stretchAllowance){
+  var c=coachExperienceCeiling();
+  if(c===null || !r) return true;
+  var floor=Math.floor(c);
+  if(coachLevelRank(r)>floor) return false;
+  var allow=(typeof stretchAllowance==="number") ? stretchAllowance : (c%1!==0 ? 1 : 0);
+  var stretch=0, items=r.items||[];
+  for(var i=0;i<items.length;i++){
+    var rk=coachMoveRankByName(typeof items[i]==="string" ? items[i] : items[i][0]);
+    if(rk===null || rk<=floor) continue;
+    if(rk>floor+1) return false;
+    stretch++;
+    if(stretch>allow) return false;
+  }
+  return true;
+}
 var EXP_LABEL_5=["Beginner","Beginner–Intermediate","Intermediate","Intermediate–Advanced","Advanced"];
 function coachToneLabel(t){ return t==="chill" ? "Beginner" : t==="normal" ? "Push" : t==="goggins" ? "Goggins" : "Savage"; }
 /* Coach copy is written in the three legacy voice keys
@@ -13596,8 +13701,12 @@ function toneText(goals, variants){
 function coachPlaybookFor(key, goals){
   var t=coachToneNorm(goals && goals.tone);
   var table = t==="goggins" ? COACH_PLAYBOOK_TONE.mean : t==="chill" ? (COACH_PLAYBOOK_TONE.chill || COACH_PLAYBOOK_TONE.normal) : t==="normal" ? COACH_PLAYBOOK_TONE.normal : null;
-  if(table && table[key]) return table[key];
-  return COACH_KNOWLEDGE.playbook[key]||"";
+  var txt=(table && table[key]) ? table[key] : (COACH_KNOWLEDGE.playbook[key]||"");
+  var ceil=coachExperienceCeiling();
+  if(txt && ceil!==null && ceil<2 && key!=="recovery" && key!=="deload"){
+    txt+=" Your experience ceiling holds the level at "+EXP_LABEL_5[coachProfile().exp]+" — progress there is load and reps until you move the slider.";
+  }
+  return txt;
 }
 function memDateKey(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 /* The streak, counted back from a given day over a {dateKey:true}
@@ -13928,7 +14037,7 @@ document.querySelectorAll("#effortGrid [data-effort]").forEach(function(b){
     if(typeof setLastEffort==="function" && setLastEffort(v)){
       document.querySelectorAll("#effortGrid [data-effort]").forEach(function(x){ var on=x===b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on?"true":"false"); });
       var es=$("effortStatus");
-      if(es){ es.textContent = v<=4 ? ("Saved — effort "+v+"/10. That read easy — so your Coach will make the next session for that focus longer: a step up and more sets, not the same short day again.") : v>=9 ? ("Saved — effort "+v+"/10. That read brutal — so your Coach will hold or step that focus down next time, with no extra volume piled on.") : ("Saved — effort "+v+"/10. Your Coach will factor that into your next level call."); es.classList.remove("hidden"); }
+      if(es){ var ceilNow=(typeof coachExperienceCeiling==="function") ? coachExperienceCeiling() : null; es.textContent = v<=4 ? ("Saved — effort "+v+"/10. That read easy — so your Coach will make the next session for that focus longer: "+(ceilNow!==null && ceilNow<2 ? "more sets and reps at your level" : "a step up and more sets")+", not the same short day again.") : v>=9 ? ("Saved — effort "+v+"/10. That read brutal — so your Coach will hold or step that focus down next time, with no extra volume piled on.") : ("Saved — effort "+v+"/10. Your Coach will factor that into your next level call."); es.classList.remove("hidden"); }
       if(typeof renderMemory==="function") renderMemory();
       if(typeof renderAiCoach==="function") renderAiCoach();
     }
@@ -13941,10 +14050,11 @@ document.querySelectorAll("#effortGrid [data-effort]").forEach(function(b){
    loaded coach plan. Export = a downloadable file AND a copyable
    code (base64 of the same JSON). Import restores both stores. */
 function buildBackupObject(){
+  if(typeof persistCoachBuilt==="function") persistCoachBuilt();
   var m=memLoad();
   var plan=null; try{ plan=coachPlan || JSON.parse(localStorage.getItem(COACH_KEY)||"null"); }catch(e){}
   return {app:"Stacked", kind:"stacked-backup", v:1, exportedAt:new Date().toISOString(),
-          memory:{history:m.history, weights:m.weights, gearWeights:m.gearWeights||{}, goals:m.goals, voice:m.voice||"", quiet:!!m.quiet, listen:!!m.listen, alwaysOn:m.alwaysOn!==false, lastPerf:m.lastPerf||{}, onboardDismissed:!!m.onboardDismissed, nickname:m.nickname||"", nicknameAsked:!!m.nicknameAsked, perfLog:m.perfLog||[], readiness:m.readiness||null, planner:m.planner||{rest:{},swaps:{}}, autoStack:(m.autoStack && typeof m.autoStack==="object") ? m.autoStack : {ids:[],sig:null}, myStacksSort:m.myStacksSort||"newest", myStacksOpen:m.myStacksOpen!==false, askDirectives:m.askDirectives||[], askSore:m.askSore||null, coverageTarget:m.coverageTarget, cardioTarget:m.cardioTarget, coachBuilt:m.coachBuilt||[], customRoutines:m.customRoutines||[], profile:m.profile||null},
+          memory:{history:m.history, weights:m.weights, gearWeights:m.gearWeights||{}, goals:m.goals, voice:m.voice||"", quiet:!!m.quiet, listen:!!m.listen, alwaysOn:m.alwaysOn!==false, lastPerf:m.lastPerf||{}, onboardDismissed:!!m.onboardDismissed, nickname:m.nickname||"", nicknameAsked:!!m.nicknameAsked, perfLog:m.perfLog||[], readiness:m.readiness||null, planner:m.planner||{rest:{},swaps:{}}, autoStack:(m.autoStack && typeof m.autoStack==="object") ? m.autoStack : {ids:[],sig:null}, myStacksSort:m.myStacksSort||"newest", myStacksOpen:m.myStacksOpen!==false, askDirectives:m.askDirectives||[], askSore:m.askSore||null, coverageTarget:m.coverageTarget, cardioTarget:m.cardioTarget, coachBuilt:m.coachBuilt||[], customRoutines:m.customRoutines||[], profile:m.profile||null, shantiType:m.shantiType||"Full Body", shantiBodyParts:(Array.isArray(m.shantiBodyParts) ? m.shantiBodyParts : null), shantiFocus:(typeof m.shantiFocus==="string" ? m.shantiFocus : null)},
           coachPlan:plan};
 }
 function backupCode(obj){
@@ -14535,9 +14645,9 @@ var COACH_KNOWLEDGE={
     {t:"Effort: 1–3 reps in reserve", p:"Working sets stop 1–3 reps before failure; sets over 15 reps go closer (0–2 in reserve) or they don't count as hard. Failure is a tool for the last set of a safe isolation move, occasionally — not the program."},
     {t:"Rep ranges by job", p:"Compounds 6–12 reps. Isolation 10–20. The load follows the move; the effort rule above is what makes any of it count."},
     {t:"Progression: double progression + 2-for-2", p:"Hit the top of the rep range on every set, or beat the last-set target by 2 reps two sessions running, and the weight goes up: +2.5–5 lb upper body, +5–10 lb lower. Stalled twice with sleep and food in order? Check volume and effort, then deload or swap the move — don't just push harder. The coach reads the weights you actually log: when the 2-for-2 rule fires on a move in today's session, or a move stalls at one weight for three sessions straight, it says so right on the call."},
-    {t:"Fresh, never boring", p:"Within the focus that's due, the coach rotates routines up and down a beginner-to-advanced ladder — the same routine is never served twice in a row when an alternative exists. Bank two sessions at one level and the ladder steps up; leave a focus untrained a week or more and it steps back down to rebuild."},
+    {t:"Fresh, never boring", p:"Within the focus that's due, the coach rotates routines up and down a beginner-to-advanced ladder — the same routine is never served twice in a row when an alternative exists. Bank two sessions at one level and the ladder steps up — never past your experience ceiling, where progress is load and reps until you move the slider; leave a focus untrained a week or more and it steps back down to rebuild."},
     {t:"Built, not just served", p:"The coach works from the full exercise library, not only presets. It can serve a preset as-is, stack two together, or compose its own session from individual moves — and it says which it did, and why. Built sessions obey every rule the presets do: rotation, ladders, the 48-hour rule, your length target, injury exclusions, and your rest setting. Video workouts are never built over — they run true to their filming."},
-    {t:"Length: your target, hit from both sides", p:"You set the length — 5 to 90 minutes in Coach Settings, 20 if you never touch it — and each day is composed to land near it. Short pick? It gains moves and sets. Long pick? Sets are trimmed, never below one set a move. Sets added are capped at +6 a move, so the smallest beginner rungs can land a little short of a long target; bank two sessions there and the ladder steps you up. Video workouts are never resized, and a recovery day you call is never padded or trimmed. Your effort rating steers it too: rate a focus easy (4/10 or under) and its next session steps up and grows; rate it brutal (9–10/10) and the coach holds or steps it down."},
+    {t:"Length: your target, hit from both sides", p:"You set the length — 5 to 90 minutes in Coach Settings, 20 if you never touch it — and each day is composed to land near it. Short pick? It gains moves and sets. Long pick? Sets are trimmed, never below one set a move. Sets added are capped at +6 a move, so the smallest beginner rungs can land a little short of a long target; bank two sessions there and the ladder steps you up. Video workouts are never resized, and a recovery day you call is never padded or trimmed. Your effort rating steers it too: rate a focus easy (4/10 or under) and its next session steps up and grows — at your experience ceiling it grows in sets and reps instead; rate it brutal (9–10/10) and the coach holds or steps it down."},
     {t:"Flexibility: range, built into training", p:"Pick Build Flexibility and full-body days carry extra weight in the rotation — moving every joint through its full range under load is what keeps range. The Coach never serves yoga: dedicated practice lives on the Yoga tab, with Shanti."},
     {t:"Cardio: build the engine in layers", p:"Pick Build Cardio and conditioning becomes a headline part of the program — as your only goal, the program runs cardio-led. A wide STEADY base (sustained circuits at a pace you can nearly talk through) takes most of the week; hard intervals — HIIT, EMOM, power circuits — sit on top as a capped dose: at most 2 a week, never back-to-back, a steadier day always after a hard one. Bank two sessions at a level and the ladder steps up; easy ratings step up sooner, brutal ones hold or step back. Bodyweight, dumbbell and kettlebell work rotate, one strength day stays in the week, and cardio days land the Heart Starter warm-up with the Full Cool Down."},
     {t:"Deload before you break", p:"Reactive first: performance down 2–3 sessions plus joint ache, poor sleep/motivation, or soreness that won't clear = deload week (sets at 40–60%, 3–4 reps in reserve, 5–7 days). If no trigger fires, a backstop deload lands every 4–8 weeks.", h:true, hn:"The 4–8 week backstop is coaching consensus, not a trial finding — one trial found no benefit to a scheduled week off. The triggers matter more than the calendar."},
@@ -14849,7 +14959,7 @@ function coachLadderPick(key, a){
   COACH_POOL.forEach(function(c){ if(c.key===key) poolR=findRoutine(c.routineId); });
   var lastR=hitsList.length ? hitsList[0].r : null;
   var band=lastR ? coachLevelRank(lastR) : coachLevelRank(poolR);
-  if(!lastR && !(a.hist && a.hist.length)){ var profBand0=coachProfileBand(); if(profBand0!==null) band=profBand0; }   /* About-you calibration: starting rung only — any logged history disables this entirely */
+  if(!lastR && !(a.hist && a.hist.length)){ var profBand0=coachProfileBand(); if(profBand0!==null) band=profBand0; }   /* a history-free user's band starts at their ceiling */
   var gap=hitsList.length ? coachDaysSince(hitsList[0].date) : null;
   /* Partial sessions (ended early — the partial flag on the
      history entry) never count toward a step-up: the work trained,
@@ -14870,10 +14980,31 @@ function coachLadderPick(key, a){
   else if(lastR && bandAvgEffort!==null && bandAvgEffort<=4 && band<2){ band++; move="up-effort"; }
   else if(lastR && bandSessions>=2 && band<2){ band++; move="up"; }
   else if(lastR && gap!==null && gap>=7 && band>0){ band--; move="down"; }
-  var cands=routines.filter(function(r){ return coachLevelRank(r)===band; });
-  if(!cands.length){
+  /* Experience ceiling (Phase 1.8): the ladder's band is held at
+     the slider. A step-up that would cross it becomes "capped" —
+     progression at the ceiling is load and reps, and no step-up
+     copy fires. A history built above the ceiling (the slider was
+     lowered, or set after Advanced work was banked) steps back
+     down to it the same way. */
+  var ceiling=coachExperienceCeiling(), capped=false;
+  if(ceiling!==null && band>ceiling){
+    band=ceiling; capped=true;
+    if(move==="up" || move==="up-effort" || move==="stay") move="capped";
+  }
+  /* Presets cap at floor(ceiling) — an in-between stop's stretch
+     move belongs to composed sessions, never to a preset label.
+     Widening for an empty rung goes DOWN only under a ceiling. */
+  var targetRank=(ceiling!==null) ? Math.floor(band) : band;
+  var servable=routines.filter(function(r){ return coachRoutineWithinCeiling(r); });
+  var cands=servable.filter(function(r){ return coachLevelRank(r)===targetRank; });
+  if(!cands.length && ceiling!==null){
+    for(var dr=targetRank-1; dr>=0 && !cands.length; dr--){
+      cands=servable.filter(function(r){ return coachLevelRank(r)===dr; });
+    }
+  }
+  if(!cands.length && ceiling===null){
     for(var d=1; d<=2 && !cands.length; d++){
-      cands=routines.filter(function(r){ return Math.abs(coachLevelRank(r)-band)<=d; });   /* <=, not ===: a fractional starting band from the five-stop experience slider (0.5 / 1.5) widens to BOTH neighbouring rungs at d=1 — for integer bands the sets are identical */
+      cands=routines.filter(function(r){ return Math.abs(coachLevelRank(r)-band)<=d; });
     }
   }
   if(!cands.length) return null;
@@ -14901,11 +15032,16 @@ function coachLadderPick(key, a){
   routines.forEach(function(r){ if(coachRoutineEligible(r, coachGoals())) eligIds[r.id]=true; });
   var gCands=cands.filter(function(r){ return !!eligIds[r.id]; });
   if(!gCands.length){
-    var eligAll=routines.filter(function(r){ return !!eligIds[r.id]; });
+    /* Gear widening reaches for the closest rung the checked gear
+       can serve — under a ceiling, only at or below the capped
+       rung, and only routines inside the ceiling at all. Nothing
+       servable inside the ceiling means no ladder pick; the caller
+       composes at the ceiling instead of borrowing above it. */
+    var eligAll=servable.filter(function(r){ return !!eligIds[r.id] && (ceiling===null || coachLevelRank(r)<=targetRank); });
     if(!eligAll.length) return null;
     var bestD=99;
-    eligAll.forEach(function(r){ var d=Math.abs(coachLevelRank(r)-band); if(d<bestD) bestD=d; });
-    gCands=eligAll.filter(function(r){ return Math.abs(coachLevelRank(r)-band)===bestD; });
+    eligAll.forEach(function(r){ var d=Math.abs(coachLevelRank(r)-targetRank); if(d<bestD) bestD=d; });
+    gCands=eligAll.filter(function(r){ return Math.abs(coachLevelRank(r)-targetRank)===bestD; });
   }
   cands=gCands;
   var lastUsedIdx={};
@@ -14918,7 +15054,7 @@ function coachLadderPick(key, a){
   var chosen=cands[0];
   if(lastR && chosen.id===lastR.id && cands.length>1) chosen=cands[1];
   if(lastR && chosen.id!==lastR.id && move==="stay") move="varied";
-  return {routineId:chosen.id, label:chosen.name, move:move, band:band, bandSessions:bandSessions, gap:gap, avgEffort:bandAvgEffort, lastName:lastR ? lastR.name : null, focusEfforts:hitsList.map(function(h){ return h.effort; })};
+  return {routineId:chosen.id, label:chosen.name, move:move, band:band, capped:capped, ceiling:ceiling, bandSessions:bandSessions, gap:gap, avgEffort:bandAvgEffort, lastName:lastR ? lastR.name : null, focusEfforts:hitsList.map(function(h){ return h.effort; })};
 }
 /* ---- Session length: the user's workout-length TARGET, and the
    effort lever. The target lives in Coach settings (goals.mins,
@@ -15211,9 +15347,9 @@ function coachSecondWorkout(mainR, mainKey, a, goals, hits, remainingSecs){
     if(coachAltBlocked(c.key, a)) return;   /* 48-hour rule: never the last session's focus, never a focus already stacked back-to-back */
     var cand=null, ladder=null;
     try{ ladder=coachLadderPick(c.key, a); }catch(e){}
-    if(ladder){ var lr=findRoutine(ladder.routineId); if(lr && coachRoutineEligible(lr, goals)) cand=lr; }
-    if(!cand){ var pr=findRoutine(c.routineId); if(pr && coachRoutineEligible(pr, goals)) cand=pr; }
-    if(!cand){ (COACH_LADDERS[c.key]||[]).forEach(function(id){ if(cand) return; var rr=findRoutine(id); if(rr && coachRoutineEligible(rr, goals)) cand=rr; }); }
+    if(ladder){ var lr=findRoutine(ladder.routineId); if(lr && coachRoutineEligible(lr, goals) && coachRoutineWithinCeiling(lr, 0)) cand=lr; }
+    if(!cand){ var pr=findRoutine(c.routineId); if(pr && coachRoutineEligible(pr, goals) && coachRoutineWithinCeiling(pr, 0)) cand=pr; }
+    if(!cand){ (COACH_LADDERS[c.key]||[]).forEach(function(id){ if(cand) return; var rr=findRoutine(id); if(rr && coachRoutineEligible(rr, goals) && coachRoutineWithinCeiling(rr, 0)) cand=rr; }); }
     if(!cand || cand.id===mainR.id || cand.name===mainR.name) return;
     if(isModeLocked(cand) || cand.runSession) return;
     if(coachRoutineLimitHits(cand, hits).length) return;   /* the second workout adds no flagged work */
@@ -15401,8 +15537,14 @@ function coachBuildHash(a){
   for(var i=0;i<last.length;i++) n+=last.charCodeAt(i);
   return Math.abs(s*7+h*13+n);
 }
-/* 0 = preset as-is, 1 = stack a complementary pair, 2 = compose. */
+/* Compose-first (Phase 1.8): 0 = preset day (the preset stands,
+   sometimes with a complementary finisher stacked), 1 and 2 =
+   Coach-composed days — the Coach builds his own session from the
+   user's level, gear and needed muscles two days in three, and a
+   preset serves the third for variety. Video and conditioning
+   specials never pass through here. */
 function coachBuildMode(key, a){ return coachBuildHash(a)%3; }
+function coachBuildComposes(key, a){ return coachBuildMode(key, a)!==0; }
 /* Media for Expansion 3 moves: only where an existing still or loop
    genuinely shows the same movement pattern (hinge and goblet
    family). Everything else gets neither — a wrong picture teaches
@@ -15820,10 +15962,15 @@ function coachMoveEligible(e, goals){
 }
 function coachFocusComposable(key, goals){
   var parts=COACH_FOCUS_PARTS[key]; if(!parts) return false;
+  var ceil=coachExperienceCeiling(), floor=ceil===null ? 2 : Math.floor(ceil);
+  var stretch=(ceil!==null && ceil%1!==0) ? floor+1 : null;
   var n=0;
   for(var i=0;i<EXLIB.length;i++){
     var e=EXLIB[i];
-    if(e.family!=="Yoga" && parts.indexOf(e.bodyPart)>=0 && coachMoveEligible(e, goals)){ n++; if(n>=4) return true; }
+    if(e.family==="Yoga" || parts.indexOf(e.bodyPart)<0 || !coachMoveEligible(e, goals)) continue;
+    var rk=coachExLevelRank(e);
+    if(rk>floor && rk!==stretch) continue;   /* composable means composable AT the ceiling */
+    n++; if(n>=3) return true;
   }
   return false;
 }
@@ -15836,6 +15983,54 @@ function coachGearDayLabel(r){
    "Coach's Back and Shoulders Workout" — who built it and what
    it trains, readable at a glance, on top of the Coach-built tag
    its card already wears. */
+/* ============ COACH-BUILT FINGERPRINT — STRICT DEDUP (Phase 1.8) ============
+   A workout's identity is its normalized move-family set plus its
+   doses: family keys (equipment and left/right stripped, Phase 1.7)
+   with sets × type × amount per move, sorted. The same session
+   composed twice — or the same moves holding different iron —
+   fingerprints identically, so it is reused, never saved twice
+   under a different name. A preset with the same fingerprint is
+   reused the same way: no Coach-built twin of a Library workout. */
+function coachBuiltFingerprint(r){
+  return (r && r.items ? r.items : []).map(function(it){
+    if(typeof it==="string") return moveFamilyKey(it);
+    return moveFamilyKey(it[0])+"|"+(Number(it[2])||0)+"|"+(it[3]||"r")+"|"+(Number(it[4])||0)+(it[6]!=null ? "|"+it[6] : "");
+  }).sort().join(";");
+}
+function coachFingerprintHash(fp){
+  var h=0;
+  for(var i=0;i<fp.length;i++) h=(h*31+fp.charCodeAt(i))>>>0;
+  return h.toString(36);
+}
+/* The existing workout with this fingerprint, if any: a saved or
+   working Coach-built session first, then a preset. Yoga is never
+   matched — the Coach does not serve yoga (Shanti's room). */
+function coachDedupMatch(fp, excludeId){
+  if(!fp) return null;
+  var i, r;
+  for(i=0;i<customRoutines.length;i++){
+    r=customRoutines[i];
+    if(r && r.id!==excludeId && (r.coachBuilt || isCoachBuiltId(r.id)) && coachBuiltFingerprint(r)===fp) return r;
+  }
+  for(i=0;i<ROUTINES.length;i++){
+    r=ROUTINES[i];
+    if(r && r.id!==excludeId && coachBuiltFingerprint(r)===fp) return r;
+  }
+  return null;
+}
+/* Focus + level naming, stable: "Coach's Back and Shoulders
+   Workout · Intermediate". A different session that would take
+   the same name gets the next number — same name always means
+   same workout, different workouts never share a name. */
+function coachUniqueBuiltName(base, fp){
+  var taken={};
+  allRoutines().forEach(function(r){
+    if(r && r.name && coachBuiltFingerprint(r)!==fp) taken[r.name]=true;
+  });
+  if(!taken[base]) return base;
+  for(var n=2;n<100;n++){ if(!taken[base+" "+n]) return base+" "+n; }
+  return base+" "+coachFingerprintHash(fp);
+}
 function coachBuiltName(title, light){
   return "Coach's "+(light ? "Light " : "")+String(title||"Full Body").replace(/&/g,"and")+" Workout";
 }
@@ -15853,32 +16048,96 @@ function coachBuiltRename(name){
   return name;
 }
 /* Compose a session for a focus from individual EXLIB moves.
-   opts: {band:0..2 level ceiling, light:true for a light
-   flavor (beginner moves, low volume, well short of failure),
-   extraSets:n added on every move (the effort-easy lever)}. */
+   opts: {band: level band (may be fractional at an in-between
+   experience stop), light:true for a light flavor (beginner
+   moves, low volume, well short of failure), extraSets:n added
+   on every move (the effort-easy lever)}.
+   The band is held at the experience ceiling here too, whatever
+   the caller asked for: this is the Coach's own session, built
+   at the user's level. At a fractional band the session is
+   floor-band work with at most ONE stretch move from the next
+   rank. Candidates are scored, not just rotated: at-level moves
+   first, then coverage-gap attribution (the muscles furthest
+   under this week's target), a recovery-color penalty (red and
+   orange muscles sit out where the pool allows), and
+   least-recently-done moves ahead of yesterday's. Family dedup
+   (Phase 1.7) holds throughout. */
 function coachComposeSession(key, a, goals, hits, opts){
   opts=opts||{};
   var parts=COACH_FOCUS_PARTS[key]; if(!parts) return null;
-  var band=(typeof opts.band==="number") ? Math.max(0, Math.min(2, Math.round(opts.band))) : 1;   /* a fractional band (five-stop slider seeding) composes at the nearer whole rung */
+  var band=(typeof opts.band==="number") ? Math.max(0, Math.min(2, opts.band)) : coachFallbackBand(1);
+  band=coachBandCapped(band);
+  if(opts.light) band=Math.min(band, 0);
+  var floorBand=Math.floor(band);
+  var stretchRank=(band%1!==0 && floorBand<2) ? floorBand+1 : null;
   var hash=coachBuildHash(a);
   var cands=EXLIB.filter(function(e){
     if(e.family==="Yoga") return false;
     if(parts.indexOf(e.bodyPart)<0) return false;
-    if(coachExLevelRank(e)>band) return false;
+    var rk=coachExLevelRank(e);
+    if(rk>floorBand && rk!==stretchRank) return false;
     if(!coachMoveEligible(e, goals)) return false;
     for(var i=0;i<(hits||[]).length;i++){ if(hits[i].avoid && hits[i].avoid.test(e.name)) return false; }
     return true;
   });
-  if(cands.length<4) return null;
-  /* Deterministic rotation through the candidate list, preferring
-     a spread of body parts and equipment so a built session reads
-     like a session, not six copies of one idea. */
-  var rot=hash%cands.length;
-  var ordered=cands.slice(rot).concat(cands.slice(0,rot));
-  var picked=[], usedParts={}, usedNames={}, usedFams={};
-  ordered.forEach(function(e){ if(picked.length<6 && !usedNames[e.name] && !usedFams[moveFamilyKey(e.name)] && !usedParts[e.bodyPart]){ picked.push(e); usedParts[e.bodyPart]=true; usedNames[e.name]=true; usedFams[moveFamilyKey(e.name)]=true; } });
-  ordered.forEach(function(e){ if(picked.length<5 && !usedNames[e.name] && !usedFams[moveFamilyKey(e.name)]){ picked.push(e); usedNames[e.name]=true; usedFams[moveFamilyKey(e.name)]=true; } });
-  if(picked.length<4) return null;
+  if(cands.length<3) return null;   /* a thin pool composes fewer moves with more sets, never wider up */
+  /* --- scoring inputs: this week's coverage, recovery colors,
+     and when each move was last done --- */
+  var covGaps=null; try{ covGaps=coachCoverageGaps(); }catch(e){}
+  var recov=null; try{ recov=(typeof recoveryCompute==="function") ? recoveryCompute(a ? a.hist : [], coachNowOverride||new Date()) : null; }catch(e){}
+  var lastDoneIdx={};
+  if(a && Array.isArray(a.hist)){
+    a.hist.forEach(function(h, hi){
+      (Array.isArray(h.moves) ? h.moves : []).forEach(function(nm){ lastDoneIdx[nm]=hi; });
+    });
+  }
+  var histLen=(a && a.hist) ? a.hist.length : 0;
+  function moveScore(e, idx){
+    var rk=coachExLevelRank(e), score=0;
+    /* at-level preference: the band's own rank leads, one rank
+       under is next, the stretch move trails the at-level pool */
+    if(rk===floorBand) score+=40;
+    else if(rk===stretchRank) score+=26;
+    else score+=40-(floorBand-rk)*14;
+    var mm=null;
+    try{ mm=(typeof mcMusclesFor==="function") ? mcMusclesFor(e.name) : null; }catch(err){}
+    if(mm){
+      Object.keys(mm).forEach(function(id){
+        var w=mm[id];
+        if(covGaps) score+=w*18*(1-((covGaps.musclePct[id]||0)/100));   /* coverage-gap attribution */
+        if(recov && recov.muscles[id]){
+          var b=recov.muscles[id].band;
+          if(b==="red") score-=w*30;
+          else if(b==="orange") score-=w*16;
+          else if(b==="yellow") score-=w*5;
+          else score+=w*3;
+        }
+      });
+    }
+    /* least-recently-done: never done leads, done last session trails */
+    var li=lastDoneIdx[e.name];
+    if(li==null) score+=12;
+    else score+=Math.min(12, (histLen-1-li)*2);
+    /* a small deterministic rotation so the same focus doesn't
+       compose the identical session every time it comes due */
+    score+=((hash+idx*2654435761)%100)/100*4;
+    return score;
+  }
+  var ordered=cands.map(function(e, i){ return {e:e, s:moveScore(e, i)}; })
+    .sort(function(x, y){ return (y.s-x.s) || (x.e.name<y.e.name ? -1 : 1); })
+    .map(function(x){ return x.e; });
+  var picked=[], usedParts={}, usedNames={}, usedFams={}, stretchUsed=0;
+  function tryPick(e, spreadParts){
+    if(picked.length>=9 || usedNames[e.name] || usedFams[moveFamilyKey(e.name)]) return false;
+    if(spreadParts && usedParts[e.bodyPart]) return false;
+    if(coachExLevelRank(e)===stretchRank && stretchUsed>=1) return false;
+    picked.push(e); usedParts[e.bodyPart]=true; usedNames[e.name]=true; usedFams[moveFamilyKey(e.name)]=true;
+    if(coachExLevelRank(e)===stretchRank) stretchUsed++;
+    return true;
+  }
+  ordered.forEach(function(e){ if(picked.length<6) tryPick(e, true); });
+  ordered.forEach(function(e){ if(picked.length<5) tryPick(e, false); });
+  if(picked.length<3) return null;
   var items=picked.map(function(e){
     var d=exDefaults(e);
     var sets=opts.light ? Math.max(1, d.sets-1) : d.sets;
@@ -15886,8 +16145,8 @@ function coachComposeSession(key, a, goals, hits, opts){
     return [e.name, e.howTo||"", sets, type, d.amount, exAmtLabel(type, d.amount)];
   });
   var title=COACH_FOCUS_TITLES[key]||"Full Body";
-  var name=coachBuiltName(title, !!opts.light);
-  var r={id:"", name:name, cat:"CoachBoost", level:COACH_LEVEL_LABEL[band], desc:"Built by your Coach for today's "+title.toLowerCase()+" focus — picked move by move from the full exercise library. Saved to your library as a Coach-built workout.", items:items, focus:null, focusKey:key, coachBuilt:true, ephemeral:true};
+  var levelLabel=COACH_LEVEL_LABEL[floorBand];
+  var r={id:"", name:"", cat:"CoachBoost", level:levelLabel, desc:"Built by your Coach for "+title.toLowerCase()+" — "+levelLabel.toLowerCase()+", picked move by move for your gear and the muscles that need work. Saved in your Library under Coach.", items:items, focus:null, focusKey:key, coachBuilt:true, ephemeral:true};
   if(key==="conditioning") r.circuitOnly=true;   /* a composed conditioning session IS a HIIT session — it runs as a circuit only */
   /* Session target: a composed session is built TO the user's
      workout-length target, same as a preset pick, and
@@ -15897,12 +16156,8 @@ function coachComposeSession(key, a, goals, hits, opts){
      grind on the same moves), and only then adjust sets on every
      move, choosing the count (added or trimmed, never below 1
      set per move, capped at +6) whose estimate lands closest to
-     the target. The only composed sessions that can still miss
-     a long target are the smallest beginner rungs (band 0) that
-     exhaust both of composition's levers; the ladder's step-up
-     grows those from there. (Preset picks have a third lever —
-     rounds, in coachFitPlan — because a preset's move list is
-     fixed.) A light recovery flavor is exempt: light means light. */
+     the target. A light recovery flavor is exempt: light means
+     light. */
   if(!opts.light){
     var target=coachTargetSecs(goals);
     var bonus=(typeof opts.extraSets==="number") ? opts.extraSets : 0;
@@ -15910,9 +16165,15 @@ function coachComposeSession(key, a, goals, hits, opts){
     function estWith(addN){ var s=0; items.forEach(function(it){ s+=(it[2]+addN)*(it[3]==="t"?it[4]:it[4]*3.5)+restSeconds; }); return s; }
     while(estWith(0)<target && items.length<9){
       var nxt=null;
-      for(var oi=0; oi<ordered.length; oi++){ if(!usedNames[ordered[oi].name] && !usedFams[moveFamilyKey(ordered[oi].name)]){ nxt=ordered[oi]; break; } }
+      for(var oi=0; oi<ordered.length; oi++){
+        var cand=ordered[oi];
+        if(usedNames[cand.name] || usedFams[moveFamilyKey(cand.name)]) continue;
+        if(coachExLevelRank(cand)===stretchRank && stretchUsed>=1) continue;
+        nxt=cand; break;
+      }
       if(!nxt) break;
       usedNames[nxt.name]=true; usedFams[moveFamilyKey(nxt.name)]=true;
+      if(coachExLevelRank(nxt)===stretchRank) stretchUsed++;
       var nd=exDefaults(nxt);
       var ntype=(nxt.type==="timed") ? "t" : "r";
       items.push([nxt.name, nxt.howTo||"", nd.sets+bonus, ntype, nd.amount, exAmtLabel(ntype, nd.amount)]);
@@ -15927,61 +16188,117 @@ function coachComposeSession(key, a, goals, hits, opts){
     if(add!==0) items=items.map(function(it){ var c=it.slice(); c[2]=it[2]+add; return c; });
     r.items=items;
   }
-  var sig=0, nameKey=r.items.map(function(it){ return it[0]; }).join("|");
-  for(var j=0;j<nameKey.length;j++) sig=(sig*31+nameKey.charCodeAt(j))>>>0;
-  r.id="coach-built-"+key+"-"+sig.toString(36);
+  /* Strict dedup: the same session — same families, same doses —
+     is the same workout, whatever it would be named. Reuse the
+     saved Coach-built entry (or the preset) instead of minting a
+     twin. */
+  var fp=coachBuiltFingerprint(r);
+  var twin=coachDedupMatch(fp, null);
+  if(twin) return twin;
+  r.name=coachUniqueBuiltName(coachBuiltName(title, !!opts.light)+" · "+levelLabel, fp);
+  r.id="coach-built-"+key+"-"+coachFingerprintHash(fp);
   var ex=findRoutine(r.id); if(ex) return ex;
-  /* Dedupe with judgment: a recomposition with effectively the
-     same move set as a saved Coach-built workout reuses the saved
-     one instead of piling up a near-identical copy. */
-  var sigSorted=coachBuiltSig(r);
-  for(var ci=0; ci<customRoutines.length; ci++){ var cr=customRoutines[ci]; if(cr && cr.id && cr.id!==r.id && coachBuiltSig(cr)===sigSorted) return cr; }
   customRoutines.push(r);
-  persistCoachBuilt();
   return r;
 }
-/* ============ COACH-BUILT WORKOUTS — SAVED & REUSED (Addition A) ============
-   When the Coach composes a workout — a composed session, a
-   Coach's Stack extra, a stacked pair — it saves into the user's
-   own library through the same custom-routine system the Create
-   tab uses: the routine object itself, carrying its name, its
-   focus (focusKey) and the equipment set it was built from
-   (gear, read off its moves at save time). The saved set lives
-   in stacked.memory.v1 (and therefore in every backup export)
-   and is restored into customRoutines at startup, so the Coach
-   can pick these workouts again in future rotations under the
-   same rules as any routine: the ladder machinery (anti-repeat,
-   effort steering) plus equipment eligibility — uncheck gear a
-   saved workout needs and coachRoutineGear/coachRoutineEligible
-   retire it, because its stored gear no longer fits. Moves are
-   stored as full library-resolved items (name + how-to + dose),
-   so a finished saved workout lands in history and in the weekly
-   muscle split tagged exactly like any other workout. Set-count
-   "boosted" copies of presets are NOT saved — they're fittings
-   of a preset, not compositions. */
-function coachBuiltSig(r){ return (r && r.items ? r.items : []).map(function(it){ return coachNormMoveName(typeof it==="string" ? it : it[0]); }).sort().join("|"); }
+/* ============ COACH-BUILT WORKOUTS — SAVED & REUSED ============
+   A session the Coach builds and actually serves — today's
+   composed pick loaded into the stack, a Coach's Stack extra the
+   user saves or runs, a stacked pair that runs — saves into the
+   user's own Library on this device: the routine object itself,
+   carrying its name, its focus (focusKey) and the equipment set
+   it was built from (gear, read off its moves at save time).
+   The saved set lives in stacked.memory.v1 under coachBuilt (and
+   therefore in every backup export/import) and is restored into
+   customRoutines at startup, shown in the routines Library under
+   Coach with a Coach-built tag, selectable and stackable like
+   any routine. The Coach re-serves a saved session when it fits
+   the day (focus, level, gear) instead of composing a twin, and
+   the fingerprint dedup above means the same workout is never
+   saved twice under different names. Uncheck gear a saved
+   workout needs and coachRoutineGear/coachRoutineEligible retire
+   it from Coach picks; it stays in the Library to run by hand.
+   Set-count "boosted" copies of presets are NOT saved — they're
+   fittings of a preset, not compositions.
+   Cap: 30 saved Coach-built sessions. Past that, the oldest
+   unused are pruned (never one sitting in the stack, never one
+   used more recently than a kept one). */
+var COACH_SAVED_CAP=30;
+function coachBuiltSig(r){ return coachBuiltFingerprint(r); }
 function isCoachBuiltId(id){ return typeof id==="string" && (id.indexOf("coach-built-")===0 || id.indexOf("ondemand-")===0 || id.indexOf("coach-stack-")===0 || id.indexOf("coach-gap-")===0 || id.indexOf("ask-dir-")===0); }
+function isSavedCoachBuilt(r){ return !!r && !r.ephemeral && (r.coachBuilt || isCoachBuiltId(r.id)) && isCoachBuiltId(r.id); }
+/* A saved Coach-built session that fits today's compose slot:
+   same focus, at the band's level, inside the ceiling, on
+   checked gear, clear of the limitations note, not the session
+   just done, and sized near the length target. Least recently
+   used wins; ties go to the closest length. Null when none fit —
+   the Coach composes fresh. */
+function coachSavedPick(key, a, goals, hits, band){
+  var floorBand=Math.floor(typeof band==="number" ? band : coachFallbackBand(1));
+  var target=coachTargetSecs(goals);
+  var lastName=(a && a.last && Array.isArray(a.last.names)) ? a.last.names.join(" + ") : "";
+  var usedIdx={};
+  if(a && Array.isArray(a.hist)){
+    a.hist.forEach(function(h, hi){ (Array.isArray(h.names) ? h.names : []).forEach(function(n){ usedIdx[n]=hi; }); });
+  }
+  var cands=customRoutines.filter(function(r){
+    if(!isSavedCoachBuilt(r)) return false;
+    if(r.focusKey!==key) return false;
+    if(coachLevelRank(r)!==floorBand) return false;
+    if(!coachRoutineWithinCeiling(r)) return false;
+    if(!coachRoutineEligible(r, goals)) return false;
+    if(coachRoutineLimitHits(r, hits).length) return false;
+    if(lastName && lastName.indexOf(r.name)>=0) return false;
+    var est=routineEstSecs(r);
+    if(est<target*0.5 || est>target*1.6) return false;
+    return true;
+  });
+  if(!cands.length) return null;
+  cands.sort(function(x, y){
+    var xi=(usedIdx[x.name]==null ? -1 : usedIdx[x.name]);
+    var yi=(usedIdx[y.name]==null ? -1 : usedIdx[y.name]);
+    if(xi!==yi) return xi-yi;
+    return Math.abs(routineEstSecs(x)-target)-Math.abs(routineEstSecs(y)-target);
+  });
+  return cands[0];
+}
 /* ============ WORKING COPIES vs SAVED ROUTINES ============
    Rendering the Coach's daily pick materializes routines that
    exist only so the pick can run: length-fitted preset copies
    (id "<preset>+x<k>", the preset's own name), freshly composed
    sessions, stacked pairs, coverage-gap finishers and ask-plan
    variants. Those are WORKING copies, marked ephemeral at
-   creation: My Created Stacks never lists them and
-   persistCoachBuilt never writes them, so merely opening the
-   Coach tab changes nothing the user saved. A Coach-composed
-   workout becomes a real saved routine only when the user
-   deliberately loads it into their stack or actually runs it
-   (promoteCoachRoutine) — then it lists and persists as a
-   Coach-built routine, deletable like any user routine. Fitted
-   preset copies are never promoted: running one runs the
-   fitting, the preset itself stays a Library routine. */
+   creation: the Library and My Created Stacks never list them
+   and persistCoachBuilt never writes them, so a Planner
+   projection or an unchosen alternative saves nothing. A
+   Coach-built session becomes a real saved routine when it is
+   actually served — today's pick synced into the stack, loaded
+   by hand, or run (promoteCoachRoutine) — then it lists in the
+   Library under Coach and persists, deletable like any user
+   routine. Fitted preset copies are never promoted: running one
+   runs the fitting, the preset itself stays a Library routine. */
 function isWorkingCopyId(id){ return typeof id==="string" && id.indexOf("+x")>=0; }
 function isWorkingCopy(r){ return !!r && (!!r.ephemeral || isWorkingCopyId(r.id)); }
 function promoteCoachRoutine(r){
   if(!r || !r.ephemeral) return false;
   if(!(r.coachBuilt || isCoachBuiltId(r.id))) return false;   /* fitted preset copies never promote */
+  if(!isCoachBuiltId(r.id)) return false;
+  /* Strict dedup at the save door too: a fingerprint twin already
+     saved (or a preset with the same moves and doses) means this
+     session is already in the Library — don't save a second copy
+     under another name. */
+  var twin=coachDedupMatch(coachBuiltFingerprint(r), r.id);
+  if(twin && !twin.ephemeral) return false;
   delete r.ephemeral;
+  r.cat="Coach";   /* saved Coach-built sessions live in the routines Library under Coach */
+  if(!r.savedAt) r.savedAt=Date.now();
+  /* A finisher variant carries its base preset's name; in the
+     Library that name must mean one workout, so a colliding
+     variant takes the Coach-built suffix. */
+  var fp=coachBuiltFingerprint(r), nameTaken=false;
+  allRoutines().forEach(function(o){ if(o && o!==r && o.name===r.name && coachBuiltFingerprint(o)!==fp) nameTaken=true; });
+  if(nameTaken && r.name.indexOf("· Coach-built")<0) r.name=r.name+" · Coach-built";
+  if(r.focusKey && COACH_LADDERS[r.focusKey] && COACH_LADDERS[r.focusKey].indexOf(r.id)<0) COACH_LADDERS[r.focusKey].push(r.id);
   persistCoachBuilt();
   return true;
 }
@@ -15994,15 +16311,51 @@ function promoteStackedCoachRoutines(){
 function persistCoachBuilt(){
   try{
     var m=memLoad(); if(!m) return;
-    var keep=[], seen={};
-    customRoutines.forEach(function(r){
-      if(!r || !isCoachBuiltId(r.id)) return;
-      if(r.ephemeral) return;   /* working copy — rendering alone never saves it */
-      var sig=coachBuiltSig(r); if(!sig || seen[sig]) return; seen[sig]=true;
-      keep.push({id:r.id, name:r.name, cat:r.cat||"Coach", level:r.level||null, desc:r.desc||"", items:r.items, focus:r.focus||null, focusKey:r.focusKey||null, gear:coachRoutineGear(r), coachBuilt:true, circuitOnly:!!r.circuitOnly, runMode:r.runMode||null, runSession:!!r.runSession, runType:r.runType||null, bodyTags:stackBodyTags(r)});
+    var seen={}, saved=[];
+    customRoutines.forEach(function(r, idx){
+      if(!isSavedCoachBuilt(r)) return;
+      var fp=coachBuiltFingerprint(r); if(!fp || seen[fp]) return; seen[fp]=true;
+      saved.push({r:r, idx:idx});
+    });
+    /* Cap at COACH_SAVED_CAP: prune the oldest unused first.
+       "Used" reads real history by name; a session sitting in the
+       stack is never pruned out from under the user. */
+    if(saved.length>COACH_SAVED_CAP){
+      var lastUsed={};
+      (m.history||[]).forEach(function(h, hi){ (Array.isArray(h.names) ? h.names : []).forEach(function(n){ lastUsed[n]=hi; }); });
+      var ranked=saved.slice().sort(function(x, y){
+        var xStack=selectedIds.indexOf(x.r.id)>=0 ? 1 : 0, yStack=selectedIds.indexOf(y.r.id)>=0 ? 1 : 0;
+        if(xStack!==yStack) return yStack-xStack;
+        var xu=(lastUsed[x.r.name]==null ? -1 : lastUsed[x.r.name]);
+        var yu=(lastUsed[y.r.name]==null ? -1 : lastUsed[y.r.name]);
+        if(xu!==yu) return yu-xu;
+        var xs=x.r.savedAt||0, ys=y.r.savedAt||0;
+        if(xs!==ys) return ys-xs;
+        return y.idx-x.idx;
+      });
+      var keepIds={};
+      ranked.slice(0, COACH_SAVED_CAP).forEach(function(x){ keepIds[x.r.id]=true; });
+      /* anything in the stack survives even past the cap */
+      saved.forEach(function(x){ if(selectedIds.indexOf(x.r.id)>=0) keepIds[x.r.id]=true; });
+      var prunedIds={};
+      saved=saved.filter(function(x){
+        if(keepIds[x.r.id]) return true;
+        prunedIds[x.r.id]=true;
+        return false;
+      });
+      if(Object.keys(prunedIds).length){
+        customRoutines=customRoutines.filter(function(r){ return !prunedIds[r.id]; });
+        Object.keys(COACH_LADDERS).forEach(function(k){
+          COACH_LADDERS[k]=COACH_LADDERS[k].filter(function(id){ return !prunedIds[id]; });
+        });
+      }
+    }
+    var keep=saved.map(function(x){
+      var r=x.r;
+      return {id:r.id, name:r.name, cat:"Coach", level:r.level||null, desc:r.desc||"", items:r.items, focus:r.focus||null, focusKey:r.focusKey||null, gear:coachRoutineGear(r), coachBuilt:true, circuitOnly:!!r.circuitOnly, runMode:r.runMode||null, format:r.format||null, runSession:!!r.runSession, runType:r.runType||null, savedAt:r.savedAt||null, bodyTags:stackBodyTags(r)};
     });
     var prev=JSON.stringify(m.coachBuilt||[]);
-    m.coachBuilt=keep.slice(0,60);
+    m.coachBuilt=keep;
     if(JSON.stringify(m.coachBuilt)!==prev) memSave();
   }catch(e){}
 }
@@ -16012,28 +16365,29 @@ function restoreCoachBuilt(){
     /* Cleanup of old render artifacts in saved data: the ONLY
        class identifiable with certainty is the length-fitted
        preset copy (id carries "+x") — no user flow ever mints
-       such an id, so dropping it can never delete user work.
-       Saved Coach-built entries without that signature stay:
-       a composed workout that was run and one that was only
-       rendered are indistinguishable on disk, and user work is
-       never deleted on a guess. */
-    var dropped=false;
-    saved.forEach(function(sr){ if(sr && isWorkingCopyId(sr.id)) dropped=true; });
-    if(dropped){
-      var m0=memLoad();
-      m0.coachBuilt=(m0.coachBuilt||[]).filter(function(sr){ return sr && !isWorkingCopyId(sr.id); });
-      memSave();
-      saved=saved.filter(function(sr){ return sr && !isWorkingCopyId(sr.id); });
-    }
+       such an id, so dropping it can never delete user work. */
+    saved=saved.filter(function(sr){ return sr && !isWorkingCopyId(sr.id); });
+    var seenFp={};
     saved.forEach(function(sr){
       if(!sr || !sr.id || findRoutine(sr.id)) return;
-      var r={id:sr.id, name:coachBuiltRename(sr.name), cat:sr.cat||"Coach", level:sr.level||null, desc:sr.desc||"", items:sr.items, focus:sr.focus||null, focusKey:sr.focusKey||null, gear:(Array.isArray(sr.gear) ? sr.gear.slice() : []), coachBuilt:true};
+      /* Strict dedup on the way in: a saved entry whose
+         fingerprint matches an earlier saved entry or a preset
+         is the same workout under another name — it doesn't come
+         back as a second Library entry. */
+      var fp=coachBuiltFingerprint(sr);
+      if(!fp || seenFp[fp]) return;
+      var presetTwin=null;
+      for(var pi=0;pi<ROUTINES.length;pi++){ if(coachBuiltFingerprint(ROUTINES[pi])===fp){ presetTwin=ROUTINES[pi]; break; } }
+      if(presetTwin) return;
+      seenFp[fp]=true;
+      var r={id:sr.id, name:coachBuiltRename(sr.name), cat:"Coach", level:sr.level||null, desc:sr.desc||"", items:sr.items, focus:sr.focus||null, focusKey:sr.focusKey||null, gear:(Array.isArray(sr.gear) ? sr.gear.slice() : []), coachBuilt:true, savedAt:sr.savedAt||null};
       /* Body-part tags ride along in the save; a save written
          before tags existed gets them recomputed here from its
          stored move list, so restored stacks are filterable. */
       r.bodyTags=(Array.isArray(sr.bodyTags) && sr.bodyTags.length) ? sr.bodyTags.slice() : computeStackBodyTags(r);
       if(sr.circuitOnly) r.circuitOnly=true;
       if(sr.runMode) r.runMode=sr.runMode;
+      if(sr.format) r.format=sr.format;
       if(sr.runSession){ r.runSession=true; if(sr.runType) r.runType=sr.runType; }   /* a Coach-built run keeps its run-screen flag across saves — without it the saved copy would reopen as a step workout */
       customRoutines.push(r);
       /* Back on its focus's ladder, so future rotations can pick
@@ -16081,7 +16435,7 @@ function coachStackPair(served, key, a, goals, hits){
   var partner=null;
   for(var i=0;i<ladderIds.length;i++){
     var cand=findRoutine(ladderIds[(coachBuildHash(a)+i)%ladderIds.length]);
-    if(cand && cand.id!==served.id && !isModeLocked(cand) && coachRoutineEligible(cand, goals)){ partner=cand; break; }
+    if(cand && cand.id!==served.id && !isModeLocked(cand) && coachRoutineEligible(cand, goals) && coachRoutineWithinCeiling(cand, 0)){ partner=cand; break; }
   }
   if(!partner) return null;
   var servedFams={};
@@ -16094,7 +16448,7 @@ function coachStackPair(served, key, a, goals, hits){
     var c=it.slice(); c[2]=Math.min(it[2],2); addItems.push(c);
   });
   if(!addItems.length) return null;
-  var r={id:"coach-stack-"+served.id+"-"+partner.id, name:served.name+" + "+partner.name, cat:"CoachBoost", level:served.level, desc:served.desc+" Stacked by your Coach with the start of "+partner.name+" to finish the day.", items:served.items.concat(addItems), focus:served.focus||null, ephemeral:true};
+  var r={id:"coach-stack-"+served.id+"-"+partner.id, name:served.name+" + "+partner.name, cat:"CoachBoost", level:COACH_LEVEL_LABEL[Math.max(coachLevelRank(served), coachLevelRank(partner))], desc:served.desc+" Stacked by your Coach with the start of "+partner.name+" to finish the day.", items:served.items.concat(addItems), focus:served.focus||null, ephemeral:true};
   var ex=findRoutine(r.id); if(ex) return ex;
   /* Limitations: if the stacked finisher touches a flagged area,
      don't stack it — the preset stands on its own. */
@@ -16224,6 +16578,8 @@ function coachCardioPick(a, goals){
   if(a.hist.length && condStreak>=3 && !runOnly){
     var sLadder=null; try{ sLadder=coachLadderPick("fullbody", a); }catch(e){}
     var sBase=sLadder ? findRoutine(sLadder.routineId) : findRoutine("db-full");
+    if(sBase && (!coachRoutineWithinCeiling(sBase) || !coachRoutineEligible(sBase, goals))) sBase=null;
+    if(!sBase) sBase=coachComposeSession("fullbody", a, goals, hits, {band:sLadder ? sLadder.band : coachFallbackBand(1)});
     if(sBase){
       var sServed=sBase;
       if(!isModeLocked(sBase)){ sServed=coachFitRoutine(sBase, goals, 0).routine; }
@@ -16260,11 +16616,13 @@ function coachCardioPick(a, goals){
   var wantKind=wantHard ? "hard" : "steady";
   var allCond=(COACH_LADDERS.conditioning||[]).map(findRoutine).filter(Boolean);
   if(!allCond.length) return null;
-  var pool=allCond.filter(function(r){ return coachLevelRank(r)<=band; });
-  if(!pool.length) pool=allCond.slice();
+  /* The ceiling gates every pool and every fallback: no fallback
+     reopens the shelf above the user's experience level. */
+  var pool=allCond.filter(function(r){ return coachLevelRank(r)<=band && coachRoutineWithinCeiling(r); });
+  if(!pool.length && coachExperienceCeiling()===null) pool=allCond.slice();
   var poolGear=pool.filter(function(r){ return coachRoutineEligible(r, goals); });
   if(poolGear.length) pool=poolGear;
-  else { var anyGear=allCond.filter(function(r){ return coachRoutineEligible(r, goals); }); if(anyGear.length) pool=anyGear; }
+  else { var anyGear=allCond.filter(function(r){ return coachRoutineEligible(r, goals) && coachRoutineWithinCeiling(r); }); if(anyGear.length) pool=anyGear; }
   /* Running is a HARD gate, not a preference: with the Running
      goal off, no run reaches the pick through any fallback —
      the eligibility preference above narrows toward checked
@@ -16272,7 +16630,7 @@ function coachCardioPick(a, goals){
   if(!goalHas(goals,"running")){
     var noRun=pool.filter(function(r){ return !isRunRoutine(r); });
     if(noRun.length) pool=noRun;
-    else { var anyNoRun=allCond.filter(function(r){ return !isRunRoutine(r); }); if(anyNoRun.length) pool=anyNoRun; }
+    else { var anyNoRun=allCond.filter(function(r){ return !isRunRoutine(r) && coachRoutineWithinCeiling(r); }); if(anyNoRun.length) pool=anyNoRun; }
   }
   var clean=pool.filter(function(r){ return !coachRoutineLimitHits(r, hits).length; });
   if(clean.length) pool=clean;
@@ -16283,7 +16641,7 @@ function coachCardioPick(a, goals){
      instead of borrowing a hard circuit. */
   if(runOnly){
     var runPool=pool.filter(function(r){ return isRunRoutine(r); });
-    if(!runPool.length) runPool=allCond.filter(function(r){ return isRunRoutine(r); });
+    if(!runPool.length) runPool=allCond.filter(function(r){ return isRunRoutine(r) && coachRoutineWithinCeiling(r); });
     if(runPool.length) pool=runPool;
     if(wantKind==="hard" && !pool.some(function(r){ return coachCardioKind(r)==="hard"; })) wantKind="steady";
   }
@@ -16346,7 +16704,8 @@ function coachCardioPick(a, goals){
   }
   var sessions=0;
   a.hist.forEach(function(h){ if(coachPrimaryFocus(h)==="conditioning") sessions++; });
-  var bandTxt = band===0 ? "the beginner band — shorter intervals, learning the rhythm" : band===1 ? "the intermediate band — denser intervals and fuller engine work" : "the advanced band — the hardest conditioning in the library";
+  var bandFloor=Math.floor(band);
+  var bandTxt = bandFloor===0 ? "the beginner band — shorter intervals, learning the rhythm" : bandFloor===1 ? "the intermediate band — denser intervals and fuller engine work" : "the advanced band — the hardest conditioning in the library";
   var progTxt = sessions===0 ? "This is the first session of your cardio program, so we start exactly where engines start: " : (sessions+" conditioning session"+(sessions===1?"":"s")+" banked puts you in "+bandTxt+". ");
   var kindTxt;
   if(coachCardioKind(served)==="hard"){
@@ -16363,6 +16722,7 @@ function coachCardioPick(a, goals){
   var moveTxt="";
   if(ladder){
     if(ladder.move==="up" || ladder.move==="up-effort") moveTxt="And the ladder steps UP today — banked sessions at the level below earned the harder rung. ";
+    else if(ladder.move==="capped") moveTxt="You're at your experience ceiling, so progress here is pace and reps — move the experience slider when you want the harder rung. ";
     else if(ladder.move==="down" || ladder.move==="down-effort") moveTxt="The ladder steps back a rung today to rebuild — that's programming, not a demotion. ";
     else if(ladder.move==="varied") moveTxt="Fresh work, too — not a repeat of the last conditioning session. ";
   }
@@ -16384,8 +16744,8 @@ function coachCardioAltRoutine(excludeId, a, goals){
   var band=ladder ? ladder.band : 0;
   var exR=findRoutine(excludeId), exKind=exR ? coachCardioKind(exR) : null;
   var allCond=(COACH_LADDERS.conditioning||[]).map(findRoutine).filter(Boolean);
-  var pool=allCond.filter(function(r){ return r.id!==excludeId && coachLevelRank(r)<=band; });
-  if(!pool.length) pool=allCond.filter(function(r){ return r.id!==excludeId; });
+  var pool=allCond.filter(function(r){ return r.id!==excludeId && coachLevelRank(r)<=band && coachRoutineWithinCeiling(r); });
+  if(!pool.length) pool=allCond.filter(function(r){ return r.id!==excludeId && coachRoutineWithinCeiling(r); });
   if(!pool.length) return null;
   var poolGear2=pool.filter(function(r){ return coachRoutineEligible(r, goals); });
   if(poolGear2.length) pool=poolGear2;
@@ -16396,13 +16756,13 @@ function coachCardioAltRoutine(excludeId, a, goals){
   if(!goalHas(goals,"running")){
     var noRun2=pool.filter(function(r){ return !isRunRoutine(r); });
     if(noRun2.length) pool=noRun2;
-    else { var anyNoRun2=allCond.filter(function(r){ return r.id!==excludeId && !isRunRoutine(r); }); if(anyNoRun2.length) pool=anyNoRun2; }
+    else { var anyNoRun2=allCond.filter(function(r){ return r.id!==excludeId && !isRunRoutine(r) && coachRoutineWithinCeiling(r); }); if(anyNoRun2.length) pool=anyNoRun2; }
   }
   /* Running-only: the alternative is another RUN — never a circuit
      or a machine session. */
   if(goalRunningOnly(goals)){
     var runOnlyPool2=pool.filter(function(r){ return isRunRoutine(r); });
-    if(!runOnlyPool2.length) runOnlyPool2=allCond.filter(function(r){ return r.id!==excludeId && isRunRoutine(r); });
+    if(!runOnlyPool2.length) runOnlyPool2=allCond.filter(function(r){ return r.id!==excludeId && isRunRoutine(r) && coachRoutineWithinCeiling(r); });
     if(runOnlyPool2.length) pool=runOnlyPool2;
   }
   var clean=pool.filter(function(r){ return !coachRoutineLimitHits(r, hits).length; });
@@ -16507,9 +16867,11 @@ function coachCoverageGaps(){
 function coachGapMovesFor(muscleId, goals, hits, have){
   var haveFams={};
   Object.keys(have||{}).forEach(function(nm){ haveFams[moveFamilyKey(nm)]=true; });
+  var gapCeilFloor=coachCeilingFloor();
   var cands=EXLIB.filter(function(e){
     if(e.family==="Yoga") return false;
     if(have[e.name] || haveFams[moveFamilyKey(e.name)]) return false;
+    if(gapCeilFloor!==null && coachExLevelRank(e)>gapCeilFloor) return false;   /* finisher moves stay at or under the ceiling — the session's one stretch move, if any, is already in the main work */
     if(!coachMoveEligible(e, goals)) return false;
     if(!mcMusclesFor(e.name)[muscleId]) return false;
     for(var i=0;i<(hits||[]).length;i++){ if(hits[i].avoid && hits[i].avoid.test(e.name)) return false; }
@@ -16609,11 +16971,11 @@ function coachDecide(a, goals){
        it's served. */
     var dayBase=findRoutine("db-full"), dayServed=dayBase, dayK=0, dayBaseMin=null, dayBoostMin=null, dayNote="";
     var dayLabel="Full Body Strength";
-    if(dayBase && !coachRoutineEligible(dayBase, goals)){
+    if(dayBase && (!coachRoutineEligible(dayBase, goals) || !coachRoutineWithinCeiling(dayBase))){
       var dayAlt=null;
-      (COACH_LADDERS.fullbody||[]).forEach(function(id){ if(dayAlt) return; var rr=findRoutine(id); if(rr && coachRoutineEligible(rr, goals)) dayAlt=rr; });
-      if(!dayAlt){ try{ dayAlt=coachComposeSession("fullbody", a, goals, hits, {band:1}); }catch(e){} }
-      if(!dayAlt){ /* Bodyweight off with only cardio machines checked: day one is a steady machine session, not a bodyweight fallback */ (COACH_LADDERS.conditioning||[]).forEach(function(id){ if(dayAlt) return; var rr=findRoutine(id); if(rr && coachRoutineEligible(rr, goals)) dayAlt=rr; }); }
+      (COACH_LADDERS.fullbody||[]).forEach(function(id){ if(dayAlt) return; var rr=findRoutine(id); if(rr && coachRoutineEligible(rr, goals) && coachRoutineWithinCeiling(rr)) dayAlt=rr; });
+      if(!dayAlt){ try{ dayAlt=coachComposeSession("fullbody", a, goals, hits, {band:coachFallbackBand(1)}); }catch(e){} }
+      if(!dayAlt){ /* Bodyweight off with only cardio machines checked: day one is a steady machine session, not a bodyweight fallback */ (COACH_LADDERS.conditioning||[]).forEach(function(id){ if(dayAlt) return; var rr=findRoutine(id); if(rr && coachRoutineEligible(rr, goals) && coachRoutineWithinCeiling(rr)) dayAlt=rr; }); }
       if(dayAlt){ dayBase=dayAlt; dayServed=dayAlt; dayLabel=dayAlt.name; }
     }
     if(dayBase && !isModeLocked(dayBase) && dayBase.id.indexOf("coach-built-")!==0){
@@ -16650,12 +17012,12 @@ function coachDecide(a, goals){
      is never a planned calendar entry. */
   if(a.deloadDue){
     var dlR=findRoutine("fb-b");
-    if(dlR && !coachRoutineEligible(dlR, goals)){
+    if(dlR && (!coachRoutineEligible(dlR, goals) || !coachRoutineWithinCeiling(dlR))){
       var dlAlt=null;
-      (COACH_LADDERS.fullbody||[]).forEach(function(id){ if(dlAlt) return; var rr=findRoutine(id); if(rr && coachRoutineEligible(rr, goals)) dlAlt=rr; });
+      (COACH_LADDERS.fullbody||[]).forEach(function(id){ if(dlAlt) return; var rr=findRoutine(id); if(rr && coachRoutineEligible(rr, goals) && coachRoutineWithinCeiling(rr)) dlAlt=rr; });
       if(dlAlt) dlR=dlAlt;
       else { try{ dlR=coachComposeSession("fullbody", a, goals, hits, {band:0}) || dlR; }catch(e){}
-        if(dlR && !coachRoutineEligible(dlR, goals)){ /* composition had nothing on the checked gear either — an easy steady machine session deloads just fine */ var dlCond=null; (COACH_LADDERS.conditioning||[]).forEach(function(id){ if(dlCond) return; var rr=findRoutine(id); if(rr && coachRoutineEligible(rr, goals)) dlCond=rr; }); if(dlCond) dlR=dlCond; } }
+        if(dlR && (!coachRoutineEligible(dlR, goals) || !coachRoutineWithinCeiling(dlR))){ /* composition had nothing on the checked gear either — an easy steady machine session deloads just fine */ var dlCond=null; (COACH_LADDERS.conditioning||[]).forEach(function(id){ if(dlCond) return; var rr=findRoutine(id); if(rr && coachRoutineEligible(rr, goals) && coachRoutineWithinCeiling(rr)) dlCond=rr; }); if(dlCond) dlR=dlCond; } }
     }
     return {routineId:dlR ? dlR.id : "fb-b", key:"fullbody", label:(dlR && dlR.id!=="fb-b") ? (dlR.name+" (Deload)") : "Full Body — Beginner (Deload)", isDeload:true, isRecovery:false, flaggedMoves:coachRoutineLimitHits(dlR, hits),
       playbook:coachPlaybookFor("deload", goals),
@@ -16749,7 +17111,7 @@ function coachDecide(a, goals){
     var rt=findRoutine(c.routineId);
     var flagged=coachRoutineLimitHits(rt, hits);
     score -= flagged.length * 3;                                                   /* limitations steer the pick */
-    if(!coachRoutineEligible(rt, goals) && !(COACH_LADDERS[c.key]||[]).some(function(id){ var rr=findRoutine(id); return rr && coachRoutineEligible(rr, goals); }) && !coachFocusComposable(c.key, goals)) score -= 100000;   /* equipment: a focus with no checked-gear way to serve it — no preset and nothing composable — sits this rotation out */
+    if(!(coachRoutineEligible(rt, goals) && coachRoutineWithinCeiling(rt)) && !(COACH_LADDERS[c.key]||[]).some(function(id){ var rr=findRoutine(id); return rr && coachRoutineEligible(rr, goals) && coachRoutineWithinCeiling(rr); }) && !coachFocusComposable(c.key, goals)) score -= 100000;   /* equipment: a focus with no checked-gear way to serve it — no preset and nothing composable — sits this rotation out */
     if(a.lastPrimary===c.key) score-=100;                                          /* 48h rule: never the same main focus twice running */
     return {c:c, score:score, order:order, overdue:overdue, flagged:flagged};
   });
@@ -16781,6 +17143,14 @@ function coachDecide(a, goals){
         ladderNote=toneText(goals,{mean:" And hear this — you banked "+ladder.bandSessions+" sessions at "+prevLvl+" level, so the ladder steps UP today: "+served.name+". Earn the new rung.", medium:" Ladder check: you've banked "+ladder.bandSessions+" sessions at "+prevLvl+" level, so today's pick steps up a rung — "+served.name+".", normal:" Good progress — you've completed "+ladder.bandSessions+" sessions at "+prevLvl+" level, so today steps up a rung: "+served.name+"."});
       } else if(ladder.move==="down"){
         ladderNote=toneText(goals,{mean:" It's been "+ladder.gap+" days since this focus trained, so the ladder steps DOWN one rung to rebuild: "+served.name+". No ego — rebuild, then climb.", medium:" It's been "+ladder.gap+" days since this focus last trained, so the ladder steps down one rung to rebuild: "+served.name+".", normal:" It's been "+ladder.gap+" days since this focus last trained, so today eases down one rung to rebuild: "+served.name+"."});
+      } else if(ladder.move==="capped"){
+        /* At the experience ceiling there is no step-up to
+           announce: progress is load and reps until the user
+           moves the slider. Said occasionally, not daily. */
+        if(coachBuildHash(a)%3===0){
+          var ceilLbl=EXP_LABEL_5[coachProfile().exp]||COACH_LEVEL_LABEL[Math.floor(ladder.band)];
+          ladderNote=toneText(goals,{mean:" And hear this — you're at your experience ceiling ("+ceilLbl+"), so the level holds and progress is load and reps. Want harder work? Move the experience slider. Until then, we get stronger right here.", medium:" You're at your experience ceiling ("+ceilLbl+"), so progress here is load and reps — move the experience slider when you want the harder rung.", normal:" You're at your experience ceiling ("+ceilLbl+"), so progress from here is load and reps. Move the experience slider whenever you want harder work."});
+        }
       } else if(ladder.move==="varied"){
         ladderNote=toneText(goals,{mean:" And no, you're not getting "+(ladder.lastName||"the same routine")+" again — same routine every time is how training gets boring, and boring doesn't get done. Fresh work, same focus: "+served.name+".", medium:" Keeping it fresh: last time this focus came up you ran "+(ladder.lastName||"a different routine")+" — today rotates to "+served.name+" instead of repeating it.", normal:" To keep things fresh, today's pick rotates to "+served.name+" instead of repeating "+(ladder.lastName||"the last routine")+" — same focus, new work."});
       }
@@ -16823,73 +17193,100 @@ function coachDecide(a, goals){
       }
     }
   }
-  /* Equipment backstop: if the routine about to be served needs
-     gear the user hasn't checked (the pool default on a day the
+  /* Equipment + ceiling backstop: if the routine about to be
+     served needs gear the user hasn't checked, or sits above
+     their experience ceiling (the pool default on a day the
      ladder had nothing to say, say), swap in the first
-     checked-gear routine on the same focus's ladder instead of
-     serving kit they don't have. */
+     checked-gear, inside-the-ceiling routine on the same focus's
+     ladder instead. */
   var pickR0=findRoutine(pick.routineId);
-  if(pickR0 && !coachRoutineEligible(pickR0, goals)){
+  if(pickR0 && (!coachRoutineEligible(pickR0, goals) || !coachRoutineWithinCeiling(pickR0))){
     var altR0=null;
-    (COACH_LADDERS[pick.key]||[]).forEach(function(id){ if(altR0) return; var rr=findRoutine(id); if(rr && coachRoutineEligible(rr, goals)) altR0=rr; });
+    (COACH_LADDERS[pick.key]||[]).forEach(function(id){ if(altR0) return; var rr=findRoutine(id); if(rr && coachRoutineEligible(rr, goals) && coachRoutineWithinCeiling(rr)) altR0=rr; });
     if(!altR0){
-      /* No preset on this focus runs on the checked gear (a
-         bodyweight-only back day, say) — the Coach builds the
-         session itself from checked-gear moves instead. */
-      var comp0=null; try{ comp0=coachComposeSession(pick.key, a, goals, hits, {band:1}); }catch(e){}
+      /* No preset on this focus runs on the checked gear inside
+         the ceiling — the Coach builds the session itself from
+         checked-gear moves at the capped band instead. */
+      var comp0=null; try{ comp0=coachComposeSession(pick.key, a, goals, hits, {band:ladder ? ladder.band : coachFallbackBand(1)}); }catch(e){}
       if(comp0) altR0=comp0;
     }
     if(!altR0){
-      /* Last resort: any checked-gear routine on any ladder beats
-         serving gear the user doesn't have. */
+      /* Last resort: any checked-gear, inside-the-ceiling routine
+         on any ladder beats serving kit they don't have or a
+         level they didn't set. */
       var poolKeys=["chest-arms","legs","back","core","fullbody","conditioning"];
       for(var pk=0; pk<poolKeys.length && !altR0; pk++){
-        (COACH_LADDERS[poolKeys[pk]]||[]).forEach(function(id){ if(altR0) return; var rr=findRoutine(id); if(rr && coachRoutineEligible(rr, goals)) altR0=rr; });
+        (COACH_LADDERS[poolKeys[pk]]||[]).forEach(function(id){ if(altR0) return; var rr=findRoutine(id); if(rr && coachRoutineEligible(rr, goals) && coachRoutineWithinCeiling(rr)) altR0=rr; });
       }
     }
-    if(altR0){ pick={key:pick.key, routineId:altR0.id, label:altR0.name}; pickFlagged=coachRoutineLimitHits(altR0, hits); ladderNote=""; boostNote=""; }
+    if(altR0){ pick={key:pick.key, routineId:altR0.id, label:altR0.name}; pickFlagged=coachRoutineLimitHits(altR0, hits); if(!(ladder && ladder.move==="capped")) ladderNote=""; boostNote=""; }
   }
-  /* --- Composition: on a normal training day the coach may stack
-     two complementary routines or build its own session from the
-     full library instead of serving the preset as-is. Brutal-effort
-     holds/step-downs keep the preset (no extra invention on a day
-     the ladder already softened), and straight-only video routines
-     are never touched. The build note is appended to the reason
-     below, in the user's tone, naming what was built and why. --- */
+  /* --- Composition, compose-first (Phase 1.8): two days in three
+     the Coach builds his own session from the library — the
+     user's level (held at the experience ceiling), checked gear
+     and needed muscles — and one day in three a preset serves
+     for variety, sometimes with a complementary finisher stacked
+     when the day runs short. On compose days a saved Coach-built
+     session that fits is re-served about half the time instead
+     of composing a twin; the fingerprint dedup catches the rest.
+     Brutal-effort holds/step-downs keep the preset (no extra
+     invention on a day the ladder already softened), and
+     straight-only video routines are never touched. --- */
   var buildNote="";
   (function(){
     var baseR=findRoutine(pick.routineId);
     if(!baseR || isModeLocked(baseR)) return;
-    var bMode=coachBuildMode(pick.key, a);
     var bBrutal=(typeof brutalFocus!=="undefined" && !!brutalFocus) || (ladder && (ladder.move==="down-effort" || ladder.move==="hold-effort"));
-    if(bMode===2 && !bBrutal){
-      var bBand=ladder ? ladder.band : coachLevelRank(baseR);
+    function tryStackPair(){
+      if(routineEstSecs(baseR)>=coachTargetSecs(goals)) return false;
+      var stk=coachStackPair(baseR, pick.key, a, goals, hits);
+      if(!stk) return false;
+      pick={key:pick.key, routineId:stk.id, label:stk.name, boostK:pick.boostK||0, baseEstMin:pick.baseEstMin||null, boostEstMin:Math.round(routineEstSecs(stk)/60)};
+      pickFlagged=coachRoutineLimitHits(stk, hits);
+      buildNote=toneText(goals,{
+        mean:" And today I stacked TWO of them together — the main session plus a finisher off the top of the second one. More work, same focus. That's the deal.",
+        medium:" Today I stacked two routines together — the main session plus the opening moves of a complementary one to finish the day.",
+        normal:" Today I combined two routines — the main session plus the opening moves of a complementary one as a finisher."});
+      return true;
+    }
+    if(coachBuildComposes(pick.key, a) && !bBrutal){
+      var bBand=coachBandCapped(ladder ? ladder.band : coachLevelRank(baseR));
       var bEasy=(typeof easyStreak==="number") ? Math.min(easyStreak,2) : 0;
-      var comp=coachComposeSession(pick.key, a, goals, hits, {band:bBand, extraSets:bEasy});
+      var comp=null, compSaved=false;
+      if(coachBuildHash(a)%2===0){
+        comp=coachSavedPick(pick.key, a, goals, hits, bBand);
+        compSaved=!!comp;
+      }
+      if(!comp) comp=coachComposeSession(pick.key, a, goals, hits, {band:bBand, extraSets:bEasy});
       if(comp){
-        ladderNote=""; boostNote="";
+        if(!(ladder && ladder.move==="capped")) ladderNote="";
+        boostNote="";
         var moveNames=comp.items.map(function(it){ return it[0]; }).join(", ");
         pick={key:pick.key, routineId:comp.id, label:comp.name, boostK:0, baseEstMin:null, boostEstMin:Math.round(routineEstSecs(comp)/60)};
         pickFlagged=coachRoutineLimitHits(comp, hits);
-        buildNote=toneText(goals,{
-          mean:" And I didn't pull this one off a shelf — I BUILT it from the full library for your "+(COACH_FOCUS_LABEL[pick.key]||"training")+": "+moveNames+". My stack, built for today. Run it like you mean it.",
-          medium:" Today I built the session myself from the full exercise library for your "+(COACH_FOCUS_LABEL[pick.key]||"training")+" focus: "+moveNames+". Same rules, fresh combination.",
-          normal:" Today I put this session together myself from the full exercise library for your "+(COACH_FOCUS_LABEL[pick.key]||"training")+" focus: "+moveNames+". Same focus as planned, in a fresh combination."});
+        if(compSaved || (comp.coachBuilt && !comp.ephemeral)){
+          buildNote=toneText(goals,{
+            mean:" And this one's MINE — I built it for you before, saved it in your Library, and it fits today exactly, so it runs again: "+moveNames+". Same session, heavier iron. That's progression.",
+            medium:" This is a session I built for you before and saved in your Library — it fits today, so it runs again: "+moveNames+".",
+            normal:" This session is one I built for you earlier and saved in your Library. It fits today well, so we're running it again: "+moveNames+"."});
+        } else if(comp.coachBuilt){
+          buildNote=toneText(goals,{
+            mean:" And I didn't pull this one off a shelf — I BUILT it from the full library for your "+(COACH_FOCUS_LABEL[pick.key]||"training")+": "+moveNames+". My stack, built for today, saved to your Library. Run it like you mean it.",
+            medium:" Today I built the session myself from the full exercise library for your "+(COACH_FOCUS_LABEL[pick.key]||"training")+" focus: "+moveNames+". It's saved in your Library under Coach.",
+            normal:" Today I put this session together myself from the full exercise library for your "+(COACH_FOCUS_LABEL[pick.key]||"training")+" focus: "+moveNames+". You'll find it saved in your Library under Coach."});
+        }
+        /* a composed session that fingerprints as a preset serves
+           as that preset — no build claim, the reason names it */
+        return;
       }
-    } else if(bMode===1){
-      /* Stacking a finisher on top only happens while the day is
-         still short of the user's length target — a pick already
-         at or past it stands on its own. */
-      var stk = routineEstSecs(baseR)<coachTargetSecs(goals) ? coachStackPair(baseR, pick.key, a, goals, hits) : null;
-      if(stk){
-        pick={key:pick.key, routineId:stk.id, label:stk.name, boostK:pick.boostK||0, baseEstMin:pick.baseEstMin||null, boostEstMin:Math.round(routineEstSecs(stk)/60)};
-        pickFlagged=coachRoutineLimitHits(stk, hits);
-        buildNote=toneText(goals,{
-          mean:" And today I stacked TWO of them together — the main session plus a finisher off the top of the second one. More work, same focus. That's the deal.",
-          medium:" Today I stacked two routines together — the main session plus the opening moves of a complementary one to finish the day.",
-          normal:" Today I combined two routines — the main session plus the opening moves of a complementary one as a finisher."});
-      }
+      /* nothing composable at this level on this gear — the preset
+         stands, with a stacked finisher if the day runs short */
+      if(coachBuildHash(a)%2===0) tryStackPair();
+      return;
     }
+    /* preset day: the preset stands; about half the time a short
+       day stacks a complementary finisher behind it */
+    if(coachBuildHash(a)%2===0) tryStackPair();
   })();
   var lastLabel=COACH_FOCUS_LABEL[a.lastPrimary]||"that";
   var reason;
@@ -17076,19 +17473,19 @@ function coachAltRoutineFor(key, a, goals){
      session or a composed conditioning day. */
   if(goalRunningOnly(goals) && key==="conditioning"){
     var runAlt=null;
-    (COACH_LADDERS.conditioning||[]).forEach(function(id){ if(runAlt) return; var rr2=findRoutine(id); if(rr2 && isRunRoutine(rr2) && coachRoutineEligible(rr2, goals)) runAlt=rr2; });
+    (COACH_LADDERS.conditioning||[]).forEach(function(id){ if(runAlt) return; var rr2=findRoutine(id); if(rr2 && isRunRoutine(rr2) && coachRoutineEligible(rr2, goals) && coachRoutineWithinCeiling(rr2)) runAlt=rr2; });
     return runAlt;
   }
   var ladder=null; try{ ladder=coachLadderPick(key, a); }catch(e){}
-  if(ladder){ var lr=findRoutine(ladder.routineId); if(lr && coachRoutineEligible(lr, goals)) return lr; }
+  if(ladder){ var lr=findRoutine(ladder.routineId); if(lr && coachRoutineEligible(lr, goals) && coachRoutineWithinCeiling(lr)) return lr; }
   var poolId=null;
   COACH_POOL.forEach(function(c){ if(c.key===key) poolId=c.routineId; });
   var pr=poolId ? findRoutine(poolId) : null;
-  if(pr && coachRoutineEligible(pr, goals)) return pr;
+  if(pr && coachRoutineEligible(pr, goals) && coachRoutineWithinCeiling(pr)) return pr;
   var altR=null;
-  (COACH_LADDERS[key]||[]).forEach(function(id){ if(altR) return; var rr=findRoutine(id); if(rr && coachRoutineEligible(rr, goals)) altR=rr; });
-  if(!altR){ try{ altR=coachComposeSession(key, a, goals, coachLimitHits(goals.limits), {band:1}); }catch(e){} }
-  return altR || pr;
+  (COACH_LADDERS[key]||[]).forEach(function(id){ if(altR) return; var rr=findRoutine(id); if(rr && coachRoutineEligible(rr, goals) && coachRoutineWithinCeiling(rr)) altR=rr; });
+  if(!altR){ try{ altR=coachComposeSession(key, a, goals, coachLimitHits(goals.limits), {band:ladder ? ladder.band : coachFallbackBand(1)}); }catch(e){} }
+  return altR || (coachRoutineWithinCeiling(pr) ? pr : null);
 }
 /* Alternatives are sized to the user's length target with the
    same fit the recommended pick gets — an alternative that ran
@@ -17107,12 +17504,12 @@ function coachFridayLightAlt(a, goals){
   for(var i=0;i<sig.ranked.length;i++){ if(sig.ranked[i].key!==a.lastPrimary){ choice=sig.ranked[i]; break; } }
   if(!choice) choice={key:"fullbody", days:0};
   var ladderIds=COACH_LADDERS[choice.key]||[], served=null;
-  for(var li2=0; li2<ladderIds.length; li2++){ var lr3=findRoutine(ladderIds[li2]); if(lr3 && coachRoutineEligible(lr3, goals)){ served=lr3; break; } }
-  if(!served){ var fbB=findRoutine("fb-b"); if(fbB && coachRoutineEligible(fbB, goals)){ served=fbB; choice={key:"fullbody", days:choice.days}; } }
-  if(!served){ (COACH_LADDERS.fullbody||[]).forEach(function(id){ if(served) return; var rr=findRoutine(id); if(rr && coachRoutineEligible(rr, goals)) served=rr; }); if(served) choice={key:"fullbody", days:choice.days}; }
+  for(var li2=0; li2<ladderIds.length; li2++){ var lr3=findRoutine(ladderIds[li2]); if(lr3 && coachRoutineEligible(lr3, goals) && coachRoutineWithinCeiling(lr3, 0)){ served=lr3; break; } }
+  if(!served){ var fbB=findRoutine("fb-b"); if(fbB && coachRoutineEligible(fbB, goals) && coachRoutineWithinCeiling(fbB, 0)){ served=fbB; choice={key:"fullbody", days:choice.days}; } }
+  if(!served){ (COACH_LADDERS.fullbody||[]).forEach(function(id){ if(served) return; var rr=findRoutine(id); if(rr && coachRoutineEligible(rr, goals) && coachRoutineWithinCeiling(rr, 0)) served=rr; }); if(served) choice={key:"fullbody", days:choice.days}; }
   if(!served){ var fhits=(typeof hits!=="undefined" && hits) ? hits : coachLimitHits(goals.limits); try{ served=coachComposeSession(choice.key, a, goals, fhits, {band:0, light:true}); }catch(e){} }
-  if(!served){ var fbB3=findRoutine("fb-b"); if(fbB3 && coachRoutineEligible(fbB3, goals)){ served=fbB3; choice={key:"fullbody", days:choice.days}; } }
-  if(!served){ /* no light option on the checked gear (Bodyweight off, machines only): a checked machine session is the light alternative */ (COACH_LADDERS.conditioning||[]).forEach(function(id){ if(served) return; var rr=findRoutine(id); if(rr && coachRoutineEligible(rr, goals)) served=rr; }); if(served) choice={key:"conditioning", days:choice.days}; }
+  if(!served){ var fbB3=findRoutine("fb-b"); if(fbB3 && coachRoutineEligible(fbB3, goals) && coachRoutineWithinCeiling(fbB3, 0)){ served=fbB3; choice={key:"fullbody", days:choice.days}; } }
+  if(!served){ /* no light option on the checked gear (Bodyweight off, machines only): a checked machine session is the light alternative */ (COACH_LADDERS.conditioning||[]).forEach(function(id){ if(served) return; var rr=findRoutine(id); if(rr && coachRoutineEligible(rr, goals) && coachRoutineWithinCeiling(rr, 0)) served=rr; }); if(served) choice={key:"conditioning", days:choice.days}; }
   if(!served) return null;
   return {routineId:served.id, key:"recovery", flavor:"light", lightFocus:choice.key, label:served.name, isRecovery:true, kind:"friday", sub: choice.key==="conditioning" ? "The light recovery option — light work: an easy session on a machine you have checked, kept well short of hard effort" : "The light recovery option — light lifting: low volume, weights well below working weights, every set well short of failure"};
 }
@@ -17502,6 +17899,12 @@ function syncStackToCoach(){
     }
     if(r){
       if(selectedIds.indexOf(r.id)<0) selectedIds.unshift(r.id);
+      /* Today's pick is actually being served — a Coach-built
+         session saves to the Library now (on-device, under
+         Coach), so it can be selected again or re-served later.
+         Planner projections and unchosen alternatives never
+         reach this sync, so they save nothing. */
+      if(typeof promoteCoachRoutine==="function") promoteCoachRoutine(r);
       /* Claim the pick as the coach slot even when it was already
          in the stack (stacked by hand or loaded from the Planner):
          it is today's one coach recommendation, so a pick change
@@ -18032,7 +18435,27 @@ function coachSaysLine(a, goals, pick){
   var rc=readyClause();
   if(rc) n1=n1.replace(/\.\s*$/,"")+rc+".";
   var gLine2;
+  /* At the experience ceiling, occasionally say so plainly:
+     progress is load and reps, harder work is a slider move.
+     No step-up talk while capped. */
+  var cappedCall=false, ceilLblS="";
+  try{
+    var ceilS=coachExperienceCeiling();
+    if(ceilS!==null && ceilS<2 && pick && pick.key && pick.label && !pickRec && seed%3===0){
+      var ladS=coachLadderPick(pick.key, a);
+      if(ladS && ladS.capped){ cappedCall=true; ceilLblS=EXP_LABEL_5[coachProfile().exp]||""; }
+    }
+  }catch(e){}
   if(pickRec) gLine2=recoveryCall();
+  else if(cappedCall) gLine2=P({
+    chill:["Today's call is "+pick.label+" — you're at your "+ceilLblS+" ceiling, so progress is load and reps; move the experience slider whenever you want harder.", "On the plan: "+pick.label+" — at your ceiling, we add load and reps, and the slider's there when you want more."],
+    normal:["Today's call: "+pick.label+" — you're at your experience ceiling ("+ceilLblS+"), so progress is load and reps until you move the slider.", "On the plan today: "+pick.label+" — at your ceiling, stronger means more load and reps; harder work is a slider move away."],
+    fierce:["Today's work: "+pick.label+" — you're at your "+ceilLblS+" ceiling, so load and reps climb, and you move the slider when you want the harder rung.", "The board says "+pick.label+" — ceiling holds the level, so earn it with load and reps."],
+    goggins:["Today's call: "+pick.label+" — at your ceiling, progress is load and reps. Want harder? Move the slider, then show up.", "The board says "+pick.label+" — level holds at your ceiling; load and reps are how you climb here."],
+    chillJade:["Today's gentle plan is "+pick.label+" — you're at your "+ceilLblS+" ceiling, so we grow with load and reps, and the slider's yours when you want harder.", "Let's ease into "+pick.label+" — at your ceiling, progress is load and reps, love."],
+    normalJade:["My call for you today: "+pick.label+" — you're at your experience ceiling ("+ceilLblS+"), so progress is load and reps until you move the slider.", "I've set "+pick.label+" for today — at your ceiling, stronger means load and reps; harder is a slider move away."],
+    fierceJade:["Hear me: "+pick.label+" — you're at your "+ceilLblS+" ceiling, so load and reps climb. Move the slider when you want harder, and I'll bring it.", "Today's call is "+pick.label+" — ceiling holds the level, so you earn it with load and reps, all of it."],
+    gogginsJade:["Listen to me: "+pick.label+" — at your ceiling, progress is load and reps. Want harder? Move the slider, then no hiding.", "Today you do "+pick.label+" — level holds at your ceiling; load and reps are the climb, understood."]},3);
   else if(pick && pick.label) gLine2=trainingCall();
   else gLine2=P({
     chill:["Today's call is a gentle one — it's in the plan below.", "The plan below has today's call — easy does it."],
@@ -18205,7 +18628,7 @@ function renderAiCoach(){
   if(pSt){
     var profAny=!!(userNickname() || prof.height || prof.age || prof.weight || prof.gender || prof.exp!==null);
     pSt.textContent = !profAny ? "Nothing saved — that's fine. Blank changes nothing."
-      : ("Saved on this device · Experience: "+(prof.exp===null ? "not set" : EXP_LABEL_5[prof.exp])+". Used only for first calibration — your history and effort ratings outrank it.");
+      : ("Saved on this device · Experience ceiling: "+(prof.exp===null ? "not set — Coach progresses from your history" : EXP_LABEL_5[prof.exp]+". Coach builds at or under it; progress there is load and reps — move the slider when you want harder work")+".");
     if(profileOpen===null) setProfileOpen(!profAny);   /* first render decides the fold: empty profile invites, saved profile starts folded — after that, only the toggle moves it */
   }
   /* --- Coach says: the two-sentence daily line from
@@ -20162,8 +20585,10 @@ function askDirectiveItems(dir, goals, hits){
   var byName={};
   EXLIB.forEach(function(e){ byName[e.name]=e; });
   var items=[];
+  var dirCeilFloor=coachCeilingFloor();
   dir.moves.forEach(function(nm){
     var e=byName[nm]; if(!e) return;
+    if(dirCeilFloor!==null && coachExLevelRank(e)>dirCeilFloor) return;   /* a standing order rides on the daily pick — it stays inside the ceiling like everything the Coach serves on its own */
     if(!coachMoveEligible(e, goals)) return;
     for(var i=0;i<(hits||[]).length;i++){ if(hits[i].avoid && hits[i].avoid.test(e.name)) return; }
     var d=exDefaults(e);
@@ -21161,6 +21586,22 @@ function odFormatItems(picked, fmt, isLight, extraSets, ordered, usedNames, targ
   }
   return items;
 }
+/* Strict dedup for builder blocks: the same moves at the same
+   doses is the same workout — reuse the saved Coach-built entry
+   (or the preset) instead of minting a twin under a new name.
+   A format mismatch (HIIT asked, standard saved) still builds
+   the block as picked; saving it then reports the Library copy
+   instead of duplicating it. Names carry focus + level and are
+   unique per fingerprint. */
+function odFinishBuilt(r){
+  var fp=coachBuiltFingerprint(r);
+  var twin=coachDedupMatch(fp, null);
+  if(twin && (twin.format||null)===(r.format||null)) return twin;
+  if(r.level && r.name.indexOf("· "+r.level)<0) r.name=r.name+" · "+r.level;
+  r.name=coachUniqueBuiltName(r.name, fp);
+  customRoutines.push(r);
+  return r;
+}
 function odCompose(area, band, isLight, extraSets, seed, mode, goals, wtype){
   /* A conditioning block is circuit-only: its circuit nature
      wins over the builder's mode choice, so it is never stamped
@@ -21201,9 +21642,12 @@ function odCompose(area, band, isLight, extraSets, seed, mode, goals, wtype){
       return true;
     });
   }
+  /* Never widen up: the picked intensity is the ceiling for this
+     build. A thin pool at the band means fewer moves and more
+     sets (the sizing levers below), and the limitations note is
+     never dropped to fill the block. Under three servable moves
+     there is no honest block — the caller says so. */
   var cands=applyHits(candsAt(band));
-  if(cands.length<4 && band<2) cands=applyHits(candsAt(band+1));
-  if(cands.length<4) cands=candsAt(2);
   if(cands.length<3) return null;
   var rot=Math.abs(seed)%cands.length;
   var ordered=cands.slice(rot).concat(cands.slice(0,rot));
@@ -21219,10 +21663,9 @@ function odCompose(area, band, isLight, extraSets, seed, mode, goals, wtype){
     var fItems=odFormatItems(picked, wtype, isLight, extraSets, ordered, usedNames, coachMinsNorm(odGoals.extraMins)*60);
     var fr={id:"ondemand-"+area.id+"-"+Date.now().toString(36)+"-"+(++odSeq),
       name:area.routineName, cat:"Coach", level:COACH_LEVEL_LABEL[band]||"Intermediate", runMode:"circuit",
-      desc:"Built by your Coach just now — "+area.label.toLowerCase()+", "+(isLight ? "light" : (band===2 ? "hard" : "normal"))+", "+(wtype==="emom" ? "as an EMOM — one move per minute on the minute: work inside the minute, rest on what's left of it, and no rest is added between minutes" : "as a HIIT — 40-second timed work intervals run as a circuit, with your Rest setting as the rest between intervals")+" — picked move by move from the full exercise library, using only "+(odGoals.equipment.length===odEquipAvail().length ? "the equipment you have checked in Coach Settings" : "the equipment you picked for this build: "+odGoals.equipment.map(function(id){ return equipLabel(id); }).join(", "))+".",
+      desc:"Built by your Coach — "+area.label.toLowerCase()+", "+(isLight ? "light" : (band===2 ? "hard" : "normal"))+", "+(wtype==="emom" ? "as an EMOM — one move per minute on the minute: work inside the minute, rest on what's left of it, and no rest is added between minutes" : "as a HIIT — 40-second timed work intervals run as a circuit, with your Rest setting as the rest between intervals")+" — picked move by move from the full exercise library, using only "+(odGoals.equipment.length===odEquipAvail().length ? "the equipment you have checked in Coach Settings" : "the equipment you picked for this build: "+odGoals.equipment.map(function(id){ return equipLabel(id); }).join(", "))+".",
       items:fItems, focus:null, focusKey:area.poolKey, coachBuilt:true, ephemeral:true, format:wtype};
-    customRoutines.push(fr);
-    return fr;
+    return odFinishBuilt(fr);
   }
   var items=picked.map(function(e){
     var d=exDefaults(e);
@@ -21264,18 +21707,27 @@ function odCompose(area, band, isLight, extraSets, seed, mode, goals, wtype){
   var intenLabel=isLight ? "Light" : (band===2 ? "Hard" : "Normal");
   var r={id:"ondemand-"+area.id+"-"+Date.now().toString(36)+"-"+(++odSeq),
     name:area.routineName, cat:"Coach", level:lvlLabel, runMode:(effMode==="straight" ? "straight" : "circuit"),
-    desc:"Built by your Coach just now — "+area.label.toLowerCase()+", "+intenLabel.toLowerCase()+", "+(effMode==="straight" ? "as a single straight pass — one set of each exercise, in order" : "as a circuit — one set of each exercise, then back to the top for its full rounds")+" — picked move by move from the full exercise library, using only "+(odGoals.equipment.length===odEquipAvail().length ? "the equipment you have checked in Coach Settings" : "the equipment you picked for this build: "+odGoals.equipment.map(function(id){ return equipLabel(id); }).join(", "))+".",
+    desc:"Built by your Coach — "+area.label.toLowerCase()+", "+intenLabel.toLowerCase()+", "+(effMode==="straight" ? "as a single straight pass — one set of each exercise, in order" : "as a circuit — one set of each exercise, then back to the top for its full rounds")+" — picked move by move from the full exercise library, using only "+(odGoals.equipment.length===odEquipAvail().length ? "the equipment you have checked in Coach Settings" : "the equipment you picked for this build: "+odGoals.equipment.map(function(id){ return equipLabel(id); }).join(", "))+".",
     items:items, focus:null, focusKey:area.poolKey, coachBuilt:true, ephemeral:true};
   if(effMode!==mode) r.circuitOnly=true;   /* conditioning block: the lock rides on the built block itself */
-  customRoutines.push(r);
-  return r;
+  return odFinishBuilt(r);
 }
 function odFallbackRoutine(area, band, mode, goals){
   var ids=COACH_LADDERS[area.poolKey]||[];
-  var rs=ids.map(findRoutine).filter(Boolean).filter(function(r){ return coachRoutineEligible(r, goals||coachGoals()); });
+  /* Closest rung at or BELOW the picked band — label and known
+     moves both — never the first ladder routine regardless of
+     level. Nothing at or below the band means no fallback. */
+  var rs=ids.map(findRoutine).filter(Boolean).filter(function(r){
+    if(!coachRoutineEligible(r, goals||coachGoals())) return false;
+    if(coachLevelRank(r)>band) return false;
+    return (r.items||[]).every(function(it){
+      var rk=coachMoveRankByName(typeof it==="string" ? it : it[0]);
+      return rk===null || rk<=band;
+    });
+  });
   if(!rs.length) return null;
-  var atBand=rs.filter(function(r){ return coachLevelRank(r)===band; });
-  var base=atBand.length ? atBand[0] : rs[0];
+  rs.sort(function(x, y){ return coachLevelRank(y)-coachLevelRank(x); });
+  var base=rs[0];
   if(!base) return null;
   /* EMOM routines keep their own on-the-minute timing and the
      mode-locked workouts (straight-through video workouts, circuit-
@@ -21331,22 +21783,24 @@ var OD_RUN_NAMES={
 };
 function odBuildRun(intensity, seed, avoidName){
   var poolIds=OD_RUN_BY_INTENSITY[intensity]||OD_RUN_BY_INTENSITY.normal;
-  var pool=poolIds.map(findRoutine).filter(function(r){ return r && r.runSession; });
+  var pool=poolIds.map(findRoutine).filter(function(r){ return r && r.runSession && coachRoutineWithinCeiling(r); });
+  /* The ceiling holds for built runs too: a hard pick above the
+     ceiling lands on the steadiest run inside it, labelled at
+     the intensity actually served. */
+  if(!pool.length && intensity==="hard"){ intensity="normal"; pool=OD_RUN_BY_INTENSITY.normal.map(findRoutine).filter(function(r){ return r && r.runSession && coachRoutineWithinCeiling(r); }); }
+  if(!pool.length && intensity!=="light"){ intensity="light"; pool=OD_RUN_BY_INTENSITY.light.map(findRoutine).filter(function(r){ return r && r.runSession && coachRoutineWithinCeiling(r); }); }
   if(!pool.length) return null;
   var idx=Math.abs(seed)%pool.length, base=pool[idx];
   if(avoidName && pool.length>1 && (base.name===avoidName || OD_RUN_NAMES[base.id]===avoidName)) base=pool[(idx+1)%pool.length];
-  var sig=coachBuiltSig(base);
-  for(var i=0;i<customRoutines.length;i++){ var cr=customRoutines[i]; if(cr && cr.runSession && coachBuiltSig(cr)===sig) return cr; }
   var intenLabel={light:"Light", normal:"Normal", hard:"Hard"}[intensity]||"Normal";
   var r={id:"ondemand-run-"+base.id+"-"+Date.now().toString(36)+"-"+(++odSeq),
     name:OD_RUN_NAMES[base.id]||("Coach's "+(base.runType||"Run")),
     cat:"Coach", level:base.level,
-    desc:"Built by your Coach just now — a "+(base.runType||"run").toLowerCase()+" at "+intenLabel.toLowerCase()+" intensity, run on the run screen: a simple start/stop timer, tap Lap at each mile and it builds your mile times, then add your distance at the end for your pace. The plan: "+base.items.map(function(it){ return it[0]+" "+it[5]; }).join(" · ")+".",
+    desc:"Built by your Coach — a "+(base.runType||"run").toLowerCase()+" at "+intenLabel.toLowerCase()+" intensity, run on the run screen: a simple start/stop timer, tap Lap at each mile and it builds your mile times, then add your distance at the end for your pace. The plan: "+base.items.map(function(it){ return it[0]+" "+it[5]; }).join(" · ")+".",
     items:base.items.map(function(it){ return it.slice(); }),
     focus:null, focusKey:"conditioning", coachBuilt:true, ephemeral:true,
     runSession:true, runType:base.runType||"Outdoor run", gear:["running"]};
-  customRoutines.push(r);
-  return r;
+  return odFinishBuilt(r);
 }
 /* ---- body-part picks for the Coach's Stack builder ----
    The fine-grained companion to the Family figures: pick any of the
@@ -21471,9 +21925,12 @@ function odComposeParts(keys, band, isLight, extraSets, seed, mode, goals, wtype
       return true;
     });
   }
+  /* Never widen up: the picked intensity is the ceiling for this
+     build. A thin pool at the band means fewer moves and more
+     sets (the sizing levers below), and the limitations note is
+     never dropped to fill the block. Under three servable moves
+     there is no honest block — the caller says so. */
   var cands=applyHits(candsAt(band));
-  if(cands.length<4 && band<2) cands=applyHits(candsAt(band+1));
-  if(cands.length<4) cands=candsAt(2);
   if(cands.length<3) return null;
   var rot=Math.abs(seed)%cands.length;
   var ordered=cands.slice(rot).concat(cands.slice(0,rot));
@@ -21501,10 +21958,9 @@ function odComposeParts(keys, band, isLight, extraSets, seed, mode, goals, wtype
     var pLabels=keys.map(bpLabel);
     var pr2={id:"ondemand-parts-"+Date.now().toString(36)+"-"+(++odSeq),
       name:"Coach's "+pLabels.join(" + ")+" Workout", cat:"Coach", level:COACH_LEVEL_LABEL[band]||"Intermediate", runMode:"circuit",
-      desc:"Built by your Coach just now — "+pLabels.join(", ").toLowerCase()+", "+(isLight ? "light" : (band===2 ? "hard" : "normal"))+", "+(wtype==="emom" ? "as an EMOM — one move per minute on the minute: work inside the minute, rest on what's left of it, and no rest is added between minutes" : "as a HIIT — 40-second timed work intervals run as a circuit, with your Rest setting as the rest between intervals")+" — picked move by move from the full exercise library for the body parts you picked, using only "+(odGoals.equipment.length===odEquipAvail().length ? "the equipment you have checked in Coach Settings" : "the equipment you picked for this build: "+odGoals.equipment.map(function(id){ return equipLabel(id); }).join(", "))+".",
+      desc:"Built by your Coach — "+pLabels.join(", ").toLowerCase()+", "+(isLight ? "light" : (band===2 ? "hard" : "normal"))+", "+(wtype==="emom" ? "as an EMOM — one move per minute on the minute: work inside the minute, rest on what's left of it, and no rest is added between minutes" : "as a HIIT — 40-second timed work intervals run as a circuit, with your Rest setting as the rest between intervals")+" — picked move by move from the full exercise library for the body parts you picked, using only "+(odGoals.equipment.length===odEquipAvail().length ? "the equipment you have checked in Coach Settings" : "the equipment you picked for this build: "+odGoals.equipment.map(function(id){ return equipLabel(id); }).join(", "))+".",
       items:pItems, focus:null, focusKey:odPartFocusKey(keys), coachBuilt:true, ephemeral:true, format:wtype};
-    customRoutines.push(pr2);
-    return pr2;
+    return odFinishBuilt(pr2);
   }
   var items=picked.map(function(e){
     var d=exDefaults(e);
@@ -21532,10 +21988,9 @@ function odComposeParts(keys, band, isLight, extraSets, seed, mode, goals, wtype
   var labels=keys.map(bpLabel);
   var r={id:"ondemand-parts-"+Date.now().toString(36)+"-"+(++odSeq),
     name:"Coach's "+labels.join(" + ")+" Workout", cat:"Coach", level:lvlLabel, runMode:(mode==="straight" ? "straight" : "circuit"),
-    desc:"Built by your Coach just now — "+labels.join(", ").toLowerCase()+", "+intenLabel.toLowerCase()+", "+(mode==="straight" ? "as a single straight pass — one set of each exercise, in order" : "as a circuit — one set of each exercise, then back to the top for its full rounds")+" — picked move by move from the full exercise library for the body parts you picked, using only "+(odGoals.equipment.length===odEquipAvail().length ? "the equipment you have checked in Coach Settings" : "the equipment you picked for this build: "+odGoals.equipment.map(function(id){ return equipLabel(id); }).join(", "))+".",
+    desc:"Built by your Coach — "+labels.join(", ").toLowerCase()+", "+intenLabel.toLowerCase()+", "+(mode==="straight" ? "as a single straight pass — one set of each exercise, in order" : "as a circuit — one set of each exercise, then back to the top for its full rounds")+" — picked move by move from the full exercise library for the body parts you picked, using only "+(odGoals.equipment.length===odEquipAvail().length ? "the equipment you have checked in Coach Settings" : "the equipment you picked for this build: "+odGoals.equipment.map(function(id){ return equipLabel(id); }).join(", "))+".",
     items:items, focus:null, focusKey:odPartFocusKey(keys), coachBuilt:true, ephemeral:true};
-  customRoutines.push(r);
-  return r;
+  return odFinishBuilt(r);
 }
 /* The Conditioning TYPE's composer: one conditioning workout
    in the app's existing conditioning style — a sustained
@@ -21568,9 +22023,9 @@ function odComposeConditioning(keys, band, isLight, extraSets, seed, goals){
       return true;
     });
   }
+  /* Never widen up past the picked intensity, never drop the
+     limitations note to fill the block: fewer moves, more sets. */
   var cands=applyHits(candsAt(band));
-  if(cands.length<4 && band<2) cands=applyHits(candsAt(band+1));
-  if(cands.length<4) cands=candsAt(2);
   if(keys && keys.length){
     var steered=cands.filter(function(e){ return bpMoveHits(e, keys); });
     if(steered.length>=3) cands=steered;
@@ -21604,10 +22059,9 @@ function odComposeConditioning(keys, band, isLight, extraSets, seed, goals){
   var intenLabel=isLight ? "Light" : (band===2 ? "Hard" : "Normal");
   var r={id:"ondemand-cond-"+Date.now().toString(36)+"-"+(++odSeq),
     name:"Coach's Conditioning Workout", cat:"Coach", level:COACH_LEVEL_LABEL[band]||"Intermediate", runMode:"circuit", circuitOnly:true,
-    desc:"Built by your Coach just now — conditioning, "+intenLabel.toLowerCase()+" — a sustained circuit from the conditioning shelf: power and engine work, one set of each move then back to the top for its full rounds — picked move by move from the full exercise library, using only "+(odGoals.equipment.length===odEquipAvail().length ? "the equipment you have checked in Coach Settings" : "the equipment you picked for this build: "+odGoals.equipment.map(function(id){ return equipLabel(id); }).join(", "))+".",
+    desc:"Built by your Coach — conditioning, "+intenLabel.toLowerCase()+" — a sustained circuit from the conditioning shelf: power and engine work, one set of each move then back to the top for its full rounds — picked move by move from the full exercise library, using only "+(odGoals.equipment.length===odEquipAvail().length ? "the equipment you have checked in Coach Settings" : "the equipment you picked for this build: "+odGoals.equipment.map(function(id){ return equipLabel(id); }).join(", "))+".",
     items:items, focus:null, focusKey:"conditioning", coachBuilt:true, ephemeral:true};
-  customRoutines.push(r);
-  return r;
+  return odFinishBuilt(r);
 }
 document.querySelectorAll("#odIntensityChips [data-odintensity]").forEach(function(b){
   b.addEventListener("click", function(){
@@ -21938,10 +22392,10 @@ if(odSaveBtn) odSaveBtn.addEventListener("click", function(){
     renderLibrary();
     odSaveBtn.disabled=true;
     odSaveBtn.textContent="Saved ✓ — in My Created Stacks";
-    if(sm){ sm.textContent="Saved "+(savedNames.length===1 ? "\""+savedNames[0]+"\"" : savedNames.length+" workouts")+" — find "+(savedNames.length===1 ? "it" : "them")+" under Create → My Created Stacks."; sm.classList.remove("hidden"); }
+    if(sm){ sm.textContent="Saved "+(savedNames.length===1 ? "\""+savedNames[0]+"\"" : savedNames.length+" workouts")+" — find "+(savedNames.length===1 ? "it" : "them")+" in the Library under Coach, and under Create → My Created Stacks."; sm.classList.remove("hidden"); }
     toast(savedNames.length===1 ? "Saved to My Created Stacks" : savedNames.length+" workouts saved to My Created Stacks");
   } else if(sm){
-    sm.textContent="Already saved — find it under Create → My Created Stacks.";
+    sm.textContent="Already saved — that exact workout is already in your Library, so no duplicate was made.";
     sm.classList.remove("hidden");
   }
 });
@@ -23923,7 +24377,7 @@ function plannerSwapDay(key){
   var candIds=(cur.key && COACH_LADDERS[cur.key]) ? COACH_LADDERS[cur.key].slice() : [];
   COACH_POOL.forEach(function(c){ if(c.key===cur.key && candIds.indexOf(c.routineId)<0) candIds.push(c.routineId); });
   if(!candIds.length) COACH_POOL.forEach(function(c){ candIds.push(c.routineId); });
-  var cands=candIds.filter(function(id){ var rr=findRoutine(id); return id!==cur.routineId && !!rr && coachRoutineEligible(rr, coachGoals()); });
+  var cands=candIds.filter(function(id){ var rr=findRoutine(id); return id!==cur.routineId && !!rr && coachRoutineEligible(rr, coachGoals()) && coachRoutineWithinCeiling(rr); });
   cands.sort(function(x, y){ var xi=(lastIdx[x]==null ? -1 : lastIdx[x]), yi=(lastIdx[y]==null ? -1 : lastIdx[y]); return xi-yi; });
   if(!cands.length){ toast("No other workout to swap in for that day"); return; }
   st.swaps[key]=cands[0]; plannerSave(); plannerSimCache=null;
