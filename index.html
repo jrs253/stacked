@@ -1694,6 +1694,38 @@
   html[data-theme="blush"] .mtile-ovl[src*="/back-"]{filter:hue-rotate(285deg) drop-shadow(0 0 3px rgba(93,122,82,.5));}
   html[data-theme="blush"] .mc-reg2.on{filter:drop-shadow(0 0 3px rgba(166,61,87,.5));}
 
+  /* ---------- recovery figure (Yoga home) ----------
+     Same anatomy figure as Coverage, colored by freshness
+     instead of volume, on its own card under the Yoga boxes.
+     Band colors are FIXED in every theme — red/orange/yellow/green
+     mean the same thing in Ocean, Ember, Neon, Violet and Blush —
+     so these rules sit after the per-theme overlay recolors above
+     and win on ID specificity. The blue overlay artwork (~203deg)
+     is hue-rotated onto each band; saturation/brightness deepen
+     red and orange so they read as hammered, not pastel. The
+     tapped muscle keeps its band color and takes a bright ink
+     halo (the coverage amber would read as "orange" here). */
+  #yogaRecoveryPanel .mc-rec-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 2px;}
+  .mc-rec-legend span{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ink);}
+  .mc-rec-dot{width:12px;height:12px;border-radius:50%;flex:0 0 auto;border:1px solid rgba(0,0,0,.35);}
+  .mc-rec-dot.red{background:#e63b2e;} .mc-rec-dot.orange{background:#f07d18;}
+  .mc-rec-dot.yellow{background:#f5c518;} .mc-rec-dot.green{background:#35b558;}
+  #yogaRecoveryPanel .mc-fig{max-width:210px;}
+  #yogaRecoveryPanel .mc-fig figcaption{color:var(--muted);}
+  #yogaRecoveryPanel .mc-photofig{cursor:pointer;}
+  #yogaRecoveryPanel .mc-figs .mc-ovl.rec-red{filter:hue-rotate(157deg) saturate(1.7) brightness(.8) drop-shadow(0 0 3px rgba(230,59,46,.55));}
+  #yogaRecoveryPanel .mc-figs .mc-ovl.rec-orange{filter:hue-rotate(187deg) saturate(1.55) brightness(.92) drop-shadow(0 0 3px rgba(240,125,24,.55));}
+  #yogaRecoveryPanel .mc-figs .mc-ovl.rec-yellow{filter:hue-rotate(209deg) saturate(1.35) brightness(1.02) drop-shadow(0 0 3px rgba(245,197,24,.5));}
+  #yogaRecoveryPanel .mc-figs .mc-ovl.rec-green{filter:hue-rotate(292deg) saturate(1.25) brightness(.92) drop-shadow(0 0 3px rgba(53,181,88,.5));}
+  #yogaRecoveryPanel .mc-figs .mc-ovl.rec-red.sel{filter:hue-rotate(157deg) saturate(1.7) brightness(.95) drop-shadow(0 0 7px var(--ink)) drop-shadow(0 0 2px var(--ink));}
+  #yogaRecoveryPanel .mc-figs .mc-ovl.rec-orange.sel{filter:hue-rotate(187deg) saturate(1.55) brightness(1.08) drop-shadow(0 0 7px var(--ink)) drop-shadow(0 0 2px var(--ink));}
+  #yogaRecoveryPanel .mc-figs .mc-ovl.rec-yellow.sel{filter:hue-rotate(209deg) saturate(1.35) brightness(1.16) drop-shadow(0 0 7px var(--ink)) drop-shadow(0 0 2px var(--ink));}
+  #yogaRecoveryPanel .mc-figs .mc-ovl.rec-green.sel{filter:hue-rotate(292deg) saturate(1.25) brightness(1.08) drop-shadow(0 0 7px var(--ink)) drop-shadow(0 0 2px var(--ink));}
+  .mc-rec-detail{margin:10px 0 0;text-align:center;font-size:15.5px;font-weight:700;color:var(--ink);min-height:22px;}
+  .mc-rec-chips{display:flex;margin-top:12px;}
+  .mc-rec-chips .chip{min-height:42px;padding:7px 13px;font-size:13.5px;gap:7px;}
+  .mc-rec-chips .chip.sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);}
+
   /* ---------- timer ring glows per theme ---------- */
   html[data-theme="ember"] #view-run .ringwrap.workring svg,html[data-theme="ember"] #view-run .ringwrap.lapring svg{filter:drop-shadow(0 0 18px rgba(255,107,53,.45));}
   html[data-theme="ember"] #view-run .ringwrap.restwrap svg{filter:drop-shadow(0 0 16px rgba(255,197,61,.35));}
@@ -2689,6 +2721,7 @@ try{ if("audioSession" in navigator) navigator.audioSession.type="transient"; }c
       <div class="row between" style="margin:20px 2px 2px;"><h3 class="cond" style="font-size:24px;margin:0;">Motions</h3><span class="muted small" id="galleryCount"></span></div>
       <div class="panel" style="margin-top:6px;">
         <p class="muted" style="margin:0;">Every workout motion in the app, in one place. Yoga poses live in the Yoga tab&rsquo;s pose guide instead. Tap a picture to see it full-size. Where direction matters, the picture has black arrows showing which way the move goes.</p>
+        <div id="galleryGearChips" class="row wrap" style="gap:8px;margin-top:12px;" role="group" aria-label="Filter motions by equipment"></div>
         <label class="flabel" for="gallerySearch">Search pictures</label>
         <input type="text" id="gallerySearch" placeholder="Search — thruster, plank, swing…" />
         <p class="small" id="galleryShowing" style="font-weight:600;margin:10px 0 0;"></p>
@@ -2943,6 +2976,20 @@ try{ if("audioSession" in navigator) navigator.audioSession.type="transient"; }c
             <span class="yogawin-body"><span><b>Pose Guide</b><small>Every pose, with how-tos and clips</small></span><span class="chev" aria-hidden="true">›</span></span>
           </button>
         </div>
+      </div>
+      <!-- Recovery figure: lives on Yoga home only (Jeremy,
+           2026-12-12) so worked muscles (Home Coverage) and
+           muscles needing recovery never share a card. Same
+           figure, bands, chips and tap detail it had as the
+           Coverage card's Recovery tab; Shanti reads the same
+           computation for her pick in Sessions. -->
+      <div class="panel" id="yogaRecoveryPanel">
+        <h2>Recovery</h2>
+        <p class="muted" style="margin:0;">How fresh each muscle is. Tap one for detail.</p>
+        <div class="mc-rec-legend" aria-hidden="true"><span><i class="mc-rec-dot red"></i>Hammered</span><span><i class="mc-rec-dot orange"></i>Recovering</span><span><i class="mc-rec-dot yellow"></i>Almost</span><span><i class="mc-rec-dot green"></i>Fresh</span></div>
+        <div class="mc-figs"><figure class="mc-fig" style="margin:0;"><div class="mc-photofig" role="img" aria-label="Front body — each muscle colored by freshness: red hammered, orange recovering, yellow almost ready, green fresh"><img class="mc-baseimg" src="assets/coverage/front-grey.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="traps" src="assets/coverage/front-traps.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="front-delts" src="assets/coverage/front-front-delts.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="side-delts" src="assets/coverage/front-side-delts.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="chest" src="assets/coverage/front-chest.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="serratus" src="assets/coverage/front-serratus.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="biceps" src="assets/coverage/front-biceps.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="forearms" src="assets/coverage/front-forearms.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="abs" src="assets/coverage/front-abs.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="obliques" src="assets/coverage/front-obliques.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="hip-flexors" src="assets/coverage/front-hip-flexors.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="quads" src="assets/coverage/front-quads.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="adductors" src="assets/coverage/front-adductors.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="shins" src="assets/coverage/front-shins.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="calves" src="assets/coverage/front-calves.webp" alt="" loading="lazy" /></div><figcaption>Front</figcaption></figure><figure class="mc-fig" style="margin:0;"><div class="mc-photofig" role="img" aria-label="Back body — each muscle colored by freshness: red hammered, orange recovering, yellow almost ready, green fresh"><img class="mc-baseimg" src="assets/coverage/back-grey.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="traps" src="assets/coverage/back-traps.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="upper-back" src="assets/coverage/back-upper-back.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="side-delts" src="assets/coverage/back-side-delts.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="rear-delts" src="assets/coverage/back-rear-delts.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="lats" src="assets/coverage/back-lats.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="lower-back" src="assets/coverage/back-lower-back.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="triceps" src="assets/coverage/back-triceps.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="forearms" src="assets/coverage/back-forearms.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="glutes" src="assets/coverage/back-glutes.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="adductors" src="assets/coverage/back-adductors.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="hamstrings" src="assets/coverage/back-hamstrings.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="quads" src="assets/coverage/back-quads.webp" alt="" loading="lazy" /><img class="mc-ovl" data-muscle="calves" src="assets/coverage/back-calves.webp" alt="" loading="lazy" /></div><figcaption>Back</figcaption></figure></div>
+        <p class="mc-rec-detail" id="yogaRecDetail" aria-live="polite"></p>
+        <div class="chips mc-rec-chips" id="yogaRecChips"></div>
       </div>
     </div>
     <div id="yogaSection" class="hidden">
@@ -8421,18 +8468,41 @@ var SHANTI_REC_AREA={
 };
 var shantiRecId=null;
 function shantiCoveragePick(){
+  /* Recovery first: if any area is still red/orange on the
+     Recovery figure, the release points there — worst area
+     wins (highest load, shins excluded as everywhere). Only
+     when nothing is recovering does the Coverage read below
+     aim the pick, exactly as before. */
+  var recTop=null, recWhy=null;
+  try{
+    if(typeof recoveryCompute==="function"){
+      var rec=recoveryCompute();
+      var worstLoad=0;
+      MC_BUCKETS.forEach(function(b){
+        var load=0, hot=false;
+        Object.keys(MC_MUSCLE_NAMES).forEach(function(id){
+          if(id==="shins" || MC_MUSCLE_BUCKET[id]!==b) return;
+          var m=rec.muscles[id]; if(!m) return;
+          load+=m.load;
+          if(m.band==="red" || m.band==="orange") hot=true;
+        });
+        if(hot && load>worstLoad){ worstLoad=load; recTop=b; }
+      });
+      if(recTop) recWhy="Shanti picked this one for "+SHANTI_REC_AREA[recTop].label+" — still recovering";
+    }
+  }catch(e){ recTop=null; recWhy=null; }
   var prev=mcPeriod; mcPeriod="this";
   var cov=null; try{ cov=mcCompute(); }catch(e){}
   mcPeriod=prev;
-  if(!cov || !cov.any) return null;   /* empty week — nothing to aim at */
-  var top=null, topPct=-1, lo=101, hi=-1;
-  MC_BUCKETS.forEach(function(b){
+  if(!recTop && (!cov || !cov.any)) return null;   /* empty week, nothing recovering — nothing to aim at */
+  var top=recTop, topPct=-1, lo=101, hi=-1;
+  if(cov) MC_BUCKETS.forEach(function(b){
     var p=cov.pct[b]||0;
-    if(p>topPct){ topPct=p; top=b; }
+    if(p>topPct){ topPct=p; if(!recTop) top=b; }
     if(p<lo) lo=p;
     if(p>hi) hi=p;
   });
-  if(!top || hi<=0 || hi===lo) return null;   /* flat week — no area stands out */
+  if(!recTop && (!top || hi<=0 || hi===lo)) return null;   /* flat week — no area stands out */
   var area=SHANTI_REC_AREA[top]; if(!area) return null;
   var hist=[]; try{ hist=memLoad().history||[]; }catch(e){}
   var lastIdx={};
@@ -8467,7 +8537,7 @@ function shantiCoveragePick(){
   });
   var pick=cands[0].r;
   return {id:pick.id, name:pick.name,
-    why:"Shanti picked this one for "+area.label+" — your most-worked area this week"};
+    why:recWhy || ("Shanti picked this one for "+area.label+" — your most-worked area this week")};
 }
 function renderShantiRec(){
   var panel=$("shantiRecPanel"); if(!panel) return;
@@ -8580,6 +8650,7 @@ function setYogaTab(t){
   var fv=$("yogaFlowView"); if(fv) fv.classList.toggle("hidden", yogaTab!=="flow");
   var pv=$("yogaPracticesView"); if(pv) pv.classList.toggle("hidden", yogaTab!=="practices");
   var gv=$("yogaPosesView"); if(gv) gv.classList.toggle("hidden", yogaTab!=="poses");
+  if(isHome && typeof renderRecoveryFigure==="function") renderRecoveryFigure();
   if(yogaTab==="session" && typeof renderShantiBuilder==="function") renderShantiBuilder();
   if(yogaTab==="flow" && typeof renderShantiFlow==="function") renderShantiFlow();
   if(yogaTab==="practices" && typeof renderYoga==="function") renderYoga();
@@ -9395,6 +9466,7 @@ function renderYoga(){
   wireCards($("yogaList"));
   renderShantiBuilder();
   renderShantiFlow();
+  if(typeof renderRecoveryFigure==="function") renderRecoveryFigure();
 }
 
 /* ============ REST CONTROLS ============ */
@@ -9559,8 +9631,7 @@ var POSE_IMG={
  "kettlebell good morning":"assets/poses/good-morning.jpg",
  "kettlebell halo":"assets/poses/kettlebell-halo.jpg",
  "turkish get up":"assets/poses/turkish-get-up.jpg","half turkish get up":"assets/poses/turkish-get-up.jpg",
- "kettlebell goblet squat":"assets/poses/goblet-squat.jpg","dumbbell goblet squat":"assets/poses/goblet-squat.jpg","goblet squat to chair":"assets/poses/goblet-squat.jpg",
- "dead bug":"assets/poses/dead-bug.jpg","dead bug heel tap":"assets/poses/dead-bug.jpg","kettlebell dead bug":"assets/poses/dead-bug.jpg","weighted dead bug":"assets/poses/dead-bug.jpg",
+ "dead bug":"assets/poses/dead-bug.jpg","dead bug heel tap":"assets/poses/dead-bug.jpg","kettlebell dead bug":"assets/poses/kettlebell-dead-bug.jpg","weighted dead bug":"assets/poses/dead-bug.jpg",
  "pallof press":"assets/poses/band-pallof-press.jpg","band pallof press":"assets/poses/band-pallof-press.jpg",
  "band pull apart":"assets/poses/band-pull-apart.jpg",
  "banded clamshell":"assets/poses/banded-clamshell.jpg",
@@ -9590,7 +9661,7 @@ var POSE_IMG={
  "kettlebell snatch":"assets/poses/kettlebell-snatch.jpg","kettlebell high pull":"assets/poses/kettlebell-high-pull.jpg",
  "kettlebell figure 8":"assets/poses/kettlebell-figure-8.jpg","kettlebell around the world":"assets/poses/kettlebell-around-the-world.jpg",
  "kettlebell renegade row":"assets/poses/renegade-row.jpg","dumbbell renegade row":"assets/poses/renegade-row.jpg",
- "crab walk":"assets/poses/crab-walk.jpg","single leg romanian deadlift":"assets/poses/single-leg-romanian-deadlift.jpg",
+ "crab walk":"assets/poses/crab-walk.jpg",
  "curtsy lunge":"assets/poses/curtsy-lunge.jpg","kettlebell woodchop":"assets/poses/kettlebell-woodchop.jpg",
  "arnold press":"assets/poses/arnold-press.jpg","glute bridge march":"assets/poses/glute-bridge-march.jpg",
  "dumbbell thruster":"assets/poses/dumbbell-thruster.jpg",
@@ -9654,6 +9725,8 @@ var POSE_IMG={
  "flutter kicks":"assets/poses/flutter-kicks.jpg",
  "plank leg lift":"assets/poses/plank-leg-lift.jpg",
  "bicycle crunch":"assets/poses/bicycle-crunch.jpg",
+ "plank up down":"assets/poses/plank-up-down.jpg",
+ "side plank reach through":"assets/poses/side-plank-reach-through.jpg",
  "russian twist":"assets/poses/russian-twist.jpg",
  "heel taps":"assets/poses/heel-taps.jpg",
  "plank hip dip":"assets/poses/plank-hip-dip.jpg",
@@ -9715,14 +9788,14 @@ var POSE_IMG={
  "hip thrust":"assets/poses/hip-thrust.jpg",
  "seated calf raise":"assets/poses/seated-calf-raise.jpg",
  "chair dip":"assets/poses/chair-dip.jpg",
- "superman":"assets/poses/superman.jpg",
+ "superman":"assets/poses/superman-cam.jpg",
  "dumbbell overhead triceps extension":"assets/poses/dumbbell-overhead-triceps-extension.jpg",
  "dumbbell bench press":"assets/poses/dumbbell-bench-press.jpg",
  "banded monster walk":"assets/poses/banded-monster-walk.jpg",
  "copenhagen plank":"assets/poses/copenhagen-plank.jpg",
  "cossack squat":"assets/poses/cossack-squat.jpg",
  "wrist extension":"assets/poses/wrist-extension.jpg",
- "ab wheel rollout":"assets/poses/ab-wheel-rollout.jpg",
+ "ab wheel rollout":"assets/poses/ab-wheel-rollout-cam.jpg",
  "dragon flag":"assets/poses/dragon-flag.jpg",
  "banded lateral walk":"assets/poses/banded-lateral-walk.jpg",
  "hip airplane":"assets/poses/hip-airplane.jpg",
@@ -10271,6 +10344,14 @@ var POSE_IMG={
  "forearm plank":"assets/poses/forearm-plank.jpg",
  "high plank":"assets/poses/high-plank.jpg",
  "hollow hold":"assets/poses/hollow-hold-cam.jpg",
+ /* Scout GIF batch 6 (2026-12-12) poster stills, extracted from
+    the GIFs: Walking Lunges had no still at all, and Hollow Rock
+    was borrowing Shanti's hollow-hold.jpg — both get Cam's own
+    frame now. Yoga Hollow Hold keeps her picture via
+    YOGA_STEP_IMG, untouched. */
+ "walking lunges":"assets/poses/walking-lunges.jpg",
+ "hollow rock":"assets/poses/hollow-rock.jpg",
+ "single leg romanian deadlift":"assets/poses/single-leg-deadlift.jpg",
  /* Cam batch 22 (installed 2026-12-06): ten pictures sliced from
     Jeremy's twelfth sheet off the v2 master need-list (cards
     112-121, bodyweight core and planks), installed whole and
@@ -10354,23 +10435,107 @@ var POSE_IMG={
  "single leg glute bridge":"assets/poses/single-leg-glute-bridge.jpg",
 };
 function poseFor(name){ var f=POSE_IMG[poseKey(name)]; return f || null; }
-/* Workout and exercise moves are picture-only now (Jeremy's ruling,
-   2026-12-06): the still picture is the only visual a workout move
-   carries — no demo clip plays under any of them, whether or not a
-   Cam card has replaced the still yet. The only clips still wired
-   here are Shanti's yoga clips below; yoga is untouched, and its
-   variants inherit these clips through YOGA_MEDIA_ALIASES as before.
-   The retired workout video files remain on disk under
-   assets/motion/, unused. Keys mirror POSE_IMG (same poseKey names,
-   incl. variants). */
+/* Movement demos, two maps on purpose:
+   POSE_VID = Shanti's yoga clips only.
+   CAM_ANIM = Cam's animated loops (Jeremy's GIF program, 2026-12-12
+   — Scout animates Cam's stills, Bob converts to small MP4 loops
+   under assets/anim/, recipe in audits/anim-convert.sh). This
+   supersedes the 2026-12-06 picture-only ruling for moves that
+   have a Cam loop; every other workout move stays picture-only
+   until its GIF lands. The still picture remains the
+   poster/fallback everywhere.
+   The split matters: some move names live on both sides (Glute
+   Bridge is a workout exercise AND a yoga step). yogaVidFor()
+   reads POSE_VID only, so a Cam loop can never leak into yoga —
+   Shanti keeps yoga, same rule as YOGA_STEP_VID/YOGA_STEP_IMG.
+   Keys mirror POSE_IMG (same poseKey names). Canonical move names
+   only — variants and L/R sides get their own loops, never
+   aliases, except true same-move aliases that already share the
+   still. */
 var POSE_VID={
  "cat cow":"assets/motion/cat-cow.mp4","gentle flow cat cow to child s pose":"assets/motion/cat-cow.mp4",
  "sun salutation":"assets/motion/sun-salutation.mp4","sun salutation flow":"assets/motion/sun-salutation.mp4",
  "chaturanga":"assets/motion/chaturanga.mp4","chaturanga flow":"assets/motion/chaturanga.mp4",
  "eagle arms":"assets/motion/eagle-arms.mp4"
 };
+var CAM_ANIM={
+ /* Batch 1 (2026-12-12): swing, push-up, get-up pilots + goblet
+    squat, deadlift, single-arm row, glute bridge from the v4 list. */
+ "kettlebell two hand swing":"assets/anim/kettlebell-two-hand-swing.mp4",
+ "standard push up":"assets/anim/standard-push-up.mp4","push up":"assets/anim/standard-push-up.mp4",
+ "turkish get up":"assets/anim/turkish-get-up.mp4",
+ "kettlebell goblet squat":"assets/anim/kettlebell-goblet-squat.mp4",
+ "kettlebell deadlift":"assets/anim/kettlebell-deadlift.mp4",
+ "kettlebell single arm row":"assets/anim/kettlebell-single-arm-row.mp4",
+ "glute bridge":"assets/anim/glute-bridge.mp4",
+ "kettlebell floor press":"assets/anim/kettlebell-floor-press.mp4",
+ "bodyweight squat":"assets/anim/bodyweight-squat.mp4",
+ "kettlebell two hand curl":"assets/anim/kettlebell-two-hand-curl.mp4",
+ "dumbbell bent over row":"assets/anim/dumbbell-bent-over-row.mp4",
+ "dumbbell thruster":"assets/anim/dumbbell-thruster.mp4",
+ "kettlebell romanian deadlift":"assets/anim/kettlebell-romanian-deadlift.mp4",
+ /* Batch 2 (2026-12-12): DB RDL, plank up-down, side plank
+    reach-through, bicycle crunch, Bulgarian split squat. Plank up-down and reach-through
+    were NEW moves — poster stills extracted from the GIFs. */
+ "dumbbell romanian deadlift":"assets/anim/dumbbell-romanian-deadlift.mp4",
+ "plank up down":"assets/anim/plank-up-down.mp4",
+ "side plank reach through":"assets/anim/side-plank-reach-through.mp4",
+ "bicycle crunch":"assets/anim/bicycle-crunch.mp4",
+ "bulgarian split squat":"assets/anim/bulgarian-split-squat.mp4",
+ /* Batch 3 (2026-12-12): mountain climbers, KB overhead press,
+    KB suitcase carry (one bell), KB farmer's carry (two bells),
+    KB dead bug (poster still extracted; Cam replaces her placeholder). */
+ "mountain climbers":"assets/anim/mountain-climbers.mp4",
+ "kettlebell overhead press":"assets/anim/kettlebell-overhead-press.mp4",
+ "kettlebell suitcase carry":"assets/anim/kettlebell-suitcase-carry.mp4",
+ "kettlebell farmer s carry":"assets/anim/kettlebell-farmers-carry.mp4",
+ "kettlebell dead bug":"assets/anim/kettlebell-dead-bug.mp4",
+ /* Batch 4 (2026-12-12): dead bug, dumbbell floor press, KB halo,
+    KB triceps kickback, pike push-up. */
+ "dead bug":"assets/anim/dead-bug.mp4",
+ "dumbbell floor press":"assets/anim/dumbbell-floor-press.mp4",
+ "kettlebell halo":"assets/anim/kettlebell-halo.mp4",
+ "kettlebell triceps kickback":"assets/anim/kettlebell-triceps-kickback.mp4",
+ "pike push up":"assets/anim/pike-push-up.mp4",
+ /* Batch 5 (2026-12-12): burpee, Arnold press, bird dog
+    (exercise side only — yoga Bird Dog keeps Shanti's clip),
+    jump squat, kettlebell clean & press, kettlebell Russian twist,
+    plank dumbbell drag. */
+ "burpee":"assets/anim/burpee.mp4",
+ "arnold press":"assets/anim/arnold-press.mp4",
+ "bird dog":"assets/anim/bird-dog.mp4",
+ "jump squat":"assets/anim/jump-squat.mp4",
+ "kettlebell clean press":"assets/anim/kettlebell-clean-and-press.mp4",
+ "kettlebell russian twist":"assets/anim/kettlebell-russian-twist.mp4",
+ "plank drag":"assets/anim/plank-dumbbell-drag.mp4",
+ /* Batch 6 (2026-12-12): plank hip dip, plank shoulder tap,
+    reverse lunge, walking lunges (poster still extracted — the
+    move had none), hollow rock (exercise side only — yoga
+    Hollow Hold keeps Shanti's media; poster extracted from the
+    GIF, replacing her borrowed still), single-leg Romanian
+    deadlift (poster extracted from the GIF, replacing her
+    still), superman (same). */
+ "plank hip dip":"assets/anim/plank-hip-dip.mp4",
+ "plank shoulder tap":"assets/anim/plank-shoulder-taps.mp4",
+ "reverse lunge":"assets/anim/reverse-lunge.mp4",
+ "walking lunges":"assets/anim/walking-lunge.mp4",
+ "hollow rock":"assets/anim/hollow-rock.mp4",
+ "single leg romanian deadlift":"assets/anim/single-leg-deadlift.mp4",
+ "superman":"assets/anim/superman.mp4",
+ /* Batch 7 (2026-12-12): archer push-up (poster still already
+    Cam's two-panel push-up batch picture — kept as
+    poster/fallback, no her-image deletion applies). */
+ "archer push up":"assets/anim/archer-push-up.mp4",
+ /* Batch 8 (2026-12-12): ab wheel rollout (poster extracted
+    from the GIF, replacing her still — her file deleted, zero
+    references remained). */
+ "ab wheel rollout":"assets/anim/ab-wheel-rollout.mp4"
+};
+/* Raw demo lookup for the workout side (Motions shelf claims);
+   vidFor() is the reduced-motion-gated version surfaces play. */
+function animFor(name){ var k=poseKey(name); return POSE_VID[k] || CAM_ANIM[k] || null; }
 var REDUCED_MOTION = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-function vidFor(name){ if(REDUCED_MOTION) return null; var f=POSE_VID[poseKey(name)]; return f || null; }
+function vidFor(name){ if(REDUCED_MOTION) return null; return animFor(name); }
 /* Yoga-only step clips (Jeremy's ruling, 2026-12-06): a few of
    Shanti's clips belong to yoga and yoga only, but their pose name
    is shared with a workout exercise — Bird Dog is the case in
@@ -10413,7 +10578,9 @@ var YOGA_STEP_IMG={
 };
 function yogaVidFor(name){
   if(REDUCED_MOTION) return null;
-  var v=vidFor(name); if(v) return v;
+  /* POSE_VID only — never vidFor()/CAM_ANIM: Cam's loops must not
+     leak into yoga steps that share a workout move's name. */
+  var v=POSE_VID[poseKey(name)]; if(v) return v;
   var f=YOGA_STEP_VID[poseKey(name)]; return f || null;
 }
 function yogaImgFor(name){
@@ -10498,17 +10665,52 @@ document.addEventListener("error", function(e){
     else { var pwv=document.getElementById("poseWrap"); if(pwv) pwv.classList.add("hidden"); }
     return;
   }
+  if(t.tagName==="VIDEO" && t.poster){
+    /* A demo loop that fails to load (Motions cell, exercise detail)
+       falls back to its still poster instead of a dead black box. */
+    var fim=document.createElement("img");
+    fim.src=t.poster; fim.alt=t.getAttribute("aria-label")||"";
+    fim.loading="lazy";
+    /* The poster path stays on the still as data-src: in the Muse
+       preview the live src can be a revoked blob URL, so retries
+       and the full-size viewer must re-request the original path. */
+    fim.setAttribute("data-src", t.poster); fim.dataset.loaded="1";
+    /* Keep the clip address on the fallback still so tapping the
+       cell can retry the loop instead of going dead. */
+    var vsrc=t.getAttribute("src"); if(vsrc) fim.setAttribute("data-vid", vsrc);
+    var fcell=t.closest ? t.closest(".posecell") : null;
+    t.replaceWith(fim);
+    if(fcell) fcell.classList.remove("playing");
+    return;
+  }
   if(t.tagName!=="IMG") return;
   if(t.id==="poseImg"){ var pw=document.getElementById("poseWrap"); if(pw) pw.classList.add("hidden"); }
   else if(t.closest && t.closest("#gallerySection .posecell")){
-    /* Motions shelf rule: a cell whose picture cannot load leaves the
-       shelf entirely — no name-only empty spot left behind. The move
-       itself stays in the exercise library with its description; only
-       its gallery cell goes, until it has a picture that loads. */
-    var gcell=t.closest(".posecell"); if(gcell) gcell.remove();
-    if(typeof galleryRecount==="function") galleryRecount();
+    /* Motions shelf: a picture that fails to load must NOT delete its
+       cell. Load failures can be transient (the Muse preview tunnels
+       images through a capped blob cache and revokes URLs, so whole
+       gear groups failed at once and the KB/DB filter chips showed
+       zero — Jeremy, 2026-12-12). The cell keeps its name and play
+       badge, the picture hides, and applyGalleryFilter retries the
+       load when the filter shows the cell again. Counts therefore
+       always describe the shelf and the filter, never load luck.
+       The retry re-requests data-src (the original asset path),
+       never the live src, which in the preview is the revoked
+       blob URL that just failed. */
+    t.dataset.failed="1"; delete t.dataset.loaded; t.style.visibility="hidden";
+    var gcell=t.closest(".posecell"); if(gcell) gcell.classList.add("imgfailed");
   }
   else { t.style.display="none"; }
+}, true);
+/* A gallery picture that loads (first try or a filter retry) clears
+   its failed mark and shows again. */
+document.addEventListener("load", function(e){
+  var t=e.target;
+  if(t && t.tagName==="IMG" && t.dataset && t.dataset.failed){
+    delete t.dataset.failed; t.style.visibility="";
+    var c=t.closest ? t.closest(".posecell") : null;
+    if(c) c.classList.remove("imgfailed");
+  }
 }, true);
 var POSE_GUIDE=[
  ["Boat Pose","assets/poses/boat-pose.jpg"],["Bridge Pose","assets/poses/bridge-pose.jpg"],["Cat-Cow","assets/poses/cat-cow.jpg","assets/motion/cat-cow.mp4"],["Chair Pose","assets/poses/chair-pose.jpg"],
@@ -10595,7 +10797,7 @@ document.addEventListener("click", function(e){
   }
   var im=cell.querySelector("img[data-vid]"); if(!im) return;
   var v=document.createElement("video");
-  v.src=im.getAttribute("data-vid"); v.poster=im.getAttribute("src");
+  v.src=im.getAttribute("data-vid"); v.poster=im.getAttribute("data-src")||im.getAttribute("src");
   v.muted=true; v.loop=true; v.setAttribute("playsinline","");
   v.setAttribute("aria-label", im.getAttribute("alt")||"Movement demo video");
   im.replaceWith(v);
@@ -10727,7 +10929,7 @@ var GALLERY_EX_PICS=[
  ["Kettlebell Figure-8","assets/poses/kettlebell-figure-8.jpg"],
  ["Kettlebell Renegade Row","assets/poses/renegade-row.jpg"],
  ["Crab Walk","assets/poses/crab-walk.jpg"],
- ["Single-Leg Romanian Deadlift","assets/poses/single-leg-romanian-deadlift.jpg"],
+ ["Single-Leg Romanian Deadlift","assets/poses/single-leg-deadlift.jpg"],
  ["Curtsy Lunge","assets/poses/curtsy-lunge.jpg"],
  ["Arnold Press","assets/poses/arnold-press.jpg"],
  ["Glute Bridge March","assets/poses/glute-bridge-march.jpg"],
@@ -10790,14 +10992,14 @@ var GALLERY_EX_PICS=[
  ["Hip Thrust","assets/poses/hip-thrust.jpg"],
  ["Seated Calf Raise","assets/poses/seated-calf-raise.jpg"],
  ["Chair Dip","assets/poses/chair-dip.jpg"],
- ["Superman","assets/poses/superman.jpg"],
+ ["Superman","assets/poses/superman-cam.jpg"],
  ["Dumbbell Overhead Triceps Extension","assets/poses/dumbbell-overhead-triceps-extension.jpg"],
  ["Dumbbell Bench Press","assets/poses/dumbbell-bench-press.jpg"],
  ["Banded Monster Walk","assets/poses/banded-monster-walk.jpg"],
  ["Copenhagen Plank","assets/poses/copenhagen-plank.jpg"],
  ["Cossack Squat","assets/poses/cossack-squat.jpg"],
  ["Wrist Extension","assets/poses/wrist-extension.jpg"],
- ["Ab Wheel Rollout","assets/poses/ab-wheel-rollout.jpg"],
+ ["Ab Wheel Rollout","assets/poses/ab-wheel-rollout-cam.jpg"],
  ["Dragon Flag","assets/poses/dragon-flag.jpg"],
  ["Banded Lateral Walk","assets/poses/banded-lateral-walk.jpg"],
  ["Hip Airplane","assets/poses/hip-airplane.jpg"],
@@ -10827,27 +11029,121 @@ var GALLERY_EX_PICS=[
  ["Body Saw Plank","assets/poses/body-saw-plank.jpg"],
  ["Bodyweight Good Morning","assets/poses/bodyweight-good-morning.jpg"]
 ];
-/* Live shelf counts for the Motions gallery, always read from the cells
-   actually on the shelf — so when a cell leaves (its picture could not
-   load), the "videos · pictures" count and the "Showing …" line stay
-   truthful instead of counting a spot that is no longer there. */
-function galleryRecount(){
-  var gv=document.getElementById("galleryVids"), ge=document.getElementById("galleryExPics");
-  var v=gv ? gv.querySelectorAll(".posecell").length : 0;
-  var p=ge ? ge.querySelectorAll(".posecell").length : 0;
-  var gc=document.getElementById("galleryCount");
-  if(gc) gc.textContent = v>0 ? (v+" videos · "+p+" pictures") : (p+" pictures");
-  var search=document.getElementById("gallerySearch");
-  var gs=document.getElementById("galleryShowing");
-  if(!gs) return;
-  if(search && search.value){
-    /* A search is filtering the shelf — let its own readout re-run so
-       the "Showing X of N" line uses the live shelf size. */
-    search.dispatchEvent(new Event("input"));
-  } else {
-    gs.textContent="Showing all "+(v+p)+" pictures";
-  }
+/* Motions equipment filter (Jeremy, 2026-12-12): the shelf defaults
+   to "My gear" — only moves whose equipment is checked in Coach
+   Settings, bodyweight always owned, gym mode showing everything.
+   "All" shows the whole shelf; a gear chip shows just that gear.
+   View filter only: nothing stored, Library/Create/Coach untouched.
+   Search and the gear filter apply together; both count lines read
+   from the cells actually visible. */
+var galleryGearSel="mine";
+function galleryCellGear(name){
+  return (typeof coachMoveGear==="function") ? coachMoveGear(name) : "bodyweight";
 }
+function galleryOwnedGear(){
+  var eq=[];
+  try{ eq=(typeof coachGoals==="function") ? coachGoals().equipment : []; }catch(e){ eq=[]; }
+  if(typeof equipNorm==="function") eq=equipNorm(eq);
+  if(typeof equipEffective==="function") eq=equipEffective(eq);
+  if(eq.indexOf("bodyweight")<0) eq=eq.concat(["bodyweight"]);
+  return eq;
+}
+/* Gallery pictures load on demand, never at boot. Every cell is in
+   the DOM from the start (so counts and the gear filter always
+   describe the whole shelf), but its img carries only data-src
+   until the cell scrolls near the viewport. Booting with all 276
+   srcs set let the Muse preview's capped image cache spend itself
+   on hidden tabs before Motions ever opened — about 45 pictures
+   showed, and the kettlebell/dumbbell cells, later in the shelf,
+   showed none (Jeremy, 2026-12-12). A picture that failed is
+   retried from data-src when its cell shows again. */
+var galleryIO=null;
+function galleryLoadImg(im){
+  if(!im || im.dataset.loaded) return;
+  var src=im.getAttribute("data-src"); if(!src) return;
+  im.dataset.loaded="1"; delete im.dataset.failed; im.style.visibility="";
+  var c=im.closest ? im.closest(".posecell") : null;
+  if(c) c.classList.remove("imgfailed");
+  im.src=src;
+}
+function galleryWatchCell(cell){
+  var im=cell.querySelector("img[data-src]"); if(!im || im.dataset.loaded) return;
+  if(!("IntersectionObserver" in window)){ galleryLoadImg(im); return; }
+  if(!galleryIO){
+    galleryIO=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(!en.isIntersecting) return;
+        galleryIO.unobserve(en.target);
+        if(!en.target.classList.contains("hidden")) galleryLoadImg(en.target.querySelector("img[data-src]"));
+      });
+    }, {rootMargin:"600px 0px"});
+  }
+  /* Re-observing an already-watched cell is a no-op in some
+     browsers, and a failed picture needs a fresh callback when a
+     filter tap shows its cell again — unobserve first. */
+  galleryIO.unobserve(cell);
+  galleryIO.observe(cell);
+}
+function applyGalleryFilter(){
+  var owned=galleryOwnedGear();
+  var search=document.getElementById("gallerySearch");
+  var q=search ? poseKey(search.value) : "";
+  var shown=0, total=0, vShown=0, pShown=0;
+  document.querySelectorAll("#gallerySection .posecell").forEach(function(cell){
+    total++;
+    var gear=cell.dataset.gear||"bodyweight";
+    var gearHit = galleryGearSel==="all" ? true
+      : galleryGearSel==="mine" ? owned.indexOf(gear)>=0
+      : gear===galleryGearSel;
+    var nm=cell.querySelector("span");
+    var hit=gearHit && (!q || poseKey(nm ? nm.textContent : "").indexOf(q)>=0);
+    cell.classList.toggle("hidden", !hit);
+    if(hit){
+      shown++; if(cell.closest("#galleryVids")) vShown++; else pShown++;
+      /* Load (or retry a failed load of) this cell's picture when
+         it nears the viewport — see galleryWatchCell. Cells the
+         filter hides are never watched into loading, so picking
+         Kettlebell spends the image cache on kettlebell pictures
+         only, and they actually show. */
+      galleryWatchCell(cell);
+    }
+  });
+  var gv=document.getElementById("galleryVids");
+  if(gv) gv.classList.toggle("hidden", vShown===0);
+  var gc=document.getElementById("galleryCount");
+  if(gc) gc.textContent = vShown>0 ? (vShown+" videos · "+pShown+" pictures") : (pShown+" pictures");
+  var gs=document.getElementById("galleryShowing");
+  if(gs) gs.textContent = (galleryGearSel==="all" && !q)
+    ? ("Showing all "+total+" pictures")
+    : ("Showing "+shown+" of "+total+" pictures");
+  document.querySelectorAll("#galleryGearChips .chip").forEach(function(b){
+    var on=b.dataset.ggear===galleryGearSel;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on?"true":"false");
+  });
+}
+function buildGalleryGearChips(){
+  var box=document.getElementById("galleryGearChips");
+  if(!box || box.dataset.done) return; box.dataset.done="1";
+  var present={};
+  document.querySelectorAll("#gallerySection .posecell").forEach(function(cell){
+    if(cell.dataset.gear) present[cell.dataset.gear]=1;
+  });
+  var opts=[["mine","My gear"],["all","All"]];
+  if(typeof EQUIP_LIST!=="undefined") EQUIP_LIST.forEach(function(e){
+    if(present[e.id]) opts.push([e.id, e.label]);
+  });
+  box.innerHTML=opts.map(function(o){
+    return '<button class="chip" type="button" data-ggear="'+o[0]+'" aria-pressed="false">'+esc(o[1])+'</button>';
+  }).join("");
+  box.querySelectorAll(".chip").forEach(function(b){
+    b.addEventListener("click", function(){ galleryGearSel=b.dataset.ggear; applyGalleryFilter(); });
+  });
+}
+/* Live shelf counts, read from the cells on the shelf. Cells are
+   never deleted for a picture load failure, so the counts describe
+   the shelf and the active filter only. */
+function galleryRecount(){ applyGalleryFilter(); }
 function renderGallery(){
   var gv=$("galleryVids"); if(!gv || gv.dataset.done) return; gv.dataset.done="1";
   /* The gallery is built from POSE_IMG itself — every picture wired to a
@@ -10877,13 +11173,13 @@ function renderGallery(){
         return seg ? seg.charAt(0).toUpperCase()+seg.slice(1) : seg;
       }).join("-");
     }).join(" ");
-    claim(f, nm, POSE_VID[poseKey(e.name)]);
+    claim(f, nm, animFor(e.name));
   });
   var bestKey={};
   Object.keys(POSE_IMG).forEach(function(k){
     var f=POSE_IMG[k]; if(!f) return;
     if(!bestKey[f] || k.length<bestKey[f].length) bestKey[f]=k;
-    if(POSE_VID[k] && !vidByFile[f]) vidByFile[f]=POSE_VID[k];
+    var av=animFor(k); if(av && !vidByFile[f]) vidByFile[f]=av;
   });
   Object.keys(bestKey).forEach(function(f){
     if(!nameByFile[f]) nameByFile[f]=bestKey[f].split(" ").map(function(w){ return w ? w.charAt(0).toUpperCase()+w.slice(1) : w; }).join(" ");
@@ -10891,41 +11187,25 @@ function renderGallery(){
   var files=Object.keys(nameByFile).filter(function(f){ return !MOTIONS_YOGA_FILES[f]; }).sort(function(a,b){ return nameByFile[a].localeCompare(nameByFile[b]); });
   var vids=files.filter(function(f){ return !!vidByFile[f]; });
   var pics=files.filter(function(f){ return !vidByFile[f]; });
+  /* Pictures carry data-src only — galleryWatchCell sets src as a
+     cell nears the viewport, so the shelf never spends the image
+     cache at boot. Animation cells carry their play badge in the
+     markup itself, so the badge shows even before (or if) the
+     still loads, and tapping to play is the user's own choice, so
+     reduced-motion does not strip it here — autoplay on the run
+     screen stays gated by vidFor. */
   gv.innerHTML=vids.map(function(f){
-    var n=nameByFile[f];
-    if(REDUCED_MOTION) return '<div class="posecell piccell"><img src="'+f+'" alt="'+esc(n)+' — movement demo picture" loading="lazy" /><span>'+esc(n)+'</span></div>';
-    return '<div class="posecell"><img src="'+f+'" data-vid="'+vidByFile[f]+'" alt="'+esc(n)+' — movement demo picture" loading="lazy" /><span>'+esc(n)+'</span></div>';
+    var n=nameByFile[f], dg=' data-gear="'+galleryCellGear(n)+'"';
+    return '<div class="posecell vidcell"'+dg+'><img data-src="'+f+'" data-vid="'+vidByFile[f]+'" alt="'+esc(n)+' — movement demo picture" /><span>'+esc(n)+'</span><i class="playbadge" aria-hidden="true">▶</i></div>';
   }).join("");
-  if(!REDUCED_MOTION) markTapVideos("#galleryVids");
   var ge=$("galleryExPics");
-  if(ge) ge.innerHTML=pics.map(function(f){ var n=nameByFile[f]; return '<div class="posecell piccell"><img src="'+f+'" alt="'+esc(n)+' — motion illustration" loading="lazy" />'+arrowSVG(n)+'<span>'+esc(n)+'</span></div>'; }).join("");
-  /* Shelf rule, enforced at build time too: any cell whose picture has
-     already failed (loaded and broken) leaves the shelf right away;
-     later failures are caught by the image error handler above, which
-     removes the whole cell the same way. A move never gets a
-     name-only spot here — it waits in the exercise library until it
-     has a picture that loads. */
-  document.querySelectorAll("#gallerySection .posecell img").forEach(function(im){
-    if(im.complete && im.naturalWidth===0 && im.getAttribute("src")){
-      var dead=im.closest(".posecell"); if(dead) dead.remove();
-    }
-  });
+  if(ge) ge.innerHTML=pics.map(function(f){ var n=nameByFile[f]; return '<div class="posecell piccell" data-gear="'+galleryCellGear(n)+'"><img data-src="'+f+'" alt="'+esc(n)+' — motion illustration" />'+arrowSVG(n)+'<span>'+esc(n)+'</span></div>'; }).join("");
+  buildGalleryGearChips();
   galleryRecount();
-  var gs=$("galleryShowing");
   var search=$("gallerySearch");
   if(search && !search.dataset.wired){
     search.dataset.wired="1";
-    search.addEventListener("input", function(){
-      var q=poseKey(search.value), shown=0, total=0;
-      document.querySelectorAll("#gallerySection .posecell").forEach(function(cell){
-        total++;
-        var nm=cell.querySelector("span");
-        var hit=!q || poseKey(nm ? nm.textContent : "").indexOf(q)>=0;
-        cell.classList.toggle("hidden", !hit);
-        if(hit) shown++;
-      });
-      if(gs) gs.textContent=q ? ("Showing "+shown+" of "+total+" pictures") : ("Showing all "+total+" pictures");
-    });
+    search.addEventListener("input", applyGalleryFilter);
   }
 }
 /* Tap a still picture in the Motions gallery: see it full-size to check
@@ -10942,7 +11222,7 @@ document.addEventListener("click", function(e){
   var im=cell.querySelector("img"); if(!im) return;
   var nm=cell.querySelector("span");
   var vi=$("picViewerImg"), vn=$("picViewerName");
-  if(vi){ vi.src=im.getAttribute("src"); vi.alt=im.getAttribute("alt")||""; }
+  if(vi){ vi.src=im.getAttribute("data-src")||im.getAttribute("src"); vi.alt=im.getAttribute("alt")||""; }
   if(vn) vn.textContent=nm ? nm.textContent : "";
   /* Under the full-size picture, show the move's own stored how-to text
      (the same description the library and run screens already use) —
@@ -14880,7 +15160,13 @@ function coachSecondWorkout(mainR, mainKey, a, goals, hits, remainingSecs){
   var mainMuscles=coachRoutineMuscles(mainR), lastMuscles={};
   if(a.last && Array.isArray(a.last.moves)) a.last.moves.forEach(function(nm){ var mm=mcMusclesFor(nm); Object.keys(mm).forEach(function(id){ lastMuscles[id]=true; }); });
   var gaps=null; try{ gaps=coachCoverageGaps(); }catch(e){}
-  var gapList=gaps ? gaps.ranked.filter(function(g){ return g.pct<50; }) : [];
+  var recov2=null; try{ recov2=recoveryCompute(a.hist, coachNowOverride||new Date()); }catch(e){}
+  var gapList=gaps ? gaps.ranked.filter(function(g){
+    if(g.pct>=50) return false;
+    /* a lagging muscle that is still red/orange is not chased */
+    if(recov2 && recov2.muscles[g.id] && (recov2.muscles[g.id].band==="red" || recov2.muscles[g.id].band==="orange")) return false;
+    return true;
+  }) : [];
   var scored=[];
   COACH_POOL.forEach(function(c, order){
     if(c.key===mainKey) return;
@@ -14906,7 +15192,9 @@ function coachSecondWorkout(mainR, mainKey, a, goals, hits, remainingSecs){
     var lastIdx=-1, lastFullIdx=-1;
     a.hist.forEach(function(h, i){ if(coachEntryHasFocus(h, c.key)){ lastIdx=i; if(!h.partial) lastFullIdx=i; } });
     var overdue=lastFullIdx<0 ? (lastIdx<0 ? 100 : (a.hist.length-lastIdx)) : (a.hist.length-lastFullIdx);
-    scored.push({key:c.key, routine:cand, gapScore:gapScore, topGap:topGap, overdue:overdue, order:order});
+    var recPen=0;
+    if(recov2){ var rs2=recFocusShares(recov2, c.key); recPen=400*rs2.red + 150*rs2.orange - 20*rs2.green; }
+    scored.push({key:c.key, routine:cand, gapScore:gapScore-recPen, topGap:topGap, overdue:overdue, order:order});
   });
   scored.sort(function(x, y){ return (y.gapScore-x.gapScore) || (y.overdue-x.overdue) || (x.order-y.order); });
   for(var si=0; si<scored.length; si++){
@@ -16296,6 +16584,18 @@ function coachDecide(a, goals){
      steer computed once, used by the score map and the finisher
      below. Null when nothing is logged this week. */
   var covGaps=null; try{ covGaps=coachCoverageGaps(); }catch(e){}
+  /* Recovery (the Recovery figure's own computation, run on THIS
+     history as of THIS day — the planner's simulated history and
+     day included, so projections steer the same way today does).
+     A steer inside the rotation, like Coverage: red-focused
+     picks are pushed down hard, orange mildly, fresh muscles
+     pull slightly forward — fresh AND lagging a touch more.
+     Bounded on purpose: it never outranks the schedule gate,
+     rest/recovery/deload calls (all returned above), the
+     48-hour rule or the equipment gate (-100 / -100000 below),
+     and when everything is red the least-red focus still wins —
+     there is always a pick. */
+  var recov=null; try{ recov=recoveryCompute(a.hist, coachNowOverride||new Date()); }catch(e){}
   var scored=COACH_POOL.map(function(c, order){
     var lastIdx=-1, lastFullIdx=-1;
     a.hist.forEach(function(h, i){ if(coachEntryHasFocus(h, c.key)){ lastIdx=i; if(!h.partial) lastFullIdx=i; } });
@@ -16329,6 +16629,18 @@ function coachDecide(a, goals){
       var fmIds=COACH_FOCUS_MUSCLES[c.key] || covGaps.allIds;
       var fmSum=0; fmIds.forEach(function(id){ fmSum+=covGaps.musclePct[id]||0; });
       score += 6*(1-(fmSum/fmIds.length)/100);
+    }
+    if(recov){
+      var rs=recFocusShares(recov, c.key);
+      score += 2*rs.green - 36*rs.red - 10*rs.orange;
+      if(covGaps){
+        var rIds=REC_FOCUS_MUSCLES[c.key] || covGaps.allIds, lagGreen=0;
+        rIds.forEach(function(id){
+          var rm=recov.muscles[id];
+          if(rm && rm.band==="green") lagGreen+=(1-(covGaps.musclePct[id]||0)/100);
+        });
+        score += 3*(lagGreen/rIds.length);
+      }
     }
     var tgt=K.focusTargets[c.key];
     if(tgt){
@@ -16534,6 +16846,7 @@ function coachDecide(a, goals){
         var gm=covGaps.ranked[gi];
         if(gm.pct>=50) break;   /* ranked least-first: nothing past here is a gap worth chasing */
         if(hitG[gm.id] || lastHitG[gm.id]) continue;
+        if(recov && recov.muscles[gm.id] && (recov.muscles[gm.id].band==="red" || recov.muscles[gm.id].band==="orange")) continue;   /* lagging but still recovering — the finisher waits */
         var gmoves=coachGapMovesFor(gm.id, goals, hits, haveG);
         if(!gmoves.length) continue;   /* limitations or equipment rule this muscle out today — not chased */
         var gitems=gmoves.map(function(e){ var d=exDefaults(e); var type=(e.type==="timed") ? "t" : "r"; return [e.name, e.howTo||"", d.sets, type, d.amount, exAmtLabel(type, d.amount)]; });
@@ -18160,6 +18473,7 @@ document.querySelectorAll("#coachEquipChips [data-equip]").forEach(function(b){
       if(g.equipment.length===EQUIP_LIST.length){ toast("Everything is already checked"); return; }
       g.equipment=EQUIP_LIST.map(function(e){ return e.id; });
       saveCoachGoals(g); aiCoachGoal="call"; renderAiCoach();
+      if(typeof applyGalleryFilter==="function") applyGalleryFilter();
       toast("All equipment checked");
       return;
     }
@@ -18172,6 +18486,7 @@ document.querySelectorAll("#coachEquipChips [data-equip]").forEach(function(b){
     if(typeof renderOdEquip==="function") renderOdEquip();   /* the Coach's Stack builder picks from this same list — keep its chips in sync */
     if(typeof renderCrEquip==="function") renderCrEquip();   /* same for the Create tab's equipment picker */
     if(typeof renderLibEquipChips==="function") renderLibEquipChips();   /* and the Library's Equipment row, which offers only this checked gear */
+    if(typeof applyGalleryFilter==="function") applyGalleryFilter();   /* Motions defaults to checked gear — keep its shelf in sync */
     toast(k==="bodyweight" ? (i>=0 ? "Bodyweight off — no bodyweight work from your coach" : "Bodyweight on — bodyweight work is back in") : "Equipment saved");
   });
 });
@@ -18189,6 +18504,7 @@ if(coachGymBtnEl) coachGymBtnEl.addEventListener("click", function(){
   if(typeof renderOdEquip==="function") renderOdEquip();
   if(typeof renderCrEquip==="function") renderCrEquip();
   if(typeof renderLibEquipChips==="function") renderLibEquipChips();
+  if(typeof applyGalleryFilter==="function") applyGalleryFilter();
   toast(on ? "Gym mode on — all equipment until you close the app" : "Gym mode off — back to your saved equipment");
 });
 document.querySelectorAll("#coachToneChips [data-tone]").forEach(function(b){
@@ -22642,6 +22958,132 @@ function mcMusclesFor(name){
   }
   return out;
 }
+/* ============ RECOVERY — FRESHNESS PER MUSCLE ============
+   The Recovery card on Yoga home: the same figure and
+   per-muscle regions as Coverage, colored by how fresh each
+   muscle is. (It lived as a Coverage tab until 2026-12-12,
+   when Jeremy moved it to Yoga home only so worked muscles
+   and muscles needing recovery never share a card.)
+   Load model: every logged session adds load to each muscle it
+   trained — attributed sets (session sets shared across its
+   moves, primary weight 1 / secondary 0.5, exactly the
+   mcCompute attribution) times an effort factor (rating 1-10
+   -> 0.8-1.25, unrated = 1). Load decays with a 36-hour
+   half-life. Bands on current load: red >= 6 (hammered),
+   orange >= 3 (recovering), yellow >= 1.5 (almost), green
+   below (fresh). So a heavy 12-set leg day at effort 8 is red
+   the next day, orange day two, yellow day three-four, green
+   around day five; a light 3-set core day is green by day
+   three; never trained is green. Runs add nothing (Coverage's
+   rule) and yoga-only sessions add nothing (a release is not
+   hammering). Derived state only — nothing is stored. The
+   Coach and Shanti read this same computation. */
+var REC_HALF_LIFE_H=36;
+var REC_BANDS=[["red",6,"Hammered"],["orange",3,"Recovering"],["yellow",1.5,"Almost"],["green",0,"Fresh"]];
+var REC_FOCUS_MUSCLES={"chest-arms":["chest","front-delts","serratus","biceps","triceps","forearms"],"back":["traps","lats","upper-back","lower-back","rear-delts","side-delts"],"legs":["glutes","quads","hamstrings","adductors","hip-flexors","calves"],"core":["abs","obliques","serratus"]};
+var recMuscleCache={};
+function recMusclesFor(name){
+  if(!(name in recMuscleCache)) recMuscleCache[name]=mcMusclesFor(name);
+  return recMuscleCache[name];
+}
+function recBandFor(load){
+  for(var i=0;i<REC_BANDS.length;i++) if(load>=REC_BANDS[i][1]) return REC_BANDS[i][0];
+  return "green";
+}
+function recBandLabel(band){
+  for(var i=0;i<REC_BANDS.length;i++) if(REC_BANDS[i][0]===band) return REC_BANDS[i][2];
+  return "Fresh";
+}
+function recIsYogaOnly(h){
+  var names=Array.isArray(h.names) ? h.names : [];
+  if(!names.length) return false;
+  return names.every(function(n){
+    if(/yoga|stretch|mobility|bedtime|shanti/i.test(String(n||""))) return true;
+    try{ var r=routineByName((typeof ROUTINE_NAME_ALIASES!=="undefined" && ROUTINE_NAME_ALIASES[n]) || n); return !!(r && r.cat==="Yoga"); }catch(e){ return false; }
+  });
+}
+function recoveryCompute(hist, asOf){
+  if(!hist){ try{ hist=memLoad().history||[]; }catch(e){ hist=[]; } }
+  var now=asOf ? new Date(asOf) : new Date();
+  var today=new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var muscles={};
+  Object.keys(MC_MUSCLE_NAMES).forEach(function(id){
+    muscles[id]={id:id, name:MC_MUSCLE_NAMES[id], load:0, band:"green", lastDate:null, lastDays:null, lastSets:0, readyHrs:0};
+  });
+  hist.forEach(function(h){
+    if(!h || h.run || !h.date) return;
+    var p=String(h.date).split("-");
+    if(p.length!==3) return;
+    var d=new Date(Number(p[0]), Number(p[1])-1, Number(p[2]));
+    var days=Math.round((today-d)/86400000);
+    if(days<0) return;   /* future entries (planner projections past the simulated day) never count */
+    var moves=Array.isArray(h.moves) ? h.moves : [];
+    var sets=Number(h.sets)||0;
+    if(!moves.length || sets<=0) return;
+    if(recIsYogaOnly(h)) return;
+    var per=sets/moves.length;
+    var effort=(typeof h.effort==="number" && h.effort>=1 && h.effort<=10) ? 0.75+h.effort/20 : 1;
+    /* Age in hours: exact when the entry carries a real finish
+       timestamp, calendar days otherwise (projected and older
+       entries). */
+    var ageH=days*24;
+    if(h.ts && !h.projected){
+      var exact=(now.getTime()-Number(h.ts))/3600000;
+      if(isFinite(exact) && exact>=0 && exact<24*60) ageH=exact;
+    }
+    var decay=Math.pow(0.5, ageH/REC_HALF_LIFE_H);
+    var sessionSets={};
+    moves.forEach(function(nm){
+      var mm=recMusclesFor(nm);
+      Object.keys(mm).forEach(function(id){
+        if(!muscles[id]) return;
+        sessionSets[id]=(sessionSets[id]||0)+per*mm[id];
+      });
+    });
+    Object.keys(sessionSets).forEach(function(id){
+      var m=muscles[id], s=sessionSets[id];
+      if(ageH<=24*21) m.load+=s*effort*decay;
+      if(m.lastDays===null || days<m.lastDays){
+        m.lastDays=days; m.lastDate=h.date; m.lastSets=s;
+      } else if(days===m.lastDays){
+        m.lastSets+=s;   /* two sessions the same day read as one day's work */
+      }
+    });
+  });
+  Object.keys(muscles).forEach(function(id){
+    var m=muscles[id];
+    m.band=recBandFor(m.load);
+    m.readyHrs = m.load>=1.5 ? REC_HALF_LIFE_H*Math.log(m.load/1.5)/Math.LN2 : 0;
+  });
+  return {muscles:muscles, asOf:now};
+}
+/* Share of a focus's muscles in each band — the Coach's steer. */
+function recFocusShares(rec, key){
+  var ids=REC_FOCUS_MUSCLES[key] || Object.keys(MC_MUSCLE_NAMES).filter(function(id){ return id!=="shins"; });
+  var out={red:0, orange:0, yellow:0, green:0, n:ids.length};
+  if(!rec || !ids.length) return out;
+  ids.forEach(function(id){ var m=rec.muscles[id]; if(m) out[m.band]++; });
+  ["red","orange","yellow","green"].forEach(function(b){ out[b]=out[b]/ids.length; });
+  return out;
+}
+/* One short line for a tapped muscle. */
+function recDetailText(m, now){
+  if(!m) return "Tap a muscle.";
+  var head=m.name+" — "+recBandLabel(m.band);
+  if(m.lastDays===null) return head+" · Never trained";
+  var when = m.lastDays===0 ? "Today" : m.lastDays===1 ? "Yesterday" : m.lastDays+" days ago";
+  var s=Math.round(m.lastSets*2)/2;
+  var sTxt=(s%1 ? s.toFixed(1) : String(s))+" set"+(s===1 ? "" : "s");
+  var line=head+" · "+when+" · "+sTxt;
+  if(m.readyHrs>0){
+    var ready=new Date((now||new Date()).getTime()+m.readyHrs*3600000);
+    var t0=new Date(); t0.setHours(0,0,0,0);
+    var r0=new Date(ready.getFullYear(), ready.getMonth(), ready.getDate());
+    var dd=Math.round((r0-t0)/86400000);
+    line+=" · "+(dd<=0 ? "Ready later today" : dd===1 ? "Ready tomorrow" : "Ready in "+dd+" days");
+  }
+  return line;
+}
 var mcPeriod="this";   // "this" | "last" | "4w" | "year"
 var mcOpen=false;
 /* Whole-section collapse for the Coverage panel: when true, only
@@ -22768,6 +23210,8 @@ function mcCompute(){
       within a side.
    Yoga, recovery and plain strength sessions are not cardio. */
 var mcView="muscles";   // "muscles" | "cardio" — view state only, never saved
+var yogaRecData=null;   // last recovery computation the Yoga figure rendered, for the tap detail
+var recSelMuscle=null;  // tapped muscle on the Yoga recovery figure — its own selection, never Coverage's
 function mcCardioTargetWeekly(){ return mcCardioTargetNorm(memLoad().cardioTarget); }
 function mcSessionMinutes(h){
   var m=Number(h && h.mins)||0;
@@ -22854,6 +23298,39 @@ function mcCardioCompute(){
    renderMuscleCoverage — the muscle rendering above it is
    exactly as it always was; this only shows/hides the two views
    and fills the cardio side. */
+/* The Recovery card on Yoga home: figure colored by band
+   (every muscle at full strength — green and never-trained
+   included; a tapped muscle keeps its color with the ink halo
+   and the rest dim), the worst-first muscle chips (shins
+   excluded, like the focus chips), and the tapped muscle's
+   one detail line. */
+function renderRecoveryFigure(){
+  var panel=$("yogaRecoveryPanel"); if(!panel) return;
+  var rec=null; try{ rec=recoveryCompute(); }catch(e){}
+  yogaRecData=rec;
+  if(rec){
+    panel.querySelectorAll("[data-muscle]").forEach(function(g){
+      var id=g.dataset.muscle;
+      var sel=!!recSelMuscle && id===recSelMuscle;
+      var band=(rec.muscles[id]||{}).band || "green";
+      g.className="mc-ovl rec-"+band+(sel ? " sel" : "");
+      g.style.opacity = recSelMuscle ? (sel ? "1" : "0.35") : "0.92";
+    });
+  }
+  var det=$("yogaRecDetail");
+  if(det) det.textContent = (rec && recSelMuscle && rec.muscles[recSelMuscle]) ? recDetailText(rec.muscles[recSelMuscle]) : "Tap a muscle.";
+  var box=$("yogaRecChips");
+  if(box && rec){
+    var order={red:0, orange:1, yellow:2, green:3};
+    var list=Object.keys(MC_MUSCLE_NAMES).filter(function(id){ return id!=="shins"; })
+      .map(function(id){ return rec.muscles[id]; })
+      .sort(function(a,b){ return (order[a.band]-order[b.band]) || (b.load-a.load) || (a.name<b.name ? -1 : 1); });
+    box.innerHTML=list.map(function(m){
+      var sel=recSelMuscle===m.id;
+      return '<button type="button" class="chip'+(sel ? " sel" : "")+'" data-yogarecchip="'+esc(m.id)+'" aria-pressed="'+(sel ? "true" : "false")+'" aria-label="'+esc(m.name)+" — "+esc(recBandLabel(m.band))+'"><i class="mc-rec-dot '+m.band+'" aria-hidden="true"></i>'+esc(m.name)+'</button>';
+    }).join("");
+  }
+}
 function renderMcCardio(panel){
   var cardio = mcView==="cardio";
   panel.querySelectorAll("[data-mcview]").forEach(function(b){
@@ -22945,12 +23422,11 @@ function renderMuscleCoverage(){
      exactly where it sits. */
   panel.querySelectorAll("[data-muscle]").forEach(function(g){
     var id=g.dataset.muscle;
+    var sel = !!mcSelMuscle && id===mcSelMuscle;
     var p=d.musclePct[id]||0;
     var base = p>0 ? (0.3+0.7*p/100) : 0;
-    var sel = !!mcSelMuscle && id===mcSelMuscle;
+    g.className="mc-ovl"+(p>0 ? " on" : "")+(sel ? " sel" : "");
     g.style.opacity = mcSelMuscle ? (sel ? "1" : String(Math.round(base*0.25*100)/100)) : String(Math.round(base*100)/100);
-    g.classList.toggle("on", p>0);
-    g.classList.toggle("sel", sel);
   });
   /* lit-up list: the fine muscles trained in this period, most
      first, each tagged with the one bar it counts toward */
@@ -23096,6 +23572,60 @@ if(mcFocusChipsEl) mcFocusChipsEl.addEventListener("click", function(ev){
   mcSelMuscle = (mcSelMuscle===id) ? null : id;
   renderMuscleCoverage();
   if(mcSelMuscle){ var p=$("coveragePanel"); if(p){ var fig=p.querySelector(".mc-figs"); if(fig) fig.scrollIntoView({behavior:"smooth", block:"nearest"}); } }
+});
+
+/* Recovery chips (Yoga home): same tap-to-highlight contract
+   as the Coverage focus chips, on the figure's own selection. */
+var yogaRecChipsEl=$("yogaRecChips");
+if(yogaRecChipsEl) yogaRecChipsEl.addEventListener("click", function(ev){
+  var b=ev.target && ev.target.closest ? ev.target.closest("[data-yogarecchip]") : null;
+  if(!b) return;
+  var id=b.dataset.yogarecchip;
+  recSelMuscle = (recSelMuscle===id) ? null : id;
+  renderRecoveryFigure();
+});
+/* Tap the figure itself: the overlays are
+   pointer-events:none artwork, so the muscle under the tap is
+   found by sampling each overlay image's alpha at that point —
+   the strongest alpha wins. Same-origin assets, so the canvas
+   stays readable; a tap on empty background changes nothing.
+   The chips below remain the precise/keyboard path. */
+var recCanvas=null;
+var yogaFigsEl=document.querySelector("#yogaRecoveryPanel .mc-figs");
+if(yogaFigsEl) yogaFigsEl.addEventListener("click", function(ev){
+  var fig=ev.target && ev.target.closest ? ev.target.closest(".mc-photofig") : null;
+  if(!fig) return;
+  var rect=fig.getBoundingClientRect();
+  if(!rect.width || !rect.height) return;
+  var fx=(ev.clientX-rect.left)/rect.width, fy=(ev.clientY-rect.top)/rect.height;
+  if(fx<0 || fx>1 || fy<0 || fy>1) return;
+  if(!recCanvas) recCanvas=document.createElement("canvas");
+  var best=null, bestA=40;
+  fig.querySelectorAll("img.mc-ovl[data-muscle]").forEach(function(img){
+    if(!img.complete || !img.naturalWidth) return;
+    var w=img.naturalWidth, h=img.naturalHeight;
+    if(recCanvas.width!==w || recCanvas.height!==h){ recCanvas.width=w; recCanvas.height=h; }
+    var ctx=recCanvas.getContext("2d", {willReadFrequently:true});
+    if(!ctx) return;
+    ctx.clearRect(0,0,w,h);
+    try{
+      ctx.drawImage(img,0,0,w,h);
+      /* sample a small patch, not one pixel: a fingertip tap on
+         the sternum or between the thighs still lands on the
+         muscle it was aimed at */
+      var px=Math.min(w-1, Math.max(0, Math.floor(fx*w)));
+      var py=Math.min(h-1, Math.max(0, Math.floor(fy*h)));
+      var r=Math.max(4, Math.round(w*0.02));
+      var x0=Math.max(0,px-r), y0=Math.max(0,py-r);
+      var patch=ctx.getImageData(x0,y0,Math.min(w-x0,r*2+1),Math.min(h-y0,r*2+1)).data;
+      var a=0;
+      for(var pi=3; pi<patch.length; pi+=4) if(patch[pi]>a) a=patch[pi];
+      if(a>bestA){ bestA=a; best=img.dataset.muscle; }
+    }catch(e){}
+  });
+  if(!best) return;
+  recSelMuscle = (recSelMuscle===best) ? null : best;
+  renderRecoveryFigure();
 });
 
 /* ============ MONTHLY PLANNER (Coach tab) ============
