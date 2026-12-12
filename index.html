@@ -3041,7 +3041,7 @@ try{ if("audioSession" in navigator) navigator.audioSession.type="transient"; }c
           <svg class="dbic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7.5 12h9"/><rect x="2.4" y="9" width="2.4" height="6" rx="1"/><rect x="5.3" y="6.5" width="2.4" height="11" rx="1"/><rect x="16.3" y="6.5" width="2.4" height="11" rx="1"/><rect x="19.2" y="9" width="2.4" height="6" rx="1"/></svg>
         </div>
       </div>
-      <button class="run-iconbtn" id="runGearBtn" type="button" aria-label="Workout settings — quiet mode, voice counting and set style">
+      <button class="run-iconbtn" id="runGearBtn" type="button" aria-label="Workout settings — quiet mode, voice counting, always on and set style">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
     </div>
@@ -3071,6 +3071,10 @@ try{ if("audioSession" in navigator) navigator.audioSession.type="transient"; }c
         <div class="wc-row" style="align-items:center;justify-content:space-between;margin-top:6px;">
           <span class="wc-voicelabel">Voice counting <span class="muted small">— counts the reps you say out loud</span></span>
           <label class="switch"><input type="checkbox" id="runListen" aria-label="Voice counting on or off" /></label>
+        </div>
+        <div class="wc-row" style="align-items:center;justify-content:space-between;margin-top:6px;">
+          <span class="wc-voicelabel">Always on <span class="muted small">— keeps your screen awake during the workout</span></span>
+          <label class="switch"><input type="checkbox" id="runAlwaysOn" aria-label="Always on, keep screen awake, on or off" checked /></label>
         </div>
         <p class="flabel" style="margin:14px 0 4px;">Set style</p>
         <p style="margin:0 0 8px;"><span id="runMode" style="font-weight:700;"></span> <span id="runModeHint" class="muted small"></span></p>
@@ -11862,7 +11866,50 @@ function onSpeech(ev){
 }
 
 /* ---- session state ---- */
-var S=null, tickInt=null, wakeLock=null;
+var S=null, tickInt=null, wakeLock=null, wakeLockPending=false;
+/* Screen wake lock: keep the phone awake during a session. The
+   browser auto-releases the lock when the page is hidden (tab
+   out), so the sentinel's 'release' event nulls our handle and
+   the visibilitychange handler re-requests on return while a
+   session is active. One lock at a time — held or pending
+   requests are never stacked.
+   The "Always on" switch in the workout settings gear sheet
+   governs it (saved memory field "alwaysOn", default ON — only
+   an explicit saved false turns it off, so older saves behave
+   exactly as before). OFF means no wake-lock requests at all:
+   not at workout/run start, not on visibility return. The one
+   switch lives in the workout timer's gear sheet but the
+   preference covers outdoor-run sessions too. Flipping it
+   mid-session applies at once — OFF releases the held lock
+   immediately, ON requests it immediately. */
+function alwaysOnPref(){ try{ return memLoad().alwaysOn!==false; }catch(e){ return true; } }
+function syncAlwaysOnSwitch(){ var el=$("runAlwaysOn"); if(el) el.checked=alwaysOnPref(); }
+function setAlwaysOn(on){
+  try{ var m=memLoad(); m.alwaysOn=!!on; memSave(); }catch(e){}
+  syncAlwaysOnSwitch();
+  if(on){ if(S || (typeof RS!=="undefined" && RS)) requestWakeLock(); }
+  else if(wakeLock){ try{ wakeLock.release(); }catch(e){} wakeLock=null; }
+}
+(function(){
+  var el=$("runAlwaysOn");
+  if(el) el.addEventListener("change", function(){ setAlwaysOn(el.checked); });
+  syncAlwaysOnSwitch();
+})();
+function requestWakeLock(){
+  if(!alwaysOnPref()) return;
+  if(wakeLock && wakeLock.released) wakeLock=null;
+  if(wakeLock || wakeLockPending) return;
+  if(!("wakeLock" in navigator)) return;
+  wakeLockPending=true;
+  try{
+    navigator.wakeLock.request("screen").then(function(w){
+      wakeLockPending=false;
+      if((!S && !(typeof RS!=="undefined" && RS)) || !alwaysOnPref()){ try{ w.release(); }catch(e){} return; }
+      wakeLock=w;
+      try{ w.addEventListener("release", function(){ if(wakeLock===w) wakeLock=null; }); }catch(e){}
+    }).catch(function(){ wakeLockPending=false; });
+  }catch(e){ wakeLockPending=false; }
+}
 function buildSteps(){
   var steps=[];
   /* Pure yoga (Jeremy's rule): a run that is only yoga — a practice,
@@ -12097,7 +12144,7 @@ function startWorkout(){
   selectedIds.slice().forEach(function(id){ discardAdj(id); });
   showView("run");
   $("runTitle").textContent=S.names.join(" + ")||"Workout";
-  try{ if("wakeLock" in navigator) navigator.wakeLock.request("screen").then(function(w){ wakeLock=w; }).catch(function(){}); }catch(e){}
+  requestWakeLock();
   clearInterval(tickInt); tickInt=setInterval(tick,200);
   showStep(true);
 }
@@ -12565,7 +12612,7 @@ function startRunSession(r){
   $("runSegLabel").textContent=r.runType||"Outdoor run";
   $("runPauseBtn").textContent="⏸";
   renderRunLaps();
-  try{ if("wakeLock" in navigator) navigator.wakeLock.request("screen").then(function(w){ wakeLock=w; }).catch(function(){}); }catch(e){}
+  requestWakeLock();
   runTickInt=setInterval(runTick,250);
   runTick();
 }
@@ -12781,7 +12828,7 @@ if(runDoneSkipBtn) runDoneSkipBtn.addEventListener("click", function(){
    this. Every storage access is wrapped, so a browser that blocks it
    just falls back to remembering for this visit only. */
 var MEM_KEY="stacked.memory.v1";
-var memFallback={history:[],weights:{},goals:null,voice:"",quiet:false,listen:false,lastPerf:{},onboardDismissed:false,nickname:"",nicknameAsked:false,perfLog:[],readiness:null,planner:{rest:{},swaps:{},choice:null},autoStack:{ids:[],sig:null,doneDate:null,doneCount:0},askDirectives:[],askSore:null,coverageTarget:10,cardioTarget:90,shantiMins:20,shantiType:"Full Body",shantiFlowMins:15,shantiFlowTags:[],shantiFlows:[],shantiPickLevel:"Any",shantiBuildLevel:"Any",shantiFlowDiff:"Any"};
+var memFallback={history:[],weights:{},goals:null,voice:"",quiet:false,listen:false,alwaysOn:true,lastPerf:{},onboardDismissed:false,nickname:"",nicknameAsked:false,perfLog:[],readiness:null,planner:{rest:{},swaps:{},choice:null},autoStack:{ids:[],sig:null,doneDate:null,doneCount:0},askDirectives:[],askSore:null,coverageTarget:10,cardioTarget:90,shantiMins:20,shantiType:"Full Body",shantiFlowMins:15,shantiFlowTags:[],shantiFlows:[],shantiPickLevel:"Any",shantiBuildLevel:"Any",shantiFlowDiff:"Any"};
 var memCache=null;
 /* Muscle Coverage weekly target (sets per week), set with the
    slider in the Muscle Coverage panel: 6 to 25, stepping by 1
@@ -12829,6 +12876,7 @@ function memNormalize(p){
           voice:(typeof p.voice==="string" ? p.voice : ""),
           quiet:!!p.quiet,
           listen:!!p.listen,
+          alwaysOn:p.alwaysOn!==false,
           lastPerf:(p.lastPerf && typeof p.lastPerf==="object") ? p.lastPerf : {},
           onboardDismissed:!!p.onboardDismissed,
           nickname:nicknameNorm(p.nickname),
@@ -13457,7 +13505,7 @@ function buildBackupObject(){
   var m=memLoad();
   var plan=null; try{ plan=coachPlan || JSON.parse(localStorage.getItem(COACH_KEY)||"null"); }catch(e){}
   return {app:"Stacked", kind:"stacked-backup", v:1, exportedAt:new Date().toISOString(),
-          memory:{history:m.history, weights:m.weights, goals:m.goals, voice:m.voice||"", quiet:!!m.quiet, listen:!!m.listen, lastPerf:m.lastPerf||{}, onboardDismissed:!!m.onboardDismissed, nickname:m.nickname||"", nicknameAsked:!!m.nicknameAsked, perfLog:m.perfLog||[], readiness:m.readiness||null, planner:m.planner||{rest:{},swaps:{}}, autoStack:(m.autoStack && typeof m.autoStack==="object") ? m.autoStack : {ids:[],sig:null}, myStacksSort:m.myStacksSort||"newest", myStacksOpen:m.myStacksOpen!==false, askDirectives:m.askDirectives||[], askSore:m.askSore||null, coverageTarget:m.coverageTarget, cardioTarget:m.cardioTarget, coachBuilt:m.coachBuilt||[], customRoutines:m.customRoutines||[], profile:m.profile||null},
+          memory:{history:m.history, weights:m.weights, goals:m.goals, voice:m.voice||"", quiet:!!m.quiet, listen:!!m.listen, alwaysOn:m.alwaysOn!==false, lastPerf:m.lastPerf||{}, onboardDismissed:!!m.onboardDismissed, nickname:m.nickname||"", nicknameAsked:!!m.nicknameAsked, perfLog:m.perfLog||[], readiness:m.readiness||null, planner:m.planner||{rest:{},swaps:{}}, autoStack:(m.autoStack && typeof m.autoStack==="object") ? m.autoStack : {ids:[],sig:null}, myStacksSort:m.myStacksSort||"newest", myStacksOpen:m.myStacksOpen!==false, askDirectives:m.askDirectives||[], askSore:m.askSore||null, coverageTarget:m.coverageTarget, cardioTarget:m.cardioTarget, coachBuilt:m.coachBuilt||[], customRoutines:m.customRoutines||[], profile:m.profile||null},
           coachPlan:plan};
 }
 function backupCode(obj){
@@ -21571,6 +21619,7 @@ $("runGearBtn").addEventListener("click", function(){
   var rl=$("runRestLine"); if(rl) rl.textContent="Rest between sets: "+fmtRest(restSeconds)+" — change it any time on the Home tab.";
   if(typeof syncQuietSwitches==="function") syncQuietSwitches();
   if(typeof syncListenSwitches==="function") syncListenSwitches();
+  if(typeof syncAlwaysOnSwitch==="function") syncAlwaysOnSwitch();
   if(typeof refreshRunModeSwitch==="function") refreshRunModeSwitch();
 });
 $("runSettingsClose").addEventListener("click", function(){ var sh=$("runSettingsSheet"); if(sh) sh.classList.add("hidden"); if(typeof S!=="undefined" && S && typeof updateCounts==="function") updateCounts(); });
@@ -21620,7 +21669,7 @@ $("repPlus").addEventListener("click", function(){ if(!S||S.phase!=="work")retur
 $("repMinus").addEventListener("click", function(){ if(!S||S.phase!=="work")return; S.rep=Math.max(0,S.rep-1); $("repNow").textContent=S.rep; });
 $("restPlusRun").addEventListener("click", function(){ if(!S||S.phase!=="rest")return; S.restTotal=(S.restTotal||restSeconds)+15; if(S.paused){ S.remainMs+=15000; $("restClock").textContent=fmtClock(S.remainMs/1000); } else S.endAt+=15000; if(typeof syncRestRing==="function") syncRestRing(); });
 $("restMinusRun").addEventListener("click", function(){ if(!S||S.phase!=="rest")return; if(S.paused){ S.remainMs=Math.max(1000,S.remainMs-15000); $("restClock").textContent=fmtClock(S.remainMs/1000); } else S.endAt=Math.max(Date.now()+1000, S.endAt-15000); if(typeof syncRestRing==="function") syncRestRing(); });
-document.addEventListener("visibilitychange", function(){ if(!document.hidden){ tick(); duckMusic(); waGetCtx(); audio(); } });
+document.addEventListener("visibilitychange", function(){ if(!document.hidden){ tick(); duckMusic(); waGetCtx(); audio(); if(S || (typeof RS!=="undefined" && RS)) requestWakeLock(); } });
 
 /* ============ TIMER RINGS (rest sheet + main work timer) ============
    Both countdowns draw as rings, Hevy-style: the number is the
@@ -23263,6 +23312,7 @@ function updateGreeting(){
   syncWarmCoolToggles();
   syncQuietSwitches();
   syncListenSwitches();
+  syncAlwaysOnSwitch();
   flowStateLoad();
   restoreCoachBuilt();
   restoreShantiFlows();
