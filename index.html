@@ -3265,6 +3265,14 @@ try{ if("audioSession" in navigator) navigator.audioSession.type="transient"; }c
       <div id="dislikeList"></div>
       <p class="small hidden" id="dislikeMsg" style="margin:8px 0 0;font-weight:600;color:var(--volt);"></p>
 
+      <label class="flabel" style="margin-top:16px;">Camera form check</label>
+      <p class="muted small" style="margin:0 0 8px;">Optional, in a workout under More. Counts reps and cues form on squats, push-ups, curls and overhead press. Calibrated to your body and range. On-device only — nothing recorded or uploaded.</p>
+      <p class="small" id="camFormCalStatus" style="font-weight:600;margin:0 0 8px;"></p>
+      <div class="chips">
+        <button class="chip" type="button" id="camFormRecalBtn">Calibrate camera</button>
+        <button class="chip" type="button" id="camFormClearBtn">Clear calibration</button>
+      </div>
+
       <label class="flabel" style="margin-top:16px;">Working around an injury — temporary</label>
       <p class="muted small" style="margin:0 0 8px;">Pick the area and your Coach rebuilds picks around it for a few days, then checks back. Separate from the permanent limitations note above.</p>
       <div class="chips" id="injuryAreaChips" role="group" aria-label="Pick the injured area"></div>
@@ -4080,6 +4088,7 @@ try{ if("audioSession" in navigator) navigator.audioSession.type="transient"; }c
           <button class="btn" id="moreSwap" type="button">Swap exercise</button>
           <button type="button" class="explink-btn" id="exDetailBtn">About this exercise ›</button>
           <button type="button" class="explink-btn wide" id="dislikeBtn" aria-pressed="false">👎 Not for me</button>
+          <button class="btn wide" id="moreCamForm" type="button">📷 Camera form check</button>
         </div>
         <label class="flabel" for="runNote" style="margin:16px 0 0;">Notes</label>
         <textarea class="more-note" id="runNote" placeholder="Anything to remember from this workout?"></textarea>
@@ -11133,7 +11142,7 @@ var POSE_IMG={
  "pike push up":"assets/poses/pike-push-up.jpg","elevated pike push up":"assets/poses/pike-push-up.jpg",
  "bulgarian split squat":"assets/poses/bulgarian-split-squat.jpg","dumbbell bulgarian split squat":"assets/poses/bulgarian-split-squat.jpg",
  "plank drag":"assets/poses/plank-drag.jpg",
- "nordic curl eccentric":"assets/poses/nordic-curl.jpg",
+ "nordic curl eccentric":"assets/poses/nordic-curl-cam.jpg",
  "sissy squat":"assets/poses/sissy-squat.jpg",
  "table row":"assets/poses/table-row.jpg",
  "archer push up":"assets/poses/archer-push-up.jpg","pseudo planche push up":"assets/poses/pseudo-planche-push-up.jpg",
@@ -11141,10 +11150,10 @@ var POSE_IMG={
  "t push up":"assets/poses/t-push-up.jpg","scapular push up":"assets/poses/scapular-push-up.jpg",
  "windshield wipers":"assets/poses/windshield-wipers.jpg","frog pump":"assets/poses/frog-pump.jpg",
  "hamstring bridge walkout":"assets/poses/hamstring-bridge-walkout-cam.jpg","towel leg curl":"assets/poses/towel-leg-curl.jpg",
- "bear crawl hold":"assets/poses/bear-crawl-hold.jpg","plank to down dog":"assets/poses/plank-to-down-dog.jpg",
- "prone snow angel":"assets/poses/prone-snow-angel.jpg","prone y raise":"assets/poses/prone-y.jpg",
- "prone t raise":"assets/poses/prone-t.jpg","prone w press":"assets/poses/prone-w.jpg",
- "superman pull":"assets/poses/superman-pull.jpg","kettlebell clean":"assets/poses/kettlebell-clean.jpg",
+ "bear crawl hold":"assets/poses/bear-crawl-hold.jpg","plank to down dog":"assets/poses/plank-to-down-dog-cam.jpg",
+ "prone snow angel":"assets/poses/prone-snow-angel-cam.jpg","prone y raise":"assets/poses/prone-y-raise-cam.jpg",
+ "prone t raise":"assets/poses/prone-t-raise-cam.jpg","prone w press":"assets/poses/prone-w-press-cam.jpg",
+ "superman pull":"assets/poses/superman-pull-cam.jpg","kettlebell clean":"assets/poses/kettlebell-clean.jpg",
  "kettlebell snatch":"assets/poses/kettlebell-snatch.jpg","kettlebell high pull":"assets/poses/kettlebell-high-pull.jpg",
  "kettlebell figure 8":"assets/poses/kettlebell-figure-8.jpg","kettlebell around the world":"assets/poses/kettlebell-around-the-world.jpg",
  "kettlebell renegade row":"assets/poses/renegade-row.jpg","dumbbell renegade row":"assets/poses/renegade-row.jpg",
@@ -11153,10 +11162,10 @@ var POSE_IMG={
  "dumbbell thruster":"assets/poses/dumbbell-thruster.jpg",
  "kettlebell thruster":"assets/poses/kettlebell-thruster.jpg",
  "kettlebell clean press":"assets/poses/kettlebell-clean-press.jpg",
- "squat to calf raise":"assets/poses/squat-to-calf-raise.jpg",
+ "squat to calf raise":"assets/poses/squat-to-calf-raise-cam.jpg",
  "inchworm to push up":"assets/poses/inchworm-to-push-up.jpg",
  "front raise to push up":"assets/poses/front-raise-to-push-up.jpg",
- "pistol squat to chair":"assets/poses/pistol-squat-to-chair.jpg",
+ "pistol squat to chair":"assets/poses/pistol-squat-to-chair-cam.jpg",
  "sit to stand squat":"assets/poses/sit-to-stand-squat.jpg",
  "dumbbell romanian deadlift":"assets/poses/dumbbell-romanian-deadlift.jpg",
  "dumbbell deadlift":"assets/poses/dumbbell-deadlift.jpg",
@@ -11258,7 +11267,7 @@ var POSE_IMG={
  "donkey kick":"assets/poses/donkey-kick-cam.jpg","donkey kicks":"assets/poses/donkey-kick-cam.jpg",
  "standing calf raise":"assets/poses/standing-calf-raise.jpg",
  "burpee":"assets/poses/burpee.jpg",
- "squat thrust":"assets/poses/squat-thrust.jpg",
+ "squat thrust":"assets/poses/squat-thrust-cam.jpg",
  "jumping jacks":"assets/poses/jumping-jacks.jpg",
  "high knees":"assets/poses/high-knees.jpg",
  "inchworm":"assets/poses/inchworm-cam.jpg","inchworm walk outs":"assets/poses/inchworm-cam.jpg",
@@ -12077,7 +12086,22 @@ var CAM_ANIM={
  "hip airplane":"assets/anim/hip-airplane.mp4",
  "inchworm":"assets/anim/inchworm.mp4",
  "inchworm to push up":"assets/anim/inchworm.mp4",
- "inchworm walk outs":"assets/anim/inchworm.mp4"
+ "inchworm walk outs":"assets/anim/inchworm.mp4",
+ /* Batch 12 (2026-12-16): Mynilla-generated loops, Jeremy-approved;
+    posters extracted, replacing her stills (deleted, zero refs).
+    Prone T Raise = three-quarter take, Jeremy's pick. */
+ "nordic curl eccentric":"assets/anim/nordic-curl.mp4",
+ "pistol squat to chair":"assets/anim/pistol-squat-to-chair.mp4",
+ "plank to down dog":"assets/anim/plank-to-down-dog.mp4",
+ "prone snow angel":"assets/anim/prone-snow-angel.mp4",
+ "prone t raise":"assets/anim/prone-t-raise.mp4",
+ /* Batch 13 (2026-12-16): Mynilla-generated loops batch 2;
+    posters extracted, replacing her stills (deleted, zero refs). */
+ "prone w press":"assets/anim/prone-w-press.mp4",
+ "prone y raise":"assets/anim/prone-y-raise.mp4",
+ "squat thrust":"assets/anim/squat-thrust.mp4",
+ "squat to calf raise":"assets/anim/squat-to-calf-raise.mp4",
+ "superman pull":"assets/anim/superman-pull.mp4"
 };
 /* Raw demo lookup for the workout side (Motions shelf claims);
    vidFor() is the reduced-motion-gated version surfaces play. */
@@ -12178,12 +12202,6 @@ Object.keys(YOGA_MEDIA_ALIASES).forEach(function(k){
 var POSE_ARROWS={
  "bulgarian split squat":[{d:"M90 52 L90 20"}],
  "table row":[{d:"M34 58 L34 34"}],
- /* Nordic Curl: the arrow baked into the picture pointed back toward
-    the bench — the wrong way. It was painted out of the picture, and
-    this overlay draws the real travel instead: the body lowers
-    forward and down, head arcing toward the floor. */
- "nordic curl":[{d:"M64 44 Q93 53 88 84"}],
- "nordic curl eccentric":[{d:"M64 44 Q93 53 88 84"}],
  /* Kettlebell Figure-8: no overlay — Cam's card (batch 17,
     installed 2026-12-06 at Jeremy's ruling, replacing his own
     two-panel picture in this slot) carries its own bold
@@ -12452,7 +12470,7 @@ var GALLERY_EX_PICS=[
  ["Barbell Deadlift","assets/poses/barbell-deadlift.jpg"],
  ["Barbell Front Squat","assets/poses/barbell-front-squat.jpg"],
  ["Hollow Hold","assets/poses/hollow-hold-cam.jpg"],
- ["Nordic Curl (Eccentric)","assets/poses/nordic-curl.jpg"],
+ ["Nordic Curl (Eccentric)","assets/poses/nordic-curl-cam.jpg"],
  ["Archer Push-Up","assets/poses/archer-push-up.jpg"],
  ["Pseudo-Planche Push-Up","assets/poses/pseudo-planche-push-up.jpg"],
  ["Hindu Push-Up","assets/poses/hindu-push-up.jpg"],
@@ -12464,12 +12482,12 @@ var GALLERY_EX_PICS=[
  ["Hamstring Bridge Walkout","assets/poses/hamstring-bridge-walkout-cam.jpg"],
  ["Towel Leg Curl","assets/poses/towel-leg-curl.jpg"],
  ["Bear Crawl Hold","assets/poses/bear-crawl-hold.jpg"],
- ["Plank to Down Dog","assets/poses/plank-to-down-dog.jpg"],
- ["Prone Snow Angel","assets/poses/prone-snow-angel.jpg"],
- ["Prone Y Raise","assets/poses/prone-y.jpg"],
- ["Prone T Raise","assets/poses/prone-t.jpg"],
- ["Prone W Press","assets/poses/prone-w.jpg"],
- ["Superman Pull","assets/poses/superman-pull.jpg"],
+ ["Plank to Down Dog","assets/poses/plank-to-down-dog-cam.jpg"],
+ ["Prone Snow Angel","assets/poses/prone-snow-angel-cam.jpg"],
+ ["Prone Y Raise","assets/poses/prone-y-raise-cam.jpg"],
+ ["Prone T Raise","assets/poses/prone-t-raise-cam.jpg"],
+ ["Prone W Press","assets/poses/prone-w-press-cam.jpg"],
+ ["Superman Pull","assets/poses/superman-pull-cam.jpg"],
  ["Kettlebell Clean","assets/poses/kettlebell-clean.jpg"],
  ["Kettlebell Snatch","assets/poses/kettlebell-snatch.jpg"],
  ["Kettlebell High Pull","assets/poses/kettlebell-high-pull.jpg"],
@@ -12533,7 +12551,7 @@ var GALLERY_EX_PICS=[
  ["Donkey Kick","assets/poses/donkey-kick-cam.jpg"],
  ["Standing Calf Raise","assets/poses/standing-calf-raise.jpg"],
  ["Burpee","assets/poses/burpee.jpg"],
- ["Squat Thrust","assets/poses/squat-thrust.jpg"],
+ ["Squat Thrust","assets/poses/squat-thrust-cam.jpg"],
  ["Jumping Jacks","assets/poses/jumping-jacks.jpg"],
  ["High Knees","assets/poses/high-knees.jpg"],
  ["Inchworm","assets/poses/inchworm-cam.jpg"],
@@ -14962,7 +14980,7 @@ if(runDoneSkipBtn) runDoneSkipBtn.addEventListener("click", function(){
    this. Every storage access is wrapped, so a browser that blocks it
    just falls back to remembering for this visit only. */
 var MEM_KEY="stacked.memory.v1";
-var memFallback={history:[],weights:{},gearWeights:{},goals:null,voice:"",quiet:false,listen:false,alwaysOn:true,lastPerf:{},onboardDismissed:false,nickname:"",nicknameAsked:false,perfLog:[],readiness:null,planner:{rest:{},swaps:{},choice:null,pins:{}},coachPhase2:null,coachPhase3:null,autoStack:{ids:[],sig:null,doneDate:null,doneCount:0},askDirectives:[],askSore:null,moveDislikes:[],injury:null,coverageTarget:10,cardioTarget:90,shantiMins:20,shantiType:"Full Body",shantiBodyParts:null,shantiFocus:null,shantiFlowMins:15,shantiFlowTags:[],shantiFlows:[],shantiPickLevel:"Any",shantiBuildLevel:"Any",shantiFlowDiff:"Any"};
+var memFallback={history:[],weights:{},gearWeights:{},goals:null,voice:"",quiet:false,listen:false,alwaysOn:true,lastPerf:{},onboardDismissed:false,nickname:"",nicknameAsked:false,perfLog:[],readiness:null,planner:{rest:{},swaps:{},choice:null,pins:{}},coachPhase2:null,coachPhase3:null,autoStack:{ids:[],sig:null,doneDate:null,doneCount:0},askDirectives:[],askSore:null,moveDislikes:[],injury:null,coverageTarget:10,cardioTarget:90,shantiMins:20,shantiType:"Full Body",shantiBodyParts:null,shantiFocus:null,shantiFlowMins:15,shantiFlowTags:[],shantiFlows:[],shantiPickLevel:"Any",shantiBuildLevel:"Any",shantiFlowDiff:"Any",camForm:null};
 var memCache=null;
 /* Muscle Coverage weekly target (sets per week), set with the
    slider in the Muscle Coverage panel: 6 to 25, stepping by 1
@@ -15134,6 +15152,23 @@ function gearWeightsNorm(v){
   }
   return out;
 }
+function camFormNorm(v){
+  if(!v||typeof v!=="object") return null;
+  function num(x){ var n=Number(x); return isFinite(n)?Math.round(n*1000)/1000:null; }
+  var out={props:null,ranges:{},ts:(typeof v.ts==="number"&&isFinite(v.ts))?v.ts:0};
+  if(v.props&&typeof v.props==="object"){
+    var pr={};
+    ["height","torso","leg","arm","shoulderW","hipW","stanceW"].forEach(function(k){ pr[k]=num(v.props[k]); });
+    if(pr.height) out.props=pr;
+  }
+  if(v.ranges&&typeof v.ranges==="object")
+    ["squat","pushup","curl","press"].forEach(function(f){
+      var r=v.ranges[f];
+      if(r&&isFinite(Number(r.start))&&isFinite(Number(r.peak))&&Math.abs(r.start-r.peak)>=20)
+        out.ranges[f]={start:Math.round(Number(r.start)),peak:Math.round(Number(r.peak))};
+    });
+  return (out.props||Object.keys(out.ranges).length)?out:null;
+}
 function memNormalize(p){
   return {history:Array.isArray(p.history) ? p.history : [],
           weights:(p.weights && typeof p.weights==="object") ? p.weights : {},
@@ -15174,7 +15209,8 @@ function memNormalize(p){
           coachBuilt:(Array.isArray(p.coachBuilt) ? p.coachBuilt.filter(function(r){ return r && typeof r.id==="string" && typeof r.name==="string" && Array.isArray(r.items); }).slice(0,60) : []),
           customRoutines:(Array.isArray(p.customRoutines) ? p.customRoutines.filter(function(r){ return r && typeof r.id==="string" && typeof r.name==="string" && Array.isArray(r.items); }).slice(-60) : []),
           profile:(p.profile && typeof p.profile==="object") ? {height:(typeof p.profile.height==="string" ? p.profile.height.slice(0,16) : ""), age:(typeof p.profile.age==="string" ? p.profile.age.slice(0,3) : ""), weight:(typeof p.profile.weight==="string" ? p.profile.weight.slice(0,16) : ""), gender:(["female","male"].indexOf(p.profile.gender)>=0 ? p.profile.gender : ""), exp:((typeof p.profile.exp==="number" && isFinite(p.profile.exp) && Math.round(p.profile.exp)>=0 && Math.round(p.profile.exp)<=4) ? Math.round(p.profile.exp) : null), expV:(p.profile.expV===2 ? 2 : null)} : null,
-          flow:(p.flow && typeof p.flow==="object") ? p.flow : null};
+          flow:(p.flow && typeof p.flow==="object") ? p.flow : null,
+          camForm:camFormNorm(p.camForm)};
 }
 function memLoad(){
   if(memCache) return memCache;
@@ -29424,6 +29460,501 @@ function updateGreeting(){
   else showView("today");
   if(coachBootToast){ toast(coachBootToast); coachBootToast=null; }
   if(coachBootMsg){ var cm=$("coachMsg"); if(cm){ cm.textContent=coachBootMsg; cm.classList.remove("hidden"); } coachBootMsg=null; }
+})();
+</script>
+<style>
+  /* Camera form check (prototype) */
+  #camFormSheet{position:fixed;inset:0;z-index:90;background:rgba(10,14,20,.72);display:flex;align-items:flex-end;justify-content:center;}
+  #camFormSheet.hidden{display:none;}
+  .camform-in{background:var(--panel,#222D39);color:var(--ink,#F3F5F7);width:min(560px,100%);max-height:94dvh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border:1px solid var(--line2,#394654);}
+  .camform-stage{position:relative;border-radius:14px;overflow:hidden;background:#0d1219;aspect-ratio:3/4;max-height:46dvh;margin:10px auto;width:100%;}
+  .camform-stage video,.camform-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);}
+  .camform-badge{position:absolute;top:10px;left:10px;z-index:2;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700;}
+  .camform-cue{position:absolute;left:10px;right:10px;bottom:10px;z-index:2;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:8px 12px;font-size:15px;font-weight:700;text-align:center;}
+  .camform-cue.good{color:#7ee2a8;} .camform-cue.warn{color:#f5c86b;}
+  .camform-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+  .camform-row .btn{flex:1;min-height:50px;}
+  .camform-reps{font-size:30px;font-weight:800;line-height:1;}
+  .camform-fam{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+</style>
+<div id="camFormSheet" class="hidden" role="dialog" aria-modal="true" aria-label="Camera form check">
+  <div class="camform-in">
+    <div class="row between" style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 class="runsheet-title" style="margin:0;">Camera form check</h3>
+      <button class="iconbtn" id="camFormClose" type="button" aria-label="Close camera form check">×</button>
+    </div>
+    <p class="muted small" style="margin:4px 0 0;">On-device only. Nothing is recorded or uploaded.</p>
+    <div class="camform-fam hidden" id="camFormFam" role="group" aria-label="Movement to calibrate">
+      <button class="chip" type="button" data-camfam="squat">Squat</button>
+      <button class="chip" type="button" data-camfam="pushup">Push-up</button>
+      <button class="chip" type="button" data-camfam="curl">Curl</button>
+      <button class="chip" type="button" data-camfam="press">Overhead press</button>
+    </div>
+    <div class="camform-stage">
+      <video id="camFormVideo" playsinline muted autoplay></video>
+      <canvas id="camFormCanvas"></canvas>
+      <span class="camform-badge" id="camFormBadge">Camera off</span>
+      <div class="camform-cue" id="camFormCue">Prop your phone up facing you, full body in frame.</div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <div><span class="camform-reps" id="camFormReps">0</span> <span class="muted small" id="camFormTarget">reps counted</span></div>
+      <span class="muted small" id="camFormMove"></span>
+    </div>
+    <p class="small" id="camFormStatus" style="font-weight:600;margin:8px 0 0;"></p>
+    <div class="camform-row">
+      <button class="btn" id="camFormCalBtn" type="button">Calibrate</button>
+      <button class="btn primary hidden" id="camFormDoneBtn" type="button">Complete Set</button>
+      <button class="btn" id="camFormStopBtn" type="button">Stop camera</button>
+    </div>
+  </div>
+</div>
+<script>
+/* ============ CAMERA FORM CHECK (prototype) ============
+   Opt-in, on-device pose estimation (MediaPipe Pose lite via
+   CDN, lazy-loaded only when opened). Skeleton overlay, auto
+   rep counting and form cues for squat / push-up / curl /
+   overhead press. Calibrated per person: standing proportions
+   plus each movement's comfortable range, stored additively
+   in stacked.memory.v1 (field camForm) so it rides the backup.
+   Nothing is recorded or uploaded; manual counting is
+   untouched when the camera is off. */
+/*CAMFORM-CORE-START*/
+var CamFormCore=(function(){
+  var LM={nose:0,lSh:11,rSh:12,lEl:13,rEl:14,lWr:15,rWr:16,lHip:23,rHip:24,lKnee:25,rKnee:26,lAnk:27,rAnk:28};
+  var DEFAULT_RANGE={squat:{start:170,peak:80},pushup:{start:165,peak:85},curl:{start:165,peak:35},press:{start:80,peak:170}};
+  function pt(lm,i){ var p=lm&&lm[i]; return (p&&isFinite(p.x)&&isFinite(p.y))?p:null; }
+  function vis(lm,i){ var p=pt(lm,i); return !!p && (p.visibility==null || p.visibility>=0.5); }
+  function angle(a,b,c){ /* degrees at b */
+    if(!a||!b||!c) return null;
+    var v1x=a.x-b.x,v1y=a.y-b.y,v2x=c.x-b.x,v2y=c.y-b.y;
+    var d=Math.hypot(v1x,v1y)*Math.hypot(v2x,v2y); if(!d) return null;
+    var cos=Math.max(-1,Math.min(1,(v1x*v2x+v1y*v2y)/d));
+    return Math.acos(cos)*180/Math.PI;
+  }
+  function mid(a,b){ return (a&&b)?{x:(a.x+b.x)/2,y:(a.y+b.y)/2}:null; }
+  function dist(a,b){ return (a&&b)?Math.hypot(a.x-b.x,a.y-b.y):null; }
+  function avg2(x,y){ if(x==null) return y; if(y==null) return x; return (x+y)/2; }
+  function classify(name){
+    var n=String(name||"").toLowerCase();
+    if(/push[-\s]?up|pushup/.test(n)) return "pushup";
+    if(/overhead press|shoulder press|military press|strict press|arnold press|push press|z press/.test(n)) return "press";
+    if(/curl/.test(n) && !/leg curl|hamstring curl|nordic/.test(n)) return "curl";
+    if(/squat/.test(n)) return "squat";
+    return null;
+  }
+  /* Primary joint angle for a family, or null if not visible. */
+  function sideAngle(lm,a,b,c){
+    /* Only trust a side whose three joints are actually seen;
+       the far side in a side view is guessed by the model. */
+    if(!(vis(lm,a)&&vis(lm,b)&&vis(lm,c))) return null;
+    return angle(pt(lm,a),pt(lm,b),pt(lm,c));
+  }
+  function metric(lm,fam){
+    if(!lm) return null;
+    var l=null,r=null;
+    if(fam==="squat"){ l=sideAngle(lm,LM.lHip,LM.lKnee,LM.lAnk); r=sideAngle(lm,LM.rHip,LM.rKnee,LM.rAnk); }
+    else if(fam==="pushup"||fam==="curl"||fam==="press"){
+      l=sideAngle(lm,LM.lSh,LM.lEl,LM.lWr); r=sideAngle(lm,LM.rSh,LM.rEl,LM.rWr);
+    } else return null;
+    if(l!=null&&r!=null) return (l+r)/2;
+    return l!=null?l:r;
+  }
+  /* Normalized position 0=start, 1=peak, from calibrated range. */
+  function position(angleVal,range){
+    if(angleVal==null||!range||range.start===range.peak) return null;
+    return (range.start-angleVal)/(range.start-range.peak);
+  }
+  function RepCounter(){
+    this.count=0; this.armed=false; this.peakP=0; this.lastCue=null;
+  }
+  RepCounter.prototype.feed=function(p){
+    this.lastCue=null;
+    if(p==null||!isFinite(p)) return this.count;
+    if(p>this.peakP) this.peakP=p;
+    if(!this.armed && p>=0.75){ this.armed=true; }
+    else if(!this.armed && this.peakP>=0.45 && p<=this.peakP-0.3){
+      this.lastCue="short"; this.peakP=p; /* turned around early */
+    }
+    if(this.armed && p<=0.25){
+      this.count++; this.armed=false; this.peakP=p; this.lastCue="rep";
+    }
+    if(p<=0.1 && !this.armed) this.peakP=Math.max(p,0);
+    return this.count;
+  };
+  /* Standing proportions, normalized by body height in frame. */
+  function proportions(lm){
+    var nose=pt(lm,LM.nose), sh=mid(pt(lm,LM.lSh),pt(lm,LM.rSh)),
+        hip=mid(pt(lm,LM.lHip),pt(lm,LM.rHip)),
+        ank=mid(pt(lm,LM.lAnk),pt(lm,LM.rAnk));
+    if(!nose||!sh||!hip||!ank) return null;
+    var height=Math.abs(ank.y-nose.y); if(height<0.3) return null;
+    var leg=avg2(dist(pt(lm,LM.lHip),pt(lm,LM.lKnee))+dist(pt(lm,LM.lKnee),pt(lm,LM.lAnk)),
+                 dist(pt(lm,LM.rHip),pt(lm,LM.rKnee))+dist(pt(lm,LM.rKnee),pt(lm,LM.rAnk)));
+    var arm=avg2(dist(pt(lm,LM.lSh),pt(lm,LM.lEl))+dist(pt(lm,LM.lEl),pt(lm,LM.lWr)),
+                 dist(pt(lm,LM.rSh),pt(lm,LM.rEl))+dist(pt(lm,LM.rEl),pt(lm,LM.rWr)));
+    function r(v){ return v==null?null:Math.round(v/height*1000)/1000; }
+    return {height:Math.round(height*1000)/1000, torso:r(dist(sh,hip)), leg:r(leg), arm:r(arm),
+            shoulderW:r(dist(pt(lm,LM.lSh),pt(lm,LM.rSh))),
+            hipW:r(dist(pt(lm,LM.lHip),pt(lm,LM.rHip))),
+            stanceW:r(Math.abs(pt(lm,LM.lAnk).x-pt(lm,LM.rAnk).x))};
+  }
+  function fullBodyVisible(lm){
+    return [LM.nose,LM.lSh,LM.rSh,LM.lHip,LM.rHip,LM.lKnee,LM.rKnee,LM.lAnk,LM.rAnk]
+      .every(function(i){ return vis(lm,i); });
+  }
+  /* Range from observed min/max angle during calibration reps.
+     Start = extended end, peak = flexed end (press inverted). */
+  function rangeFromObserved(fam,minA,maxA){
+    if(minA==null||maxA==null||maxA-minA<25) return null;
+    var pad=(maxA-minA)*0.08;
+    if(fam==="press") return {start:Math.round(minA+pad),peak:Math.round(maxA-pad)};
+    return {start:Math.round(maxA-pad),peak:Math.round(minA+pad)};
+  }
+  function torsoLeanDeg(lm){
+    var sh=mid(pt(lm,LM.lSh),pt(lm,LM.rSh)), hip=mid(pt(lm,LM.lHip),pt(lm,LM.rHip));
+    if(!sh||!hip) return null;
+    return Math.atan2(Math.abs(sh.x-hip.x),Math.abs(hip.y-sh.y))*180/Math.PI;
+  }
+  /* One short cue, or null. cal = stored calibration or null. */
+  function formCue(lm,fam,p,cal){
+    if(!lm) return null;
+    if(fam==="squat"&&p!=null&&p>0.4&&pt(lm,LM.lKnee)&&pt(lm,LM.rKnee)&&pt(lm,LM.lAnk)&&pt(lm,LM.rAnk)){
+      var kneeW=Math.abs(pt(lm,LM.lKnee).x-pt(lm,LM.rKnee).x),
+          ankW=Math.abs(pt(lm,LM.lAnk).x-pt(lm,LM.rAnk).x);
+      if(ankW>0.02&&kneeW/ankW<0.65) return "Knees out";
+      var lean=torsoLeanDeg(lm); if(lean!=null&&lean>50) return "Chest up";
+    }
+    if(fam==="pushup"){
+      var sh=mid(pt(lm,LM.lSh),pt(lm,LM.rSh)),hip=mid(pt(lm,LM.lHip),pt(lm,LM.rHip)),
+          ank=mid(pt(lm,LM.lAnk),pt(lm,LM.rAnk));
+      if(sh&&hip&&ank&&Math.abs(ank.x-sh.x)>0.05){
+        var lineY=sh.y+(ank.y-sh.y)*((hip.x-sh.x)/(ank.x-sh.x));
+        if(hip.y-lineY>0.05) return "Hips up — straight line";
+        if(lineY-hip.y>0.05) return "Hips down a little";
+      }
+    }
+    if(fam==="curl"&&pt(lm,LM.lEl)&&pt(lm,LM.lSh)&&pt(lm,LM.rEl)&&pt(lm,LM.rSh)){
+      var drift=avg2(Math.abs(pt(lm,LM.lEl).x-pt(lm,LM.lSh).x),
+                     Math.abs(pt(lm,LM.rEl).x-pt(lm,LM.rSh).x));
+      var upper=avg2(dist(pt(lm,LM.lSh),pt(lm,LM.lEl)),dist(pt(lm,LM.rSh),pt(lm,LM.rEl)));
+      if(drift!=null&&upper&&drift/upper>0.55) return "Elbows pinned — no swing";
+    }
+    if(fam==="press"&&p!=null&&p>0.7){
+      var lean2=torsoLeanDeg(lm); if(lean2!=null&&lean2>22) return "Ribs down — don't lean back";
+    }
+    return null;
+  }
+  return {LM:LM,DEFAULT_RANGE:DEFAULT_RANGE,angle:angle,classify:classify,metric:metric,
+          position:position,RepCounter:RepCounter,proportions:proportions,
+          fullBodyVisible:fullBodyVisible,rangeFromObserved:rangeFromObserved,formCue:formCue};
+})();
+/*CAMFORM-CORE-END*/
+(function(){
+  var sheet=document.getElementById("camFormSheet"); if(!sheet) return;
+  var video=document.getElementById("camFormVideo"), canvas=document.getElementById("camFormCanvas"),
+      cueEl=document.getElementById("camFormCue"), badge=document.getElementById("camFormBadge"),
+      statusEl=document.getElementById("camFormStatus"), repsEl=document.getElementById("camFormReps"),
+      targetEl=document.getElementById("camFormTarget"), moveEl=document.getElementById("camFormMove"),
+      famRow=document.getElementById("camFormFam"), doneBtn=document.getElementById("camFormDoneBtn");
+  var stream=null, pose=null, rafId=null, sending=false, running=false;
+  var mode="idle"; /* idle | stand | range | count */
+  var fam=null, counter=null, calSamples=[], rangeObs=null, standFrames=0;
+  var lastStepKey=null, cueHoldUntil=0, forceCal=false;
+  var BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
+  function cal(){ try{ var m=memLoad(); return (m&&m.camForm&&typeof m.camForm==="object")?m.camForm:null; }catch(e){ return null; } }
+  function saveCal(c){ try{ var m=memLoad(); m.camForm=c; memSave(); }catch(e){} syncSettings(); }
+  function rangeFor(f){
+    var c=cal();
+    if(c&&c.ranges&&c.ranges[f]) return c.ranges[f];
+    return CamFormCore.DEFAULT_RANGE[f]||null;
+  }
+  function setCue(t,kind){ cueEl.textContent=t; cueEl.className="camform-cue"+(kind?" "+kind:""); }
+  function setStatus(t){ statusEl.textContent=t||""; }
+  function currentStep(){
+    try{ return (typeof curStep==="function")?curStep():null; }catch(e){ return null; }
+  }
+  function inWorkout(){ var st=currentStep(); return !!(typeof S!=="undefined"&&S&&S.phase==="work"&&st); }
+  function syncFamChips(){
+    famRow.querySelectorAll("[data-camfam]").forEach(function(b){
+      b.classList.toggle("on", b.getAttribute("data-camfam")===fam);
+    });
+  }
+  function syncSettings(){
+    var el=document.getElementById("camFormCalStatus"); if(!el) return;
+    var c=cal();
+    if(c&&c.props){
+      var done=Object.keys(c.ranges||{});
+      el.textContent="Calibrated to you"+(done.length?(" · range set for "+done.join(", ")):"")+".";
+    } else el.textContent="Not calibrated yet — first camera use walks you through it.";
+  }
+  function loadPoseLib(){
+    return new Promise(function(resolve,reject){
+      if(window.Pose) return resolve();
+      var s=document.createElement("script");
+      s.src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js";
+      s.onload=function(){ window.Pose?resolve():reject(new Error("pose lib")); };
+      s.onerror=function(){ reject(new Error("pose lib")); };
+      document.head.appendChild(s);
+    });
+  }
+  function startCamera(){
+    if(running) return Promise.resolve();
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+      setCue("Camera isn't available here — manual counting still works.","warn");
+      setStatus("Needs a secure page (https) and a camera."); return Promise.reject(new Error("no camera"));
+    }
+    setStatus("Loading pose model…");
+    return loadPoseLib().then(function(){
+      return navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:480},height:{ideal:640}},audio:false});
+    }).then(function(st){
+      stream=st; video.srcObject=st;
+      return video.play().catch(function(){});
+    }).then(function(){
+      if(!pose){
+        pose=new window.Pose({locateFile:function(f){
+          return "https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/"+f;
+        }});
+        pose.setOptions({modelComplexity:0,smoothLandmarks:true,minDetectionConfidence:0.5,minTrackingConfidence:0.5});
+        pose.onResults(onResults);
+      }
+      running=true; badge.textContent="● Camera on"; setStatus("");
+      loop();
+    }).catch(function(err){
+      badge.textContent="Camera off";
+      if(err&&err.name==="NotAllowedError") setCue("Camera permission denied — manual counting still works.","warn");
+      else setCue("Couldn't start the camera/model — manual counting still works.","warn");
+      setStatus("Check connection for the first model download, then try again.");
+      stopCamera();
+    });
+  }
+  function stopCamera(){
+    running=false;
+    if(rafId) cancelAnimationFrame(rafId); rafId=null;
+    if(stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream=null; }
+    video.srcObject=null; badge.textContent="Camera off";
+    var ctx=canvas.getContext("2d"); if(ctx) ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  function loop(){
+    if(!running) return;
+    rafId=requestAnimationFrame(loop);
+    if(sending||video.readyState<2) return;
+    sending=true;
+    pose.send({image:video}).catch(function(){}).then(function(){ sending=false; });
+  }
+  function drawSkeleton(lm){
+    var w=canvas.clientWidth||300,h=canvas.clientHeight||400;
+    if(canvas.width!==w*2){ canvas.width=w*2; canvas.height=h*2; }
+    var ctx=canvas.getContext("2d"); ctx.clearRect(0,0,canvas.width,canvas.height);
+    if(!lm) return;
+    /* object-fit:cover crops the video; map normalized landmark
+       coords through the same crop so the skeleton sits on you. */
+    var vw=video.videoWidth||canvas.width, vh=video.videoHeight||canvas.height;
+    var sc=Math.max(canvas.width/vw,canvas.height/vh);
+    var ox=(canvas.width-vw*sc)/2, oy=(canvas.height-vh*sc)/2;
+    function X(p){ return ox+p.x*vw*sc; } function Y(p){ return oy+p.y*vh*sc; }
+    ctx.strokeStyle="#1196EA"; ctx.lineWidth=5; ctx.lineCap="round";
+    BONES.forEach(function(b){
+      var a=lm[b[0]],c=lm[b[1]]; if(!a||!c) return;
+      ctx.beginPath(); ctx.moveTo(X(a),Y(a));
+      ctx.lineTo(X(c),Y(c)); ctx.stroke();
+    });
+    ctx.fillStyle="#7ee2a8";
+    [11,12,13,14,15,16,23,24,25,26,27,28].forEach(function(i){
+      var p=lm[i]; if(!p) return;
+      ctx.beginPath(); ctx.arc(X(p),Y(p),7,0,7); ctx.fill();
+    });
+  }
+  function beginStand(){
+    mode="stand"; calSamples=[]; standFrames=0;
+    setCue("Stand tall, full body in frame — hold still.");
+    setStatus("Calibrating to you…");
+  }
+  function beginRange(){
+    if(!fam){ setCue("Pick a movement to calibrate.","warn"); return; }
+    mode="range"; rangeObs={min:null,max:null,frames:0,samples:[],startedAt:Date.now()};
+    var label={squat:"Squat to your comfortable depth and stand, twice, slow.",
+               pushup:"Do two slow push-ups through your full range.",
+               curl:"Curl through your full range twice, slow.",
+               press:"Press overhead through your full range twice, slow."}[fam];
+    setCue(label); setStatus("Range calibration — "+fam);
+  }
+  function finishStand(samples){
+    /* Median of every held-still frame, not one noisy frame. */
+    var all=(Array.isArray(samples)?samples:[samples]).map(function(l){ return CamFormCore.proportions(l); })
+      .filter(function(p){ return !!p; });
+    var props=null;
+    if(all.length){
+      props={};
+      ["height","torso","leg","arm","shoulderW","hipW","stanceW"].forEach(function(k){
+        var vs=all.map(function(p){ return p[k]; }).filter(function(v){ return v!=null; }).sort(function(a,b){ return a-b; });
+        props[k]=vs.length?vs[Math.floor(vs.length/2)]:null;
+      });
+      if(!props.height) props=null;
+    }
+    if(!props){ beginStand(); return; }
+    var c=cal()||{ranges:{}};
+    c.props=props; c.ts=Date.now(); if(!c.ranges) c.ranges={};
+    saveCal(c);
+    setStatus("Got your proportions.");
+    if(fam&&(forceCal||!c.ranges[fam])) beginRange();
+    else { mode="count"; resetCounter(); setCue("Calibrated. Go."); }
+  }
+  function finishRange(){
+    var lo=rangeObs.min, hi=rangeObs.max;
+    if(rangeObs.samples.length>=20){
+      /* 5th/95th percentile: one glitch frame can't stretch your range. */
+      var ss=rangeObs.samples.slice().sort(function(a,b){ return a-b; });
+      lo=ss[Math.floor(ss.length*0.05)]; hi=ss[Math.floor(ss.length*0.95)];
+    }
+    var r=CamFormCore.rangeFromObserved(fam,lo,hi);
+    if(!r){ setCue("Didn't catch a full range — try two slow reps again.","warn"); beginRange(); return; }
+    var c=cal()||{ranges:{}}; if(!c.ranges) c.ranges={};
+    c.ranges[fam]=r; c.ts=Date.now(); saveCal(c); forceCal=false;
+    mode="count"; resetCounter();
+    setCue("Calibrated to your range. Go.","good"); setStatus("");
+  }
+  function resetCounter(){
+    counter=new CamFormCore.RepCounter();
+    repsEl.textContent="0";
+    var st=currentStep();
+    targetEl.textContent=(inWorkout()&&st&&st.type==="r")?("/ "+st.amount+" reps"):"reps counted";
+    moveEl.textContent=fam?(fam==="pushup"?"Push-up":fam.charAt(0).toUpperCase()+fam.slice(1)):"";
+    lastStepKey=stepKey();
+  }
+  function stepKey(){
+    var st=currentStep(); if(!st||typeof S==="undefined"||!S) return null;
+    return S.i+"|"+st.name+"|"+(st.setNum||"");
+  }
+  function onResults(res){
+    var lm=res&&res.poseLandmarks;
+    drawSkeleton(lm);
+    if(!lm){ if(mode==="count") setCue("Step into frame — full body visible.","warn"); return; }
+    if(mode==="stand"){
+      if(CamFormCore.fullBodyVisible(lm)){
+        calSamples.push(lm); standFrames++;
+        setCue("Hold still… "+Math.min(100,Math.round(standFrames/45*100))+"%");
+        if(standFrames>=45) finishStand(calSamples);
+      } else setCue("Full body in frame — head to feet.","warn");
+      return;
+    }
+    if(mode==="range"){
+      var a=CamFormCore.metric(lm,fam);
+      if(a!=null){
+        rangeObs.min=rangeObs.min==null?a:Math.min(rangeObs.min,a);
+        rangeObs.max=rangeObs.max==null?a:Math.max(rangeObs.max,a);
+        rangeObs.frames++; rangeObs.samples.push(a);
+        var span=(rangeObs.max-rangeObs.min), elapsed=Date.now()-rangeObs.startedAt;
+        setCue("Keep going slow… range "+Math.round(span)+"°");
+        /* Two slow reps, then lock it in; 20s cap so a smaller
+           comfortable range still calibrates instead of hanging. */
+        if((elapsed>7000&&span>=40)||elapsed>20000) finishRange();
+      }
+      return;
+    }
+    if(mode!=="count") return;
+    /* Movement changed under us (next set/exercise): re-aim. */
+    if(inWorkout()&&stepKey()!==lastStepKey){
+      var st=currentStep(), nf=CamFormCore.classify(st&&st.name);
+      if(nf!==fam){ fam=nf; syncFamChips(); }
+      resetCounter();
+      if(fam&&!(cal()&&cal().ranges&&cal().ranges[fam])){ beginRange(); return; }
+    }
+    if(!fam){ setCue("Camera counting works on squats, push-ups, curls and overhead press.","warn"); return; }
+    var ang=CamFormCore.metric(lm,fam);
+    var p=CamFormCore.position(ang,rangeFor(fam));
+    if(p==null){ setCue("Can't see the working joints — adjust the angle.","warn"); return; }
+    var before=counter.count;
+    counter.feed(p);
+    if(counter.count!==before){
+      repsEl.textContent=counter.count;
+      setCue("Rep "+counter.count+" ✓","good"); cueHoldUntil=Date.now()+900;
+      if(inWorkout()&&typeof setRepDone==="function"){
+        try{ setRepDone(counter.count); }catch(e){}
+        var st2=currentStep();
+        if(st2&&st2.type==="r"&&counter.count>=st2.amount){ closeSheet(); return; }
+      }
+    } else if(counter.lastCue==="short"&&Date.now()>cueHoldUntil){
+      setCue(fam==="squat"?"A little deeper":fam==="press"?"Press all the way up":"Full range — all the way","warn");
+      cueHoldUntil=Date.now()+1200;
+    } else if(Date.now()>cueHoldUntil){
+      var cue=CamFormCore.formCue(lm,fam,p,cal());
+      if(cue){ setCue(cue,"warn"); cueHoldUntil=Date.now()+1200; }
+      else if(p>0.75) setCue("Good depth ✓","good");
+      else setCue("Tracking you — go.");
+    }
+  }
+  function openSheet(standalone){
+    sheet.classList.remove("hidden");
+    forceCal=!!standalone;
+    var st=currentStep();
+    if(!standalone&&inWorkout()){
+      fam=CamFormCore.classify(st&&st.name);
+      /* Unsupported move: show the picker so they can still use it. */
+      famRow.classList.toggle("hidden",!!fam);
+      if(!fam) fam="squat";
+      doneBtn.classList.remove("hidden");
+    } else {
+      fam=fam||"squat";
+      famRow.classList.remove("hidden");
+      doneBtn.classList.add("hidden");
+    }
+    syncFamChips(); resetCounter();
+    startCamera().then(function(){
+      if(!running) return;
+      var c=cal();
+      if(forceCal||!c||!c.props) beginStand();
+      else if(fam&&!(c.ranges&&c.ranges[fam])) beginRange();
+      else { mode="count"; setCue(fam?"Tracking you — go.":"Camera counting works on squats, push-ups, curls and overhead press."); }
+    });
+  }
+  function closeSheet(){
+    sheet.classList.add("hidden");
+    stopCamera(); mode="idle";
+  }
+  var moreBtn=document.getElementById("moreCamForm");
+  if(moreBtn) moreBtn.addEventListener("click",function(){
+    if(typeof closeRunMore==="function") closeRunMore();
+    openSheet(false);
+  });
+  var recalBtn=document.getElementById("camFormRecalBtn");
+  if(recalBtn) recalBtn.addEventListener("click",function(){ openSheet(true); });
+  var clearBtn=document.getElementById("camFormClearBtn");
+  if(clearBtn) clearBtn.addEventListener("click",function(){
+    saveCal(null); syncSettings();
+    if(typeof toast==="function") toast("Camera calibration cleared");
+  });
+  document.getElementById("camFormClose").addEventListener("click",closeSheet);
+  document.getElementById("camFormStopBtn").addEventListener("click",function(){
+    stopCamera(); mode="idle"; setCue("Camera off. Manual counting still works.");
+  });
+  document.getElementById("camFormCalBtn").addEventListener("click",function(){
+    var go=function(){ forceCal=true; beginStand(); };
+    if(running) go(); else startCamera().then(function(){ if(running) go(); });
+  });
+  doneBtn.addEventListener("click",function(){
+    var st=currentStep();
+    closeSheet();
+    if(st&&typeof setRepDone==="function"&&typeof exactRepStep==="function"&&exactRepStep(st)){
+      setRepDone(Math.max(counter?counter.count:0,0));
+      if(counter&&st.amount&&counter.count<st.amount&&typeof openRepConfirm==="function") openRepConfirm();
+    } else if(typeof completeSet==="function") completeSet(true);
+  });
+  famRow.querySelectorAll("[data-camfam]").forEach(function(b){
+    b.addEventListener("click",function(){
+      fam=b.getAttribute("data-camfam"); syncFamChips(); resetCounter();
+      if(running){
+        var c=cal();
+        if(!c||!c.props) beginStand();
+        else if(!(c.ranges&&c.ranges[fam])) beginRange();
+        else mode="count";
+      }
+    });
+  });
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden&&running){ stopCamera(); mode="idle"; }
+  });
+  syncSettings();
+  window.CamForm={core:CamFormCore,open:openSheet,close:closeSheet};
 })();
 </script>
 </body>
